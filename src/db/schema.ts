@@ -153,3 +153,16 @@ export const stories = pgTable("story", {
   createdAt: createdAt(),
   updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
 });
+
+// One cover-letter question and its generated answer. The LangGraph thread holds recommendation/selection state.
+export const coverLetters = pgTable("cover_letter", {
+  id: id(),
+  userId: owner(),
+  question: text("question").notNull(),
+  charLimit: integer("charLimit").notNull(),
+  posting: text("posting"), // optional job posting text
+  content: text("content"),
+  model: text("model"),
+  promptVersion: text("promptVersion"),
+  createdAt: createdAt(),
+});

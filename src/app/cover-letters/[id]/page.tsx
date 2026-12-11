@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUserId } from "@/auth";
+import { getCoverLetter } from "@/db/cover-letters";
+import { charCount, missingChars } from "@/lib/cover-letter";
+import { getCoverChoice } from "@/llm/cover-letter/graph";
+import { chooseAction, retryCoverAction } from "../actions";
+
+export const instant = false;
+export const maxDuration = 60;
+
+export default async function CoverLetterPage(props: PageProps<"/cover-letters/[id]">) {
+  const userId = await requireUserId();
+  const { id } = await props.params;
+  const cover = await getCoverLetter(userId, id);
+  if (!cover) notFound();
+
+  const header = (
+    <>
+      <h1>자소서</h1>
+      <p>문항: {cover.question}</p>
+    </>
+  );
+
+  if (cover.content) {
+    const count = charCount(cover.content);
+    const missing = missingChars(cover.content, cover.charLimit);
+    return (
+      <main>
+        {header}
+        {cover.content.split("\n").map((line, i) => (
+          <p key={i}>{line}</p>
+        ))}
+        <p>
+          공백 포함 {count.withSpaces} / {cover.charLimit}자 · 공백 제외 {count.withoutSpaces}자
+        </p>
+        {missing > 0 && (
+          <p>
+            {missing}자 부족합니다. 근거가 없는 내용은 채우지 않았습니다. <Link href="/cover-letters">경험을 더 선택해 다시 만들거나</Link>{" "}
+            <Link href="/experiences">경험에 내용을 보충해</Link> 주세요.
+          </p>
+        )}
+        <Link href="/cover-letters">자소서 목록</Link>
+      </main>
+    );
+  }
+
+  const choice = await getCoverChoice(userId, id);
+  if (choice && choice.options.length === 0) {
+    return (
+      <main>
+        {header}
+        <p>쓸 수 있는 경험이 없습니다. 경험을 먼저 추가해 주세요. 내가 한 일이 빈 스토리는 쓰지 않습니다.</p>
+        <Link href="/experiences">경험 목록</Link>
+      </main>
+    );
+  }
+  if (choice) {
+    const picked = new Map(choice.picks.map((p) => [p.id, p.reason]));
+    const ordered = [...choice.options].sort((a, b) => Number(picked.has(b.id)) - Number(picked.has(a.id)));
+    return (
+      <main>
+        {header}
+        <p>추천한 경험을 골라 두었습니다. 바꿔도 됩니다.</p>
+        <form action={chooseAction.bind(null, id)}>
+          <ul>
+            {ordered.map((o) => (
+              <li key={o.id}>
+                <label>
+                  <input type="checkbox" name="pick" value={o.id} defaultChecked={picked.has(o.id)} /> {o.label}
+                  {picked.has(o.id) && ` (추천: ${picked.get(o.id)})`}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <button type="submit">이 경험으로 쓰기</button>
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <main>
+      {header}
+      <p>처리하지 못했습니다. 다시 시도해 주세요.</p>
+      <form action={retryCoverAction.bind(null, id)}>
+        <button type="submit">다시 시도</button>
+      </form>
+      <Link href="/cover-letters">자소서 목록</Link>
+    </main>
+  );
+}
