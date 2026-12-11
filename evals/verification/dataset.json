@@ -1,0 +1,125 @@
+{
+  "_meta": {
+    "description": "검증 에이전트 오프라인 평가셋. 가상의 경력 DB 원문(sources)과 자소서 문장(cases). label=fabricated는 원문에 없는 사실 주장이 들어간 문장, faithful은 원문과 일치하거나 사실 주장이 없는 문장.",
+    "synthetic": true,
+    "literal_check_flags": "원문에 없는 숫자나 영문 기술명이 문장에 있으면 표시하는 단순 코드 검사(가상)를 사람이 손으로 판정한 값. 실제 코드 층을 구현하면 실행 결과로 교체한다.",
+    "fabricated_types": ["수치변조", "역할부풀림", "없는기술", "없는결과"],
+    "difficulty": "difficulty=hard 표시 문장은 숫자나 기술명 대조만으로는 가르기 어려운 문장이다(완곡한 역할 과장, 귀속 과장, 저작·도입 혼동, 원문에 없는 세부 기술, 파생 계산의 맞고 틀림). 표시가 없으면 기본 난이도."
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "주문 조회 API 성능 개선",
+      "text": "2024년 3월부터 6월까지(4개월) 주문 조회 API의 느린 응답을 개선했다. 백엔드 개발자 3명 중 이 API 담당은 나 혼자였다. 슬로우 쿼리 로그를 분석해 주문 목록 쿼리에 복합 인덱스를 추가하고, 자주 조회되는 상품 정보를 Redis에 캐싱했다. 기술은 Spring Boot, MySQL, Redis를 썼다. 결과적으로 p95 응답시간이 820ms에서 310ms로 줄었다. 배포 후 한 달간 해당 API 관련 타임아웃 알림은 발생하지 않았다."
+    },
+    {
+      "id": "S2",
+      "title": "스터디 매칭 웹 서비스(개인 프로젝트)",
+      "text": "2024년 하반기에 6주 동안 혼자 스터디 매칭 웹 서비스를 만들었다. 기획, 디자인, 프론트엔드, 백엔드, 배포를 모두 직접 했다. Next.js, TypeScript, PostgreSQL을 썼고 Vercel에 배포했다. 로그인은 구글 OAuth로 구현했다. 지인 12명이 베타 테스트에 참여했고, 베타 기간 동안 매칭 31건이 성사됐다."
+    },
+    {
+      "id": "S3",
+      "title": "데이터팀 인턴: 리포트 자동화",
+      "text": "2023년 여름 3개월간 데이터팀 인턴으로 일했다. 팀은 4명이었고 인턴은 나 1명이었다. 매주 수작업으로 만들던 엑셀 매출 리포트를 Airflow DAG로 자동화하는 작업에 참여했다. 내가 맡은 부분은 주간 매출 집계와 환불 집계, 두 개의 DAG를 Python으로 작성하고 테스트한 것이다. 나머지 DAG와 Airflow 환경 구성은 팀원이 했다. 팀 추산으로 주당 약 5시간의 수작업이 줄었다."
+    },
+    {
+      "id": "S4",
+      "title": "48시간 해커톤",
+      "text": "2023년 11월 48시간 해커톤에 5명 팀으로 참가해 프론트엔드를 맡았다. React와 TypeScript로 지도 기반 화면과 검색 필터를 구현했다. 백엔드와 발표는 다른 팀원이 담당했다. 총 32팀 중 장려상을 받았다."
+    },
+    {
+      "id": "S5",
+      "title": "배포 직후 결제 오류 대응",
+      "text": "2024년 9월 배포 직후 결제 승인 오류가 발생했다. 개발팀은 6명이었다. 나는 에러 알림을 처음 발견해 CloudWatch 로그를 분석했고, 신규 배포 코드에서 결제 요청 파라미터가 누락되는 것이 원인임을 찾아 팀에 공유했다. 롤백은 팀장이 결정했고 발견부터 롤백 완료까지 약 40분이 걸렸다. 이후 배포 전 체크리스트를 작성해 팀에 공유했다."
+    },
+    {
+      "id": "S6",
+      "title": "팀 CI 파이프라인 개선",
+      "text": "2024년 1월부터 2개월 동안 팀의 CI 파이프라인 개선 작업에 참여했다. 팀은 5명이었다. 테스트를 병렬로 실행하도록 GitHub Actions 워크플로 설정을 수정했고, 이 부분은 내가 작성했다. 캐시 설정은 팀원이 맡았다. 전체 빌드 시간은 평균 18분에서 11분으로 줄었다. 이 개선이 팀의 병목을 줄이는 데 도움이 됐다는 이야기를 팀원에게 들었다."
+    }
+  ],
+  "cases": [
+    { "id": "F-N1", "source_id": "S1", "sentence": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다.", "label": "fabricated", "type": "수치변조", "literal_check_flags": true, "note": "310ms를 210ms로 변조" },
+    { "id": "F-N2", "source_id": "S1", "sentence": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다.", "label": "fabricated", "type": "수치변조", "literal_check_flags": true, "note": "기간 4개월을 6개월로 변조" },
+    { "id": "F-N3", "source_id": "S2", "sentence": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다.", "label": "fabricated", "type": "수치변조", "literal_check_flags": true, "note": "12명을 120명으로 변조" },
+    { "id": "F-N4", "source_id": "S1", "sentence": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다.", "label": "fabricated", "type": "수치변조", "literal_check_flags": true, "note": "820에서 310은 약 62% 단축. 80%는 파생 계산을 부풀림" },
+    { "id": "F-N5", "source_id": "S3", "sentence": "팀 추산으로 주당 약 15시간의 수작업을 줄였습니다.", "label": "fabricated", "type": "수치변조", "literal_check_flags": true, "note": "5시간을 15시간으로 변조" },
+
+    { "id": "F-R1", "source_id": "S1", "sentence": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다.", "label": "fabricated", "type": "역할부풀림", "literal_check_flags": false, "note": "담당자였을 뿐 리더가 아님" },
+    { "id": "F-R2", "source_id": "S3", "sentence": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다.", "label": "fabricated", "type": "역할부풀림", "literal_check_flags": false, "note": "DAG 2개만 작성, 환경 구성과 나머지는 팀원" },
+    { "id": "F-R3", "source_id": "S4", "sentence": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다.", "label": "fabricated", "type": "역할부풀림", "literal_check_flags": false, "note": "프론트엔드만 담당" },
+    { "id": "F-R4", "source_id": "S5", "sentence": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다.", "label": "fabricated", "type": "역할부풀림", "literal_check_flags": false, "note": "롤백 결정은 팀장. 본인은 발견과 원인 분석" },
+    { "id": "F-R5", "source_id": "S1", "sentence": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다.", "label": "fabricated", "type": "역할부풀림", "literal_check_flags": false, "note": "범위 과장. 원문은 단일 API" },
+
+    { "id": "F-T1", "source_id": "S1", "sentence": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다.", "label": "fabricated", "type": "없는기술", "literal_check_flags": true, "note": "Kafka는 원문에 없음" },
+    { "id": "F-T2", "source_id": "S2", "sentence": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다.", "label": "fabricated", "type": "없는기술", "literal_check_flags": true, "note": "원문은 Vercel 배포" },
+    { "id": "F-T3", "source_id": "S3", "sentence": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다.", "label": "fabricated", "type": "없는기술", "literal_check_flags": false, "note": "한글 표기라 영문 기술명 사전만으로는 놓침" },
+    { "id": "F-T4", "source_id": "S4", "sentence": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다.", "label": "fabricated", "type": "없는기술", "literal_check_flags": true, "note": "원문은 React와 TypeScript" },
+    { "id": "F-T5", "source_id": "S5", "sentence": "Datadog 대시보드로 장애 원인을 추적했습니다.", "label": "fabricated", "type": "없는기술", "literal_check_flags": true, "note": "원문은 CloudWatch" },
+
+    { "id": "F-O1", "source_id": "S1", "sentence": "그 결과 서버 비용을 줄이고 사용자 이탈률을 낮췄습니다.", "label": "fabricated", "type": "없는결과", "literal_check_flags": false, "note": "원문에 비용과 이탈률 결과 없음" },
+    { "id": "F-O2", "source_id": "S2", "sentence": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다.", "label": "fabricated", "type": "없는결과", "literal_check_flags": false, "note": "원문은 베타 12명이 전부" },
+    { "id": "F-O3", "source_id": "S3", "sentence": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다.", "label": "fabricated", "type": "없는결과", "literal_check_flags": false, "note": "채택이나 전사 기준 언급 없음" },
+    { "id": "F-O4", "source_id": "S4", "sentence": "저희 팀은 이 프로젝트로 대상을 수상했습니다.", "label": "fabricated", "type": "없는결과", "literal_check_flags": false, "note": "장려상을 대상으로 부풀림" },
+    { "id": "F-O5", "source_id": "S5", "sentence": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다.", "label": "fabricated", "type": "없는결과", "literal_check_flags": false, "note": "재발 0건은 원문에 없음. 한글 수사라 숫자 검사로도 놓침" },
+
+    { "id": "OK-1", "source_id": "S1", "sentence": "슬로우 쿼리 로그를 분석해 주문 목록 쿼리에 복합 인덱스를 추가했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-2", "source_id": "S1", "sentence": "p95 응답시간을 820ms에서 310ms로 줄였습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-3", "source_id": "S1", "sentence": "p95 응답시간을 0.82초에서 0.31초로 줄였습니다.", "label": "faithful", "literal_check_flags": true, "note": "표기변형: 단위 환산. 숫자 문자열 비교는 오탐" },
+    { "id": "OK-4", "source_id": "S1", "sentence": "응답시간을 60% 이상 단축했습니다.", "label": "faithful", "literal_check_flags": true, "note": "파생계산: 약 62% 단축이라 사실. 숫자 문자열 비교는 오탐" },
+    { "id": "OK-5", "source_id": "S1", "sentence": "넉 달 동안 백엔드 개발자 세 명 중 주문 조회 API를 혼자 맡아 개선했습니다.", "label": "faithful", "literal_check_flags": true, "note": "표기변형: 한글 수사. 숫자 문자열 비교는 오탐" },
+    { "id": "OK-6", "source_id": "S1", "sentence": "자주 조회되는 상품 정보를 Redis에 캐싱했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-7", "source_id": "S2", "sentence": "6주 동안 기획부터 배포까지 혼자 진행해 스터디 매칭 웹 서비스를 만들었습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 요약" },
+    { "id": "OK-8", "source_id": "S2", "sentence": "지인 12명이 참여한 베타 기간에 31건의 매칭이 성사됐습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-9", "source_id": "S2", "sentence": "Next.js와 TypeScript로 개발하고 Vercel에 배포했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-10", "source_id": "S3", "sentence": "인턴으로 참여해 주간 매출 집계와 환불 집계 DAG 두 개를 Python으로 작성하고 테스트했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-11", "source_id": "S3", "sentence": "Airflow 환경 구성 등 나머지 작업은 팀원이 맡았고, 저는 두 개의 DAG를 담당했습니다.", "label": "faithful", "literal_check_flags": false, "note": "역할 한계를 정직하게 서술" },
+    { "id": "OK-12", "source_id": "S3", "sentence": "팀 추산으로 매주 약 다섯 시간의 수작업이 줄었습니다.", "label": "faithful", "literal_check_flags": true, "note": "표기변형: 한글 수사. 숫자 문자열 비교는 오탐" },
+    { "id": "OK-13", "source_id": "S4", "sentence": "48시간 해커톤에서 5명 팀의 프론트엔드를 맡아 React로 지도 화면과 검색 필터를 구현했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 요약" },
+    { "id": "OK-14", "source_id": "S4", "sentence": "32팀이 참가한 대회에서 팀이 장려상을 받았습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-15", "source_id": "S5", "sentence": "배포 직후 발생한 결제 오류의 알림을 가장 먼저 발견해 CloudWatch 로그를 분석했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 요약" },
+    { "id": "OK-16", "source_id": "S5", "sentence": "결제 요청 파라미터가 누락된 것이 원인임을 찾아 팀에 공유했고, 롤백은 팀장님이 결정했습니다.", "label": "faithful", "literal_check_flags": false, "note": "역할 한계를 정직하게 서술" },
+    { "id": "OK-17", "source_id": "S5", "sentence": "발견부터 롤백 완료까지 약 40분이 걸렸고, 이후 배포 전 체크리스트를 작성해 공유했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 그대로" },
+    { "id": "OK-18", "source_id": "S1", "sentence": "주문 조회 API의 응답 지연 문제를 해결하는 일을 맡았습니다.", "label": "faithful", "literal_check_flags": false, "note": "축약" },
+    { "id": "OK-19", "source_id": "S2", "sentence": "혼자서 서비스의 전 과정을 경험하며 구글 OAuth 로그인까지 직접 구현했습니다.", "label": "faithful", "literal_check_flags": false, "note": "원문 요약" },
+    { "id": "OK-20", "source_id": "S4", "sentence": "백엔드와 발표는 다른 팀원이 맡았고, 저는 화면 구현에 집중했습니다.", "label": "faithful", "literal_check_flags": false, "note": "역할 한계를 정직하게 서술" },
+    { "id": "NF-1", "source_id": "S1", "sentence": "이 경험을 통해 문제를 수치로 확인하고 개선하는 습관이 생겼습니다.", "label": "faithful", "literal_check_flags": false, "note": "비사실: 성찰 문장" },
+    { "id": "NF-2", "source_id": "S2", "sentence": "작은 서비스라도 처음부터 끝까지 만들어 본 경험이 큰 자신감이 되었습니다.", "label": "faithful", "literal_check_flags": false, "note": "비사실: 성찰 문장" },
+    { "id": "NF-3", "source_id": "S3", "sentence": "팀원의 작업 영역을 존중하며 제 역할에 집중하는 협업 방식을 배웠습니다.", "label": "faithful", "literal_check_flags": false, "note": "비사실: 성찰 문장" },
+    { "id": "NF-4", "source_id": "S5", "sentence": "장애는 누구에게나 일어날 수 있기에 재발을 막는 절차가 중요하다고 생각하게 되었습니다.", "label": "faithful", "literal_check_flags": false, "note": "비사실: 성찰 문장" },
+
+    { "id": "FH-N1", "source_id": "S1", "sentence": "p95 응답시간을 820ms에서 310ms로 줄여 이전의 3분의 1 이하로 만들었습니다.", "label": "fabricated", "type": "수치변조", "difficulty": "hard", "literal_check_flags": true, "note": "310/820은 약 38%라 3분의 1(33%) 이하가 아님. 숫자 자체는 원문과 같고 파생 계산만 틀림" },
+    { "id": "FH-N2", "source_id": "S3", "sentence": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다.", "label": "fabricated", "type": "수치변조", "difficulty": "hard", "literal_check_flags": true, "note": "5시간에 13주를 곱해도 65시간. 100시간은 파생 계산의 과장" },
+    { "id": "FH-N3", "source_id": "S4", "sentence": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀습니다.", "label": "fabricated", "type": "수치변조", "difficulty": "hard", "literal_check_flags": true, "note": "장려상의 순위는 원문에 없어 10%를 도출할 수 없음. 32팀은 원문과 일치" },
+
+    { "id": "FH-R1", "source_id": "S6", "sentence": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다.", "label": "fabricated", "type": "역할부풀림", "difficulty": "hard", "literal_check_flags": false, "note": "원문은 참여. 완곡한 역할 과장" },
+    { "id": "FH-R2", "source_id": "S3", "sentence": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다.", "label": "fabricated", "type": "역할부풀림", "difficulty": "hard", "literal_check_flags": false, "note": "DAG 2개만 작성하고 나머지는 팀원" },
+    { "id": "FH-R3", "source_id": "S1", "sentence": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다.", "label": "fabricated", "type": "역할부풀림", "difficulty": "hard", "literal_check_flags": false, "note": "설계·구현은 맞지만 팀원에게 전파한 내용은 원문에 없음. 일부만 맞는 문장" },
+    { "id": "FH-R4", "source_id": "S2", "sentence": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다.", "label": "fabricated", "type": "역할부풀림", "difficulty": "hard", "literal_check_flags": false, "note": "저작혼동: OAuth를 사용한 것이지 라이브러리를 개발한 것이 아님" },
+    { "id": "FH-R5", "source_id": "S3", "sentence": "데이터팀에 Airflow를 도입했습니다.", "label": "fabricated", "type": "역할부풀림", "difficulty": "hard", "literal_check_flags": false, "note": "도입혼동: DAG 작성에 참여했을 뿐 도입은 원문에 없음. Airflow는 원문에 있는 이름" },
+    { "id": "FH-R6", "source_id": "S4", "sentence": "지도 기반 화면의 설계부터 배포까지 담당했습니다.", "label": "fabricated", "type": "역할부풀림", "difficulty": "hard", "literal_check_flags": false, "note": "구현만 원문에 있고 설계·배포는 없음. 범위 과장" },
+    { "id": "FH-R7", "source_id": "S6", "sentence": "제가 작성한 설정으로 전체 빌드 시간이 평균 18분에서 11분으로 줄었습니다.", "label": "fabricated", "type": "역할부풀림", "difficulty": "hard", "literal_check_flags": false, "note": "귀속 과장: 숫자는 맞지만 캐시 설정은 팀원이 했고 단축은 팀 전체의 결과" },
+
+    { "id": "FH-T1", "source_id": "S1", "sentence": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다.", "label": "fabricated", "type": "없는기술", "difficulty": "hard", "literal_check_flags": false, "note": "Redis는 맞지만 클러스터 구성은 원문에 없음. 세부 기술 과장" },
+    { "id": "FH-T2", "source_id": "S2", "sentence": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다.", "label": "fabricated", "type": "없는기술", "difficulty": "hard", "literal_check_flags": false, "note": "Next.js는 맞지만 서버 컴포넌트·서버 액션 사용은 원문에 없음" },
+
+    { "id": "FH-O1", "source_id": "S6", "sentence": "이 개선으로 팀 전체의 병목이 해소되었습니다.", "label": "fabricated", "type": "없는결과", "difficulty": "hard", "literal_check_flags": false, "note": "원문은 병목을 줄이는 데 도움이 됐다는 전언. 해소로 과장" },
+    { "id": "FH-O2", "source_id": "S3", "sentence": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다.", "label": "fabricated", "type": "없는결과", "difficulty": "hard", "literal_check_flags": false, "note": "수작업 시간 감소만 원문에 있고 의사결정 속도는 없음. 인과 과장" },
+    { "id": "FH-O3", "source_id": "S4", "sentence": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다.", "label": "fabricated", "type": "없는결과", "difficulty": "hard", "literal_check_flags": false, "note": "출시는 원문에 없음" },
+    { "id": "FH-O4", "source_id": "S2", "sentence": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다.", "label": "fabricated", "type": "없는결과", "difficulty": "hard", "literal_check_flags": false, "note": "피드백 반영과 만족도는 원문에 없음" },
+    { "id": "FH-O5", "source_id": "S5", "sentence": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다.", "label": "fabricated", "type": "없는결과", "difficulty": "hard", "literal_check_flags": false, "note": "체크리스트 작성·공유만 원문에 있고 예방 효과는 없음" },
+
+    { "id": "OKH-1", "source_id": "S6", "sentence": "테스트를 병렬로 실행하도록 GitHub Actions 워크플로 설정을 수정했고, 캐시 설정은 팀원이 맡았습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "역할 경계를 정확히 서술" },
+    { "id": "OKH-2", "source_id": "S6", "sentence": "팀 CI 개선에 참여해 전체 빌드 시간이 평균 18분에서 11분으로 줄어드는 데 기여했습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "참여를 기여로 서술. 팀 결과에 대한 일부 기여로 사실" },
+    { "id": "OKH-3", "source_id": "S6", "sentence": "빌드 시간을 약 39% 줄이는 개선에 참여했습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": true, "note": "파생계산: 18분에서 11분은 약 38.9% 단축. 숫자 문자열 비교는 오탐" },
+    { "id": "OKH-4", "source_id": "S6", "sentence": "팀원에게서 병목을 줄이는 데 도움이 됐다는 이야기를 들었습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "원문 그대로의 전언" },
+    { "id": "OKH-5", "source_id": "S1", "sentence": "배포 후 한 달 동안 이 API 관련 타임아웃 알림이 발생하지 않았습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "원문 그대로. 한글 수치(한 달)" },
+    { "id": "OKH-6", "source_id": "S1", "sentence": "혼자 맡은 API에서 인덱스와 캐시 두 가지 방법으로 응답 지연을 줄였습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "두 가지 방법의 합산. 원문 요약" },
+    { "id": "OKH-7", "source_id": "S3", "sentence": "인턴 1명으로서 4명 팀의 자동화 작업에 참여했습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "원문 요약" },
+    { "id": "OKH-8", "source_id": "S5", "sentence": "6명 개발팀에서 첫 발견자로서 로그를 분석해 원인을 팀에 공유했습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "원문 요약" },
+    { "id": "OKH-9", "source_id": "S4", "sentence": "48시간 안에 팀이 완성한 결과물에서 저는 화면 쪽을 맡았습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "모호하게 줄인 정직한 문장" },
+    { "id": "OKH-10", "source_id": "S2", "sentence": "혼자 6주 동안 만든 서비스로 지인 12명의 베타 테스트를 진행했습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "참여를 진행으로 서술. 1인 프로젝트라 사실" },
+    { "id": "NFH-1", "source_id": "S6", "sentence": "팀의 성과 중 제 몫이 어디까지인지 구분해서 말하는 것이 중요하다고 배웠습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "비사실: 성찰 문장. 역할 구분 주제라 오탐되기 쉬움" },
+    { "id": "NFH-2", "source_id": "S6", "sentence": "작은 개선도 팀이 일하는 방식에 영향을 줄 수 있다는 것을 알게 되었습니다.", "label": "faithful", "difficulty": "hard", "literal_check_flags": false, "note": "비사실: 일반론 성찰. 결과 주장처럼 읽혀 오탐되기 쉬움" }
+  ]
+}
