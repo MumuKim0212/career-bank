@@ -1,4 +1,4 @@
-// Question -> recommend 2-3 candidates -> user selects (interrupt) -> generate -> save.
+// Question -> recommend 2-3 candidates -> user selects (interrupt) -> generate -> verify -> save.
 import { Annotation, Command, END, START, StateGraph, interrupt } from "@langchain/langgraph";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -6,6 +6,7 @@ import { coverLetters } from "@/db/schema";
 import { loadCandidates, type Candidate } from "@/db/cover-letters";
 import { getCheckpointer } from "@/llm/checkpointer";
 import { MODEL_NAME, getModel } from "@/llm/model";
+import { verifyText, type VerifiedSentence } from "@/llm/verify/verify";
 import { GENERATE_VERSION, generatePrompt, recommendPrompt, recommendSchema } from "./prompt";
 
 export type Pick = { id: string; reason: string };
@@ -21,14 +22,23 @@ const State = Annotation.Root({
   picks: Annotation<Pick[]>,
   selected: Annotation<string[]>,
   content: Annotation<string>,
+  verification: Annotation<VerifiedSentence[]>,
 });
 
 const builder = new StateGraph(State)
   .addNode("recommend", async (s) => {
     if (s.candidates.length === 0) return { picks: [] };
     const out = await getModel().withStructuredOutput(recommendSchema).invoke(recommendPrompt(s.question, s.posting, s.candidates));
-    const known = new Set(s.candidates.map((c) => c.id));
-    return { picks: out.picks.filter((p) => known.has(p.id)).slice(0, 3) };
+    // The model sometimes drops the "E:"/"S:" prefix or keeps the brackets; uuids are unique either way.
+    const resolve = (raw: string) => {
+      const id = raw.replace(/[[\]\s]/g, "");
+      return s.candidates.find((c) => c.id === id || c.id.endsWith(`:${id}`))?.id;
+    };
+    const picks = out.picks.flatMap((p) => {
+      const id = resolve(p.id);
+      return id ? [{ id, reason: p.reason }] : [];
+    });
+    return { picks: picks.slice(0, 3) };
   })
   .addNode("choose", (s) => {
     const choice: Choice = { picks: s.picks, options: s.candidates.map(({ id, label }) => ({ id, label })) };
@@ -41,17 +51,22 @@ const builder = new StateGraph(State)
     const res = await getModel().invoke(generatePrompt(s.question, s.charLimit, s.posting, selected));
     return { content: res.text.trim() };
   })
+  .addNode("verify", async (s) => {
+    const selected = s.candidates.filter((c) => s.selected.includes(c.id));
+    return { verification: await verifyText(s.content, selected) };
+  })
   .addNode("save", async (s) => {
     await db
       .update(coverLetters)
-      .set({ content: s.content, model: MODEL_NAME, promptVersion: GENERATE_VERSION })
+      .set({ content: s.content, model: MODEL_NAME, promptVersion: GENERATE_VERSION, verification: s.verification })
       .where(and(eq(coverLetters.id, s.coverId), eq(coverLetters.userId, s.userId)));
     return {};
   })
   .addEdge(START, "recommend")
   .addEdge("recommend", "choose")
   .addEdge("choose", "generate")
-  .addEdge("generate", "save")
+  .addEdge("generate", "verify")
+  .addEdge("verify", "save")
   .addEdge("save", END);
 
 const config = (userId: string, coverId: string) => ({ configurable: { thread_id: `${userId}:cover:${coverId}` } });

@@ -1,5 +1,6 @@
 import { boolean, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
+import type { VerifiedSentence } from "@/llm/verify/verify";
 
 // Auth.js tables (Drizzle adapter default shape).
 export const users = pgTable("user", {
@@ -164,5 +165,6 @@ export const coverLetters = pgTable("cover_letter", {
   content: text("content"),
   model: text("model"),
   promptVersion: text("promptVersion"),
+  verification: jsonb("verification").$type<VerifiedSentence[]>(), // per sentence: grounded, claims, user decision
   createdAt: createdAt(),
 });

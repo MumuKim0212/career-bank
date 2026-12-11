@@ -1,10 +1,12 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { requireUserId } from "@/auth";
 import { db } from "@/db";
 import { coverLetters } from "@/db/schema";
 import { getCoverLetter } from "@/db/cover-letters";
+import { splitSegments } from "@/lib/verify";
 import { chooseCover, retryCover, startCover } from "@/llm/cover-letter/graph";
 
 // Trust boundary: form data comes from the client.
@@ -35,5 +37,28 @@ export async function retryCoverAction(id: string) {
   const userId = await requireUserId();
   if (!(await getCoverLetter(userId, id))) redirect("/cover-letters");
   await retryCover(userId, id).catch((e) => console.error("cover retry failed", id, e));
+  redirect(`/cover-letters/${id}`);
+}
+
+const DECISIONS = ["delete", "evidence", "keep"] as const;
+
+// User decisions on ungrounded sentences. Deleting removes the sentence from the text; every choice is recorded.
+export async function decideAction(id: string, form: FormData) {
+  const userId = await requireUserId();
+  const cover = await getCoverLetter(userId, id);
+  if (!cover?.content || !cover.verification) redirect("/cover-letters");
+  const verification = cover.verification.map((v, i) => {
+    const decision = String(form.get(`d:${i}`) ?? "") as (typeof DECISIONS)[number];
+    if (v.grounded || v.decision || !DECISIONS.includes(decision)) return v;
+    const evidence = String(form.get(`e:${i}`) ?? "").trim().slice(0, 2000);
+    if (decision === "evidence" && !evidence) return v;
+    return { ...v, decision, ...(decision === "evidence" && { evidence }) };
+  });
+  const deleted = new Set(verification.filter((v) => v.decision === "delete").map((v) => v.text));
+  const content = splitSegments(cover.content)
+    .filter((seg) => !deleted.has(seg.trim()))
+    .join("")
+    .trim();
+  await db.update(coverLetters).set({ content, verification }).where(and(eq(coverLetters.id, id), eq(coverLetters.userId, userId)));
   redirect(`/cover-letters/${id}`);
 }

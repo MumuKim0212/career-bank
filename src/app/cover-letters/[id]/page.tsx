@@ -4,9 +4,11 @@ import { requireUserId } from "@/auth";
 import { getCoverLetter } from "@/db/cover-letters";
 import { charCount, missingChars } from "@/lib/cover-letter";
 import { getCoverChoice } from "@/llm/cover-letter/graph";
-import { chooseAction, retryCoverAction } from "../actions";
+import { chooseAction, decideAction, retryCoverAction } from "../actions";
 
 export const instant = false;
+
+const DECISION_LABELS = { delete: "삭제", evidence: "근거 추가", keep: "유지" } as const;
 export const maxDuration = 60;
 
 export default async function CoverLetterPage(props: PageProps<"/cover-letters/[id]">) {
@@ -25,6 +27,7 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
   if (cover.content) {
     const count = charCount(cover.content);
     const missing = missingChars(cover.content, cover.charLimit);
+    const flagged = (cover.verification ?? []).map((v, i) => ({ v, i })).filter(({ v }) => !v.grounded);
     return (
       <main>
         {header}
@@ -39,6 +42,43 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
             {missing}자 부족합니다. 근거가 없는 내용은 채우지 않았습니다. <Link href="/cover-letters">경험을 더 선택해 다시 만들거나</Link>{" "}
             <Link href="/experiences">경험에 내용을 보충해</Link> 주세요.
           </p>
+        )}
+        {flagged.length > 0 && (
+          <>
+            <h2>근거를 찾지 못한 문장</h2>
+            <p>경력 DB에서 근거 인용을 찾지 못한 문장입니다. 문장마다 처리 방법을 골라 주세요.</p>
+            <form action={decideAction.bind(null, id)}>
+              {flagged.map(({ v, i }) => (
+                <fieldset key={i}>
+                  <legend>{v.text}</legend>
+                  {v.claims.filter((c) => !c.supported || !c.quote).length > 0 && (
+                    <p>확인되지 않은 주장: {v.claims.filter((c) => !c.supported || !c.quote).map((c) => c.text).join(", ")}</p>
+                  )}
+                  {v.decision ? (
+                    <p>
+                      처리: {DECISION_LABELS[v.decision]}
+                      {v.evidence && ` — ${v.evidence}`}
+                    </p>
+                  ) : (
+                    <>
+                      {(Object.keys(DECISION_LABELS) as (keyof typeof DECISION_LABELS)[]).map((d) => (
+                        <label key={d}>
+                          <input type="radio" name={`d:${i}`} value={d} /> {DECISION_LABELS[d]}
+                        </label>
+                      ))}
+                      <br />
+                      <label>
+                        근거(근거 추가를 고른 경우)
+                        <br />
+                        <textarea name={`e:${i}`} rows={2} cols={60} maxLength={2000} />
+                      </label>
+                    </>
+                  )}
+                </fieldset>
+              ))}
+              {flagged.some(({ v }) => !v.decision) && <button type="submit">처리 저장</button>}
+            </form>
+          </>
         )}
         <Link href="/cover-letters">자소서 목록</Link>
       </main>
