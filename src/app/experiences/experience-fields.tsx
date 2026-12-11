@@ -3,9 +3,11 @@ import type { ExperienceField } from "@/db/schema";
 const LABELS: Record<ExperienceField, string> = {
   title: "제목",
   organization: "소속",
+  project: "프로젝트",
   startMonth: "시작",
   endMonth: "종료",
   role: "역할",
+  situation: "문제·배경",
   actions: "내가 한 일",
   results: "결과",
 };
@@ -25,7 +27,7 @@ export default function ExperienceFields({ values = {}, drafts = new Set() }: Pr
             {LABELS[f]}
             {drafts.has(f) && " (AI 초안)"}
             <br />
-            {f === "actions" || f === "results" ? (
+            {f === "situation" || f === "actions" || f === "results" ? (
               <textarea name={f} defaultValue={values[f] ?? ""} rows={5} cols={60} />
             ) : (
               <input

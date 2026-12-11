@@ -67,16 +67,18 @@ export const experiences = pgTable("experience", {
   sourceId: text("sourceId").references(() => sources.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   organization: text("organization"),
+  project: text("project"), // parent project/product name, for at-a-glance context
   startMonth: text("startMonth"), // YYYY-MM
   endMonth: text("endMonth"),
   role: text("role"),
+  situation: text("situation"), // problem/background (STAR S+T)
   actions: text("actions"), // what I did
   results: text("results"),
   createdAt: createdAt(),
   updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
 });
 
-export const EXPERIENCE_FIELDS = ["title", "organization", "startMonth", "endMonth", "role", "actions", "results"] as const;
+export const EXPERIENCE_FIELDS = ["title", "organization", "project", "startMonth", "endMonth", "role", "situation", "actions", "results"] as const;
 export type ExperienceField = (typeof EXPERIENCE_FIELDS)[number];
 
 // Only fields the AI wrote or changed. confirmedAt null = draft awaiting user confirmation.

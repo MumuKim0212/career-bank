@@ -8,7 +8,7 @@ export type ExperienceInput = Pick<typeof experiences.$inferInsert, ExperienceFi
 // Every query is scoped by userId: a user can only see and change their own rows.
 export function listExperiences(userId: string) {
   return db
-    .select({ id: experiences.id, title: experiences.title, organization: experiences.organization, startMonth: experiences.startMonth, endMonth: experiences.endMonth })
+    .select({ id: experiences.id, title: experiences.title, organization: experiences.organization, project: experiences.project, startMonth: experiences.startMonth, endMonth: experiences.endMonth })
     .from(experiences)
     .where(eq(experiences.userId, userId))
     .orderBy(desc(experiences.startMonth), desc(experiences.createdAt));
