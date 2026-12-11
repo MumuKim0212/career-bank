@@ -2,9 +2,10 @@
 import { Annotation, Command, END, START, StateGraph, interrupt } from "@langchain/langgraph";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { experiences, fieldProvenance, numericClaims, sources } from "@/db/schema";
+import { experienceTags, experiences, fieldProvenance, numericClaims, sources } from "@/db/schema";
 import { getCheckpointer } from "@/llm/checkpointer";
 import { MODEL_NAME, getModel } from "@/llm/model";
+import { normalizeTags } from "@/lib/tech-dictionary";
 import { aiFields, applyAnswers, buildQuestions, claimsFor, cleanDraft, type Draft, type Question } from "@/lib/ingest";
 import { PROMPT_VERSION, decomposePrompt, decomposeSchema } from "./prompt";
 
@@ -13,6 +14,7 @@ const State = Annotation.Root({
   sourceId: Annotation<string>,
   source: Annotation<string>,
   aiDrafts: Annotation<Draft[]>, // model output, kept to know which fields are AI-written
+  aiKeywords: Annotation<string[][]>, // per draft, raw model keywords
   drafts: Annotation<Draft[]>, // after user answers
   questions: Annotation<Question[]>,
   experienceIds: Annotation<string[]>,
@@ -22,7 +24,7 @@ const builder = new StateGraph(State)
   .addNode("decompose", async (s) => {
     const out = await getModel().withStructuredOutput(decomposeSchema).invoke(decomposePrompt(s.source));
     const aiDrafts = out.experiences.map(cleanDraft);
-    return { aiDrafts, drafts: aiDrafts, questions: buildQuestions(aiDrafts) };
+    return { aiDrafts, aiKeywords: out.experiences.map((e) => e.keywords), drafts: aiDrafts, questions: buildQuestions(aiDrafts) };
   })
   .addNode("ask", (s) => {
     if (s.questions.length === 0) return {};
@@ -37,12 +39,16 @@ const builder = new StateGraph(State)
       aiFields(d).map((field) => ({ experienceId: ids[i], field, model: MODEL_NAME, promptVersion: PROMPT_VERSION })),
     );
     const claims = s.aiDrafts.flatMap((d, i) => claimsFor(d, s.source).map((c) => ({ ...c, experienceId: ids[i] })));
-    // One transaction: source appendix, experiences, provenance, claims.
+    const tags = (s.aiKeywords ?? []).flatMap((k, i) =>
+      normalizeTags(k).map((t) => ({ ...t, experienceId: ids[i], model: MODEL_NAME, promptVersion: PROMPT_VERSION })),
+    );
+    // One transaction: source appendix, experiences, provenance, claims, tags.
     await db.batch([
       db.update(sources).set({ content: s.source }).where(eq(sources.id, s.sourceId)),
       db.insert(experiences).values(s.drafts.map((d, i) => ({ ...d, id: ids[i], userId: s.userId, sourceId: s.sourceId }))),
       ...(prov.length ? [db.insert(fieldProvenance).values(prov)] : []),
       ...(claims.length ? [db.insert(numericClaims).values(claims).onConflictDoNothing()] : []),
+      ...(tags.length ? [db.insert(experienceTags).values(tags)] : []),
     ]);
     return { experienceIds: ids };
   })

@@ -1,4 +1,4 @@
-import { integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
 // Auth.js tables (Drizzle adapter default shape).
@@ -124,4 +124,19 @@ export const derivedViews = pgTable(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.experienceId, t.kind] })],
+);
+
+// Keywords. Tech names are normalized via src/lib/tech-dictionary.ts. model null = user-added.
+export const experienceTags = pgTable(
+  "experience_tag",
+  {
+    experienceId: text("experienceId").notNull().references(() => experiences.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind", { enum: ["tech", "free"] }).notNull(),
+    important: boolean("important").notNull().default(false),
+    model: text("model"),
+    promptVersion: text("promptVersion"),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.experienceId, t.name] })],
 );

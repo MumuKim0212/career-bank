@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { requireUserId } from "@/auth";
 import { EXPERIENCE_FIELDS, type ExperienceField } from "@/db/schema";
-import { createExperience, deleteExperience, updateExperience, type ExperienceInput } from "@/db/experiences";
+import { createExperience, deleteExperience, updateExperience, updateTags, type ExperienceInput } from "@/db/experiences";
+import { normalizeTags } from "@/lib/tech-dictionary";
 
 const MAX_LEN = 10_000;
 const MONTH_RE = /^\d{4}-\d{2}$/;
@@ -43,4 +44,12 @@ export async function deleteAction(id: string) {
   const userId = await requireUserId();
   await deleteExperience(userId, id);
   redirect("/experiences");
+}
+
+export async function tagsAction(id: string, form: FormData) {
+  const userId = await requireUserId();
+  const names = (key: string) => form.getAll(key).map(String);
+  const add = normalizeTags(String(form.get("add") ?? "").slice(0, 1000).split(","));
+  await updateTags(userId, id, new Set(names("important")), names("remove"), add);
+  redirect(`/experiences/${id}`);
 }
