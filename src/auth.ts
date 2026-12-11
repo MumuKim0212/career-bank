@@ -1,4 +1,6 @@
 import NextAuth from "next-auth";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import Google from "next-auth/providers/google";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { db } from "@/db";
@@ -14,3 +16,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   }),
   providers: [Google],
 });
+
+// For per-user pages and actions: request-time render, signed-in user or back to home.
+export async function requireUserId(): Promise<string> {
+  await connection();
+  const session = await auth();
+  if (!session?.user?.id) redirect("/");
+  return session.user.id;
+}

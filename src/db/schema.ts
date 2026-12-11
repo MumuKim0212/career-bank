@@ -1,4 +1,4 @@
-import { integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 
 // Auth.js tables (Drizzle adapter default shape).
@@ -42,4 +42,84 @@ export const verificationTokens = pgTable(
     expires: timestamp("expires", { mode: "date" }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
+);
+
+// ---- Career DB ----
+
+const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
+const owner = () => text("userId").notNull().references(() => users.id, { onDelete: "cascade" });
+const createdAt = () => timestamp("createdAt", { mode: "date" }).notNull().defaultNow();
+
+// Original input (resume text, chat). Canonical; never rewritten by AI.
+export const sources = pgTable("source", {
+  id: id(),
+  userId: owner(),
+  kind: text("kind", { enum: ["resume", "chat"] }).notNull(),
+  fileName: text("fileName"),
+  content: text("content").notNull(),
+  createdAt: createdAt(),
+});
+
+// One experience. Field values are user input unless field_provenance says otherwise.
+export const experiences = pgTable("experience", {
+  id: id(),
+  userId: owner(),
+  sourceId: text("sourceId").references(() => sources.id, { onDelete: "set null" }),
+  title: text("title").notNull(),
+  organization: text("organization"),
+  startMonth: text("startMonth"), // YYYY-MM
+  endMonth: text("endMonth"),
+  role: text("role"),
+  actions: text("actions"), // what I did
+  results: text("results"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+});
+
+export const EXPERIENCE_FIELDS = ["title", "organization", "startMonth", "endMonth", "role", "actions", "results"] as const;
+export type ExperienceField = (typeof EXPERIENCE_FIELDS)[number];
+
+// Only fields the AI wrote or changed. confirmedAt null = draft awaiting user confirmation.
+export const fieldProvenance = pgTable(
+  "field_provenance",
+  {
+    experienceId: text("experienceId").notNull().references(() => experiences.id, { onDelete: "cascade" }),
+    field: text("field").$type<ExperienceField>().notNull(),
+    model: text("model").notNull(),
+    promptVersion: text("promptVersion").notNull(),
+    createdAt: createdAt(),
+    confirmedAt: timestamp("confirmedAt", { mode: "date" }),
+  },
+  (t) => [primaryKey({ columns: [t.experienceId, t.field] })],
+);
+
+export const claimStatus = pgEnum("claim_status", ["unconfirmed", "correct", "exact_value", "narrative_only", "unknown"]);
+
+// Numbers/scales in AI output that do not appear verbatim in the source. Only correct/exact_value feed generation.
+export const numericClaims = pgTable(
+  "numeric_claim",
+  {
+    id: id(),
+    experienceId: text("experienceId").notNull().references(() => experiences.id, { onDelete: "cascade" }),
+    field: text("field").$type<ExperienceField>().notNull(),
+    claim: text("claim").notNull(),
+    status: claimStatus("status").notNull().default("unconfirmed"),
+    exactValue: text("exactValue"),
+    updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [unique().on(t.experienceId, t.field, t.claim)],
+);
+
+// Regenerable views (STAR, summary). Never canonical.
+export const derivedViews = pgTable(
+  "derived_view",
+  {
+    experienceId: text("experienceId").notNull().references(() => experiences.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["star", "summary"] }).notNull(),
+    content: jsonb("content").notNull(),
+    model: text("model").notNull(),
+    promptVersion: text("promptVersion").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.experienceId, t.kind] })],
 );

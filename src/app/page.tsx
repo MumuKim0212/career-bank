@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { auth, signIn, signOut } from "@/auth";
 import SpikeForm from "./spike-form";
@@ -26,6 +27,9 @@ export default async function Home() {
   return (
     <main>
       <p>{session.user.email}</p>
+      <p>
+        <Link href="/experiences">경험 목록</Link>
+      </p>
       <form
         action={async () => {
           "use server";
