@@ -140,3 +140,16 @@ export const experienceTags = pgTable(
   },
   (t) => [primaryKey({ columns: [t.experienceId, t.name] })],
 );
+
+// Reusable story for one appeal angle; several per experience. Empty actions = draft, excluded from recommendation/conversion.
+export const stories = pgTable("story", {
+  id: id(),
+  userId: owner(),
+  experienceId: text("experienceId").notNull().references(() => experiences.id, { onDelete: "cascade" }),
+  angle: text("angle").notNull(), // appeal direction, e.g. 문제 해결, 협업
+  situation: text("situation"),
+  actions: text("actions"),
+  results: text("results"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
+});

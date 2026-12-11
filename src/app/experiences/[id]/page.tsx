@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUserId } from "@/auth";
 import { getExperience } from "@/db/experiences";
+import { listStories } from "@/db/stories";
 import { deleteAction, tagsAction, updateAction } from "../actions";
 import ExperienceFields from "../experience-fields";
 
@@ -12,6 +13,7 @@ export default async function ExperiencePage(props: PageProps<"/experiences/[id]
   const { id } = await props.params;
   const exp = await getExperience(userId, id);
   if (!exp) notFound();
+  const storyRows = await listStories(userId, id);
 
   const drafts = new Set(exp.provenance.filter((p) => !p.confirmedAt).map((p) => p.field));
   return (
@@ -21,6 +23,16 @@ export default async function ExperiencePage(props: PageProps<"/experiences/[id]
         <ExperienceFields values={exp} drafts={drafts} />
         <button type="submit">저장</button>
       </form>
+      <h2>스토리</h2>
+      <ul>
+        {storyRows.map((s) => (
+          <li key={s.id}>
+            <Link href={`/stories/${s.id}`}>{s.angle}</Link>
+            {!s.actions && " (초안: 내가 한 일 없음)"}
+          </li>
+        ))}
+      </ul>
+      <Link href={`/experiences/${id}/stories/new`}>새 스토리</Link>
       <h2>키워드</h2>
       <form action={tagsAction.bind(null, id)}>
         <ul>
