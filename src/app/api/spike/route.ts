@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { auth, hasLlmConsent } from "@/auth";
 import { resumeSpike, startSpike } from "@/llm/spike/graph";
 
 // Long LLM step; raise if Vercel cuts it off.
@@ -7,6 +7,7 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await hasLlmConsent(session.user.id))) return Response.json({ error: "consent required" }, { status: 403 });
 
   const body = (await req.json()) as { threadId?: string; topic?: string; edited?: string };
   // Scope threads to the user so one user cannot resume another's thread.

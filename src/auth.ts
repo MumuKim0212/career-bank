@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import NextAuth from "next-auth";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -23,4 +24,16 @@ export async function requireUserId(): Promise<string> {
   const session = await auth();
   if (!session?.user?.id) redirect("/");
   return session.user.id;
+}
+
+export async function hasLlmConsent(userId: string): Promise<boolean> {
+  const [u] = await db.select({ at: users.llmConsentAt }).from(users).where(eq(users.id, userId));
+  return !!u?.at;
+}
+
+// For LLM features: user text goes to Google Gemini, so recorded consent is required first.
+export async function requireConsent(): Promise<string> {
+  const userId = await requireUserId();
+  if (!(await hasLlmConsent(userId))) redirect("/consent");
+  return userId;
 }

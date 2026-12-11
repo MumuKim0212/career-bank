@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUserId } from "@/auth";
+import { requireConsent } from "@/auth";
 import { listCoverLetters } from "@/db/cover-letters";
 import { startCoverAction } from "./actions";
 
@@ -7,7 +7,7 @@ export const instant = false;
 export const maxDuration = 60;
 
 export default async function CoverLettersPage() {
-  const rows = await listCoverLetters(await requireUserId());
+  const rows = await listCoverLetters(await requireConsent());
   return (
     <main>
       <h1>자소서</h1>

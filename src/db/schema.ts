@@ -9,6 +9,7 @@ export const users = pgTable("user", {
   email: text("email").unique(),
   emailVerified: timestamp("emailVerified", { mode: "date" }),
   image: text("image"),
+  llmConsentAt: timestamp("llmConsentAt", { mode: "date" }), // null = no consent to send data to the LLM
 });
 
 export const accounts = pgTable(

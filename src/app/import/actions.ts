@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { extractText } from "unpdf";
 import mammoth from "mammoth";
-import { requireUserId } from "@/auth";
+import { requireConsent, requireUserId } from "@/auth";
 import { db } from "@/db";
 import { sources } from "@/db/schema";
 import { resumeIngest, retryIngest, startIngest } from "@/llm/ingest/graph";
@@ -32,7 +32,7 @@ export async function extractAction(form: FormData): Promise<{ text: string; fil
 }
 
 export async function startAction(form: FormData) {
-  const userId = await requireUserId();
+  const userId = await requireConsent();
   const content = String(form.get("content") ?? "").trim();
   const fileName = String(form.get("fileName") ?? "").trim() || null;
   if (!content || content.length > MAX_TEXT) throw new Error("content must be 1..50000 chars");
@@ -47,13 +47,13 @@ export async function startAction(form: FormData) {
 }
 
 export async function retryAction(sourceId: string) {
-  const userId = await requireUserId();
+  const userId = await requireConsent();
   await retryIngest(userId, sourceId).catch((e) => console.error("ingest retry failed", sourceId, e));
   redirect(`/import/${sourceId}`);
 }
 
 export async function answerAction(sourceId: string, form: FormData) {
-  const userId = await requireUserId();
+  const userId = await requireConsent();
   const answers: Record<string, string> = {};
   for (const [k, v] of form) if (k.startsWith("q:")) answers[k.slice(2)] = String(v).slice(0, 10_000);
   await resumeIngest(userId, sourceId, answers);
