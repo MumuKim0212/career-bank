@@ -22,6 +22,11 @@ describe("isGrounded", () => {
     expect(isGrounded({ ...claim, quote: "820ms에서 210ms로" }, sources)).toBe(false);
     expect(isGrounded({ ...claim, source: "E:2" }, sources)).toBe(false);
   });
+  it("finds the source when the model drops the prefix or keeps brackets", () => {
+    expect(isGrounded({ ...claim, source: "1" }, sources)).toBe(true);
+    expect(isGrounded({ ...claim, source: "[E:1]" }, sources)).toBe(true);
+    expect(isGrounded({ ...claim, source: "2" }, sources)).toBe(false);
+  });
   it("checks each sentence of a stitched quote", () => {
     const two = new Map([["E:1", "A를 했다. 중간 문장. B가 줄었다."]]);
     expect(isGrounded({ ...claim, quote: "A를 했다. B가 줄었다." }, two)).toBe(true);

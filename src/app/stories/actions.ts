@@ -15,7 +15,7 @@ function parse(form: FormData): StoryInput {
   };
   const angle = get("angle");
   if (!angle) throw new Error("angle required");
-  return { angle, situation: get("situation"), actions: get("actions"), results: get("results") };
+  return { angle, situation: get("situation"), actions: get("actions"), results: get("results"), bestFor: get("bestFor") };
 }
 
 export async function createStoryAction(experienceId: string, form: FormData) {

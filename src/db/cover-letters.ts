@@ -55,7 +55,7 @@ export async function loadCandidates(userId: string): Promise<Candidate[]> {
       out.push({
         id: `S:${s.id}`,
         label: `${e.title} — ${s.angle}`,
-        text: header + line("어필 방향", s.angle) + line("문제·배경", s.situation) + line("한 일", s.actions) + line("결과", s.results),
+        text: header + line("어필 방향", s.angle) + line("문제·배경", s.situation) + line("한 일", s.actions) + line("결과", s.results) + line("맞는 문항", s.bestFor),
       });
     }
   }

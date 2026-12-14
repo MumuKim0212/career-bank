@@ -106,6 +106,7 @@ const builder = new StateGraph(State)
         model: MODEL_NAME,
         promptVersion: GENERATE_VERSION,
         verification: s.verification,
+        selection: { picked: s.picks.map((p) => p.id), selected: s.selected },
         followUp: s.followUp ?? [],
       })
       .where(and(eq(coverLetters.id, s.coverId), eq(coverLetters.userId, s.userId)));

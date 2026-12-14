@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { experiences, stories } from "@/db/schema";
 
-export type StoryInput = Pick<typeof stories.$inferInsert, "angle" | "situation" | "actions" | "results">;
+export type StoryInput = Pick<typeof stories.$inferInsert, "angle" | "situation" | "actions" | "results" | "bestFor">;
 
 // Scoped by userId like experiences.
 export function listStories(userId: string, experienceId: string) {

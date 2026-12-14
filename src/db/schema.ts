@@ -152,6 +152,7 @@ export const stories = pgTable("story", {
   situation: text("situation"),
   actions: text("actions"),
   results: text("results"),
+  bestFor: text("bestFor"), // user-written question types this story suits
   createdAt: createdAt(),
   updatedAt: timestamp("updatedAt", { mode: "date" }).notNull().defaultNow(),
 });
@@ -168,6 +169,7 @@ export const coverLetters = pgTable("cover_letter", {
   promptVersion: text("promptVersion"),
   verification: jsonb("verification").$type<VerifiedSentence[]>(), // per sentence: grounded, claims, user decision
   completedAt: timestamp("completedAt", { mode: "date" }), // user marked it as used for a real application
+  selection: jsonb("selection").$type<{ picked: string[]; selected: string[] }>(), // recommended vs chosen candidate ids
   followUp: jsonb("followUp").$type<{ question: string; answer: string }[]>(), // pre-generation questions; empty answer = skipped
   createdAt: createdAt(),
 });

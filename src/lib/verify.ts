@@ -24,8 +24,16 @@ export type VerifiedClaim = { text: string; type: string; source: string; quote:
 
 // A claim is grounded only if the model says supported AND its quote is really in that source (whitespace ignored).
 // Models often join several source sentences, sometimes with "..." or "[...]"; then every fragment must be in the source.
+// Source ids are matched loosely: models sometimes drop the "E:"/"S:" prefix or keep the brackets.
+function findSource(raw: string, sources: Map<string, string>) {
+  const id = raw.replace(/[[\]\s]/g, "");
+  if (sources.has(id)) return sources.get(id);
+  for (const [key, text] of sources) if (key.endsWith(`:${id}`)) return text;
+  return undefined;
+}
+
 export function isGrounded(claim: VerifiedClaim, sources: Map<string, string>) {
-  const src = sources.get(claim.source);
+  const src = findSource(claim.source, sources);
   if (!claim.supported || src === undefined) return false;
   const body = squash(src);
   return claim.quote.split(/\[\.{3}\]|\.{3}|…/).every((frag) => {

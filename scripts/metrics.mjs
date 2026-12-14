@@ -26,6 +26,17 @@ const rows = await q`
   ) f
   order by u.email`;
 
+// Recommendation hit rate: share of recommended candidates the user kept.
+// Split out stories with a user-written "bestFor" to judge that field.
+const letters = await q`select selection from cover_letter where selection is not null`;
+const bestFor = new Set((await q`select id from story where "bestFor" is not null`).map((r) => `S:${r.id}`));
+const hit = (only) => {
+  let picked = 0, kept = 0;
+  for (const { selection: s } of letters)
+    for (const id of s.picked.filter(only)) (picked++, s.selected.includes(id) && kept++);
+  return picked ? +(kept / picked).toFixed(2) : null;
+};
+
 console.table(rows);
 const sum = (k) => rows.reduce((n, r) => n + r[k], 0);
 const decided = sum("decided");
@@ -36,5 +47,7 @@ console.log({
   flaggedSentences: sum("flagged"),
   decided,
   acceptanceRate: decided ? +(sum("accepted") / decided).toFixed(2) : null, // delete or evidence = flag accepted
+  pickHitRate: hit(() => true),
+  bestForPickHitRate: hit((id) => bestFor.has(id)),
   followUpAnswerRate: sum("asked") ? +(sum("answered") / sum("asked")).toFixed(2) : null, // input friction signal
 });

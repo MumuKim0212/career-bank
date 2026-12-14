@@ -3,7 +3,7 @@ import type { Candidate } from "@/db/cover-letters";
 import { UNVERIFIED } from "@/lib/cover-letter";
 
 export const ANALYZE_VERSION = "posting-analyze-v1";
-export const RECOMMEND_VERSION = "cover-recommend-v2";
+export const RECOMMEND_VERSION = "cover-recommend-v3";
 export const FOLLOW_UP_VERSION = "cover-followup-v1";
 export const GENERATE_VERSION = "cover-generate-v2";
 
@@ -57,6 +57,7 @@ ${list(candidates)}
 - id는 대괄호 안의 값을 그대로 씁니다.
 - 같은 경험의 경험(E:)과 스토리(S:)를 함께 고르지 말고 문항에 더 맞는 하나만 고릅니다.
 - reason에는 후보 내용에 근거한 이유만 씁니다.
+- 후보의 "맞는 문항"은 사용자가 직접 적은 적합 문항 유형입니다. 문항과 맞으면 그 후보를 우선합니다.
 - 공고 요구사항이 있으면, 문항에 맞는 후보 가운데 요구사항을 더 많이 뒷받침하는 후보를 먼저 고릅니다.
 - requirements에는 후보 내용으로 실제 뒷받침되는 요구사항만 넣습니다. 비슷해 보이기만 하는 것은 넣지 않습니다.`;
 }

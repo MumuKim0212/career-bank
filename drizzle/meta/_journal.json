@@ -78,6 +78,13 @@
       "when": 1797223481295,
       "tag": "0010_spicy_photon",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797223888963,
+      "tag": "0011_hesitant_prism",
+      "breakpoints": true
     }
   ]
 }
