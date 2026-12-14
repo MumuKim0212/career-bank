@@ -4,7 +4,8 @@ import { UNVERIFIED } from "@/lib/cover-letter";
 
 export const ANALYZE_VERSION = "posting-analyze-v1";
 export const RECOMMEND_VERSION = "cover-recommend-v2";
-export const GENERATE_VERSION = "cover-generate-v1";
+export const FOLLOW_UP_VERSION = "cover-followup-v1";
+export const GENERATE_VERSION = "cover-generate-v2";
 
 export const analyzeSchema = z.object({
   requirements: z
@@ -60,6 +61,26 @@ ${list(candidates)}
 - requirements에는 후보 내용으로 실제 뒷받침되는 요구사항만 넣습니다. 비슷해 보이기만 하는 것은 넣지 않습니다.`;
 }
 
+export const followUpSchema = z.object({
+  questions: z.array(z.string().describe("질문 하나. 한 가지만 묻는 짧은 문장")).describe("빠진 사실을 묻는 질문 0~3개"),
+});
+
+export function followUpPrompt(question: string, selected: Candidate[]) {
+  return `선택한 경험 자료로 자기소개서 문항에 답하기 전에, 답에 꼭 필요한데 자료에 빠진 사실을 사용자에게 묻습니다.
+
+[문항]
+${question}
+
+[경험 자료]
+${list(selected)}
+
+규칙:
+- 문항에 답하는 데 필요한데 자료에 없는 사실만 묻습니다. 자료에 이미 있는 내용은 묻지 않습니다.
+- 질문은 최대 3개입니다. 자료로 충분하면 빈 배열을 돌려줍니다.
+- 한 질문에 한 가지만 묻습니다. 예: 그 방법을 고른 이유, 본인이 맡은 부분, 겪은 어려움.
+- 수치를 지어내도록 유도하지 않습니다. 모르면 비워도 되는 질문으로 씁니다.`;
+}
+
 export function generatePrompt(question: string, charLimit: number, posting: string | null, selected: Candidate[]) {
   return `선택한 경험 자료만으로 자기소개서 문항의 답을 씁니다.
 
@@ -74,6 +95,7 @@ ${list(selected)}
 
 규칙:
 - 경험 자료에 있는 사실만 씁니다. 자료에 없는 기술, 수치, 성과, 역할, 기간을 만들지 않습니다.
+- [A:]로 시작하는 자료는 사용자가 직접 답한 추가 사실입니다. 경험 자료와 같이 근거로 씁니다.
 - "${UNVERIFIED}"로 표시된 부분은 확인되지 않은 수치입니다. 그 자리에 숫자를 쓰지 말고 수치 없이 서술합니다.
 - 채용 공고는 어휘와 표현만 참고합니다. 공고의 요구 역량을 경험 자료에 없는데 있는 것처럼 쓰지 않습니다.
 - 근거가 모자라면 글자수를 채우려고 늘리거나 지어내지 말고 짧게 끝냅니다.

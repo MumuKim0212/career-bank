@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { coverLetters } from "@/db/schema";
 import { getCoverLetter } from "@/db/cover-letters";
 import { splitSegments } from "@/lib/verify";
-import { chooseCover, retryCover, startCover } from "@/llm/cover-letter/graph";
+import { answerCover, chooseCover, retryCover, startCover } from "@/llm/cover-letter/graph";
 
 // Trust boundary: form data comes from the client.
 export async function startCoverAction(form: FormData) {
@@ -30,6 +30,16 @@ export async function chooseAction(id: string, form: FormData) {
   if (!(await getCoverLetter(userId, id))) redirect("/cover-letters");
   const ids = form.getAll("pick").map(String).slice(0, 10);
   if (ids.length > 0) await chooseCover(userId, id, ids).catch((e) => console.error("cover generate failed", id, e));
+  redirect(`/cover-letters/${id}`);
+}
+
+// Follow-up answers before generation; "skip" generates without them.
+export async function answerCoverAction(id: string, form: FormData) {
+  const userId = await requireConsent();
+  if (!(await getCoverLetter(userId, id))) redirect("/cover-letters");
+  const skip = form.get("skip") !== null;
+  const answers = [0, 1, 2].map((i) => (skip ? "" : String(form.get(`a:${i}`) ?? "").trim().slice(0, 2000)));
+  await answerCover(userId, id, answers).catch((e) => console.error("cover generate failed", id, e));
   redirect(`/cover-letters/${id}`);
 }
 

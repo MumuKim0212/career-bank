@@ -168,5 +168,6 @@ export const coverLetters = pgTable("cover_letter", {
   promptVersion: text("promptVersion"),
   verification: jsonb("verification").$type<VerifiedSentence[]>(), // per sentence: grounded, claims, user decision
   completedAt: timestamp("completedAt", { mode: "date" }), // user marked it as used for a real application
+  followUp: jsonb("followUp").$type<{ question: string; answer: string }[]>(), // pre-generation questions; empty answer = skipped
   createdAt: createdAt(),
 });

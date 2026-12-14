@@ -9,7 +9,7 @@ const rows = await q`
     (select count(*)::int from experience e where e."userId" = u.id) as experiences,
     (select count(*)::int from cover_letter c where c."userId" = u.id) as letters,
     (select count(*)::int from cover_letter c where c."userId" = u.id and c."completedAt" is not null) as completed,
-    s.flagged, s.decided, s.accepted
+    s.flagged, s.decided, s.accepted, f.asked, f.answered
   from "user" u
   cross join lateral (
     select
@@ -19,6 +19,11 @@ const rows = await q`
     from cover_letter c, jsonb_array_elements(coalesce(c.verification, '[]'::jsonb)) v
     where c."userId" = u.id
   ) s
+  cross join lateral (
+    select count(*)::int as asked, count(*) filter (where f->>'answer' <> '')::int as answered
+    from cover_letter c, jsonb_array_elements(coalesce(c."followUp", '[]'::jsonb)) f
+    where c."userId" = u.id
+  ) f
   order by u.email`;
 
 console.table(rows);
@@ -31,4 +36,5 @@ console.log({
   flaggedSentences: sum("flagged"),
   decided,
   acceptanceRate: decided ? +(sum("accepted") / decided).toFixed(2) : null, // delete or evidence = flag accepted
+  followUpAnswerRate: sum("asked") ? +(sum("answered") / sum("asked")).toFixed(2) : null, // input friction signal
 });

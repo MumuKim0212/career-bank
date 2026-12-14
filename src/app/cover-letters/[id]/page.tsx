@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { requireUserId } from "@/auth";
 import { getCoverLetter } from "@/db/cover-letters";
 import { charCount, missingChars } from "@/lib/cover-letter";
-import { getCoverChoice } from "@/llm/cover-letter/graph";
-import { chooseAction, completeAction, decideAction, retryCoverAction } from "../actions";
+import { getCoverPending } from "@/llm/cover-letter/graph";
+import { answerCoverAction, chooseAction, completeAction, decideAction, retryCoverAction } from "../actions";
 
 export const instant = false;
 
@@ -89,7 +89,28 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
     );
   }
 
-  const choice = await getCoverChoice(userId, id);
+  const pending = await getCoverPending(userId, id);
+  if (pending && "questions" in pending) {
+    return (
+      <main>
+        {header}
+        <p>쓰기 전에 몇 가지만 묻습니다. 아는 것만 답하고, 모르면 비워 두세요. 답한 내용은 이 자소서의 근거로만 씁니다.</p>
+        <form action={answerCoverAction.bind(null, id)}>
+          {pending.questions.map((q, i) => (
+            <p key={i}>
+              <label>
+                {q}
+                <br />
+                <textarea name={`a:${i}`} rows={3} cols={60} maxLength={2000} />
+              </label>
+            </p>
+          ))}
+          <button type="submit">답하고 쓰기</button> <button type="submit" name="skip" value="1" formNoValidate>건너뛰고 쓰기</button>
+        </form>
+      </main>
+    );
+  }
+  const choice = pending;
   if (choice && choice.options.length === 0) {
     return (
       <main>
