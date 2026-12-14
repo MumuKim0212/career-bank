@@ -2,24 +2,52 @@ import { z } from "zod";
 import type { Candidate } from "@/db/cover-letters";
 import { UNVERIFIED } from "@/lib/cover-letter";
 
-export const RECOMMEND_VERSION = "cover-recommend-v1";
+export const ANALYZE_VERSION = "posting-analyze-v1";
+export const RECOMMEND_VERSION = "cover-recommend-v2";
 export const GENERATE_VERSION = "cover-generate-v1";
+
+export const analyzeSchema = z.object({
+  requirements: z
+    .array(z.string().describe("요구사항 하나. 공고 표현을 살려 짧게"))
+    .describe("자격요건, 우대사항, 주요 업무에서 뽑은 요구사항 3~8개. 중요한 것부터"),
+});
 
 export const recommendSchema = z.object({
   picks: z
-    .array(z.object({ id: z.string().describe("후보 id 그대로"), reason: z.string().describe("이 문항에 맞는 이유 한 문장") }))
+    .array(
+      z.object({
+        id: z.string().describe("후보 id 그대로"),
+        reason: z.string().describe("이 문항에 맞는 이유 한 문장"),
+        requirements: z
+          .array(z.string())
+          .describe("이 후보 내용이 실제로 뒷받침하는 공고 요구사항. 목록의 문장 그대로. 없으면 빈 배열"),
+      }),
+    )
     .describe("문항에 가장 잘 맞는 후보 2~3개"),
 });
 
 const list = (cs: Candidate[]) => cs.map((c) => `[${c.id}]\n${c.text}`).join("\n");
 const postingBlock = (posting: string | null) => (posting ? `\n[채용 공고]\n${posting}\n` : "");
 
-export function recommendPrompt(question: string, posting: string | null, candidates: Candidate[]) {
+export function analyzePrompt(posting: string) {
+  return `채용 공고에서 지원자에게 요구하는 역량과 경험을 뽑습니다.
+
+[채용 공고]
+${posting}
+
+규칙:
+- 공고에 적힌 내용만 뽑습니다. 회사 소개, 복지, 전형 절차는 빼습니다.
+- 비슷한 항목은 하나로 합칩니다.`;
+}
+
+const requirementsBlock = (rs: string[]) => (rs.length ? `\n[공고 요구사항]\n${rs.map((r) => `- ${r}`).join("\n")}\n` : "");
+
+export function recommendPrompt(question: string, requirements: string[], candidates: Candidate[]) {
   return `자기소개서 문항에 쓸 경험을 고릅니다.
 
 [문항]
 ${question}
-${postingBlock(posting)}
+${requirementsBlock(requirements)}
 [후보]
 ${list(candidates)}
 
@@ -27,7 +55,9 @@ ${list(candidates)}
 - 문항에 답하기에 가장 알맞은 후보 2~3개를 고릅니다. 후보가 그보다 적으면 있는 만큼 고릅니다.
 - id는 대괄호 안의 값을 그대로 씁니다.
 - 같은 경험의 경험(E:)과 스토리(S:)를 함께 고르지 말고 문항에 더 맞는 하나만 고릅니다.
-- reason에는 후보 내용에 근거한 이유만 씁니다.`;
+- reason에는 후보 내용에 근거한 이유만 씁니다.
+- 공고 요구사항이 있으면, 문항에 맞는 후보 가운데 요구사항을 더 많이 뒷받침하는 후보를 먼저 고릅니다.
+- requirements에는 후보 내용으로 실제 뒷받침되는 요구사항만 넣습니다. 비슷해 보이기만 하는 것은 넣지 않습니다.`;
 }
 
 export function generatePrompt(question: string, charLimit: number, posting: string | null, selected: Candidate[]) {

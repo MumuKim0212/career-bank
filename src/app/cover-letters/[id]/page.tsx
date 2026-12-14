@@ -100,11 +100,22 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
     );
   }
   if (choice) {
-    const picked = new Map(choice.picks.map((p) => [p.id, p.reason]));
+    const picked = new Map(choice.picks.map((p) => [p.id, p]));
+    const requirements = choice.requirements ?? [];
     const ordered = [...choice.options].sort((a, b) => Number(picked.has(b.id)) - Number(picked.has(a.id)));
     return (
       <main>
         {header}
+        {requirements.length > 0 && (
+          <>
+            <h2>공고 요구사항</h2>
+            <ul>
+              {requirements.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </>
+        )}
         <p>추천한 경험을 골라 두었습니다. 바꿔도 됩니다.</p>
         <form action={chooseAction.bind(null, id)}>
           <ul>
@@ -112,7 +123,8 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
               <li key={o.id}>
                 <label>
                   <input type="checkbox" name="pick" value={o.id} defaultChecked={picked.has(o.id)} /> {o.label}
-                  {picked.has(o.id) && ` (추천: ${picked.get(o.id)})`}
+                  {picked.has(o.id) && ` (추천: ${picked.get(o.id)!.reason})`}
+                  {!!picked.get(o.id)?.requirements?.length && ` · 맞는 요구사항: ${picked.get(o.id)!.requirements!.join(", ")}`}
                 </label>
               </li>
             ))}
