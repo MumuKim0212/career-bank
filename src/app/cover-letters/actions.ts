@@ -62,3 +62,13 @@ export async function decideAction(id: string, form: FormData) {
   await db.update(coverLetters).set({ content, verification }).where(and(eq(coverLetters.id, id), eq(coverLetters.userId, userId)));
   redirect(`/cover-letters/${id}`);
 }
+
+// Success metric: the user marks the letter as finished for a real application (toggle).
+export async function completeAction(id: string, done: boolean) {
+  const userId = await requireUserId();
+  await db
+    .update(coverLetters)
+    .set({ completedAt: done ? new Date() : null })
+    .where(and(eq(coverLetters.id, id), eq(coverLetters.userId, userId)));
+  redirect(`/cover-letters/${id}`);
+}

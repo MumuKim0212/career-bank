@@ -4,7 +4,7 @@ import { requireUserId } from "@/auth";
 import { getCoverLetter } from "@/db/cover-letters";
 import { charCount, missingChars } from "@/lib/cover-letter";
 import { getCoverChoice } from "@/llm/cover-letter/graph";
-import { chooseAction, decideAction, retryCoverAction } from "../actions";
+import { chooseAction, completeAction, decideAction, retryCoverAction } from "../actions";
 
 export const instant = false;
 
@@ -80,6 +80,10 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
             </form>
           </>
         )}
+        <form action={completeAction.bind(null, id, !cover.completedAt)}>
+          {cover.completedAt && <p>실제 지원에 쓸 문항으로 완성 표시했습니다.</p>}
+          <button type="submit">{cover.completedAt ? "완성 표시 취소" : "이 문항 완성(실제 지원에 사용)"}</button>
+        </form>
         <Link href="/cover-letters">자소서 목록</Link>
       </main>
     );
