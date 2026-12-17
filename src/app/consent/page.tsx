@@ -14,7 +14,7 @@ export default async function ConsentPage() {
         전송해 처리합니다.
       </p>
       <p>동의하지 않으면 AI 기능은 쓸 수 없고, 경험 직접 입력과 편집은 그대로 쓸 수 있습니다.</p>
-      <p>저장된 데이터는 홈 화면의 &quot;계정과 데이터 전체 삭제&quot;로 언제든 모두 지울 수 있습니다.</p>
+      <p>저장된 데이터는 마이페이지의 &quot;계정과 데이터 전체 삭제&quot;로 언제든 모두 지울 수 있습니다.</p>
       <form action={consentAction}>
         <button type="submit">동의하고 계속</button>
       </form>

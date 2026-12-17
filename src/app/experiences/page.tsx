@@ -1,31 +1,44 @@
 import Link from "next/link";
 import { requireUserId } from "@/auth";
-import { listExperiences } from "@/db/experiences";
+import { listExperiences, listExperienceTags } from "@/db/experiences";
+import ExperienceList from "./experience-list";
 
 export const instant = false;
 
 export default async function ExperiencesPage() {
-  const rows = await listExperiences(await requireUserId());
+  const userId = await requireUserId();
+  const [experiences, tags] = await Promise.all([listExperiences(userId), listExperienceTags(userId)]);
+  const rows = experiences.map((e) => ({
+    ...e,
+    tags: tags.filter((t) => t.experienceId === e.id).map((t) => t.name),
+  }));
   return (
     <main>
-      <h1>경험</h1>
-      <p>
-        <Link href="/experiences/new">새 경험</Link> · <Link href="/import">이력서·대화로 가져오기</Link> · <Link href="/claims">수치 확인</Link> · <Link href="/cover-letters">자소서</Link>
-      </p>
-      {rows.length === 0 ? (
-        <p>아직 경험이 없습니다.</p>
-      ) : (
-        <ul>
-          {rows.map((r) => (
-            <li key={r.id}>
-              <Link href={`/experiences/${r.id}`}>{r.title}</Link>
-              {r.project && ` · ${r.project}`}
-              {r.organization && ` · ${r.organization}`}
-              {(r.startMonth || r.endMonth) && ` · ${r.startMonth ?? ""}~${r.endMonth ?? ""}`}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="v2pagehead">
+        <div>
+          <span className="v2kicker">YOUR CAREER LIBRARY</span>
+          <h1>경험</h1>
+          <p>직접 한 일과 근거를 기록하고, 지원할 때 다시 활용하세요.</p>
+        </div>
+        <Link className="v2primary link-button" href="/experiences/new">
+          ＋ 경험 추가
+        </Link>
+      </div>
+      <div className="library-summary">
+        <div>
+          <b>{rows.length}</b>
+          <span>저장한 경험</span>
+        </div>
+        <div>
+          <b>—</b>
+          <span>스토리</span>
+        </div>
+        <div>
+          <b>—</b>
+          <span>확인할 수치</span>
+        </div>
+      </div>
+      <ExperienceList rows={rows} />
     </main>
   );
 }

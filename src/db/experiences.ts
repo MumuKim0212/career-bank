@@ -15,6 +15,16 @@ export function listExperiences(userId: string) {
     .orderBy(desc(experiences.startMonth), desc(experiences.createdAt));
 }
 
+// All tags of the user's experiences, for searching the experience list.
+export function listExperienceTags(userId: string) {
+  return db
+    .select({ experienceId: experienceTags.experienceId, name: experienceTags.name })
+    .from(experienceTags)
+    .innerJoin(experiences, eq(experienceTags.experienceId, experiences.id))
+    .where(eq(experiences.userId, userId))
+    .orderBy(experienceTags.kind, experienceTags.name);
+}
+
 export async function getExperience(userId: string, id: string) {
   const [exp] = await db.select().from(experiences).where(and(eq(experiences.id, id), eq(experiences.userId, userId)));
   if (!exp) return null;

@@ -18,10 +18,11 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
   if (!cover) notFound();
 
   const header = (
-    <>
-      <h1>자소서</h1>
-      <p>문항: {cover.question}</p>
-    </>
+    <div className="real-cover-head">
+      <span>APPLICATION · {cover.charLimit}자</span>
+      <h1>자소서 답변</h1>
+      <p>{cover.question}</p>
+    </div>
   );
 
   if (cover.content) {
@@ -29,7 +30,7 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
     const missing = missingChars(cover.content, cover.charLimit);
     const flagged = (cover.verification ?? []).map((v, i) => ({ v, i })).filter(({ v }) => !v.grounded);
     return (
-      <main>
+      <main className="real-cover-page">
         {header}
         {cover.content.split("\n").map((line, i) => (
           <p key={i}>{line}</p>
@@ -92,7 +93,7 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
   const pending = await getCoverPending(userId, id);
   if (pending && "questions" in pending) {
     return (
-      <main>
+      <main className="real-cover-page">
         {header}
         <p>쓰기 전에 몇 가지만 묻습니다. 아는 것만 답하고, 모르면 비워 두세요. 답한 내용은 이 자소서의 근거로만 씁니다.</p>
         <form action={answerCoverAction.bind(null, id)}>
@@ -125,39 +126,68 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
     const requirements = choice.requirements ?? [];
     const ordered = [...choice.options].sort((a, b) => Number(picked.has(b.id)) - Number(picked.has(a.id)));
     return (
-      <main>
+      <main className="real-cover-page">
         {header}
+        <ol className="real-progress">
+          <li>문항 입력</li>
+          <li aria-current="step">경험 선택</li>
+          <li>초안 확인</li>
+        </ol>
         {requirements.length > 0 && (
-          <>
-            <h2>공고 요구사항</h2>
-            <ul>
-              {requirements.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        <p>추천한 경험을 골라 두었습니다. 바꿔도 됩니다.</p>
-        <form action={chooseAction.bind(null, id)}>
-          <ul>
-            {ordered.map((o) => (
-              <li key={o.id}>
-                <label>
-                  <input type="checkbox" name="pick" value={o.id} defaultChecked={picked.has(o.id)} /> {o.label}
-                  {picked.has(o.id) && ` (추천: ${picked.get(o.id)!.reason})`}
-                  {!!picked.get(o.id)?.requirements?.length && ` · 맞는 요구사항: ${picked.get(o.id)!.requirements!.join(", ")}`}
-                </label>
-              </li>
+          <div className="real-requirements">
+            <span>공고 핵심 역량</span>
+            {requirements.map((r) => (
+              <em key={r}>{r}</em>
             ))}
-          </ul>
-          <button type="submit">이 경험으로 쓰기</button>
-        </form>
+          </div>
+        )}
+        <div className="real-cover-grid">
+          <section>
+            <div className="real-list-head">
+              <div>
+                <small>MY EXPERIENCE DB</small>
+                <h2>내 경험</h2>
+              </div>
+              <span>추천 경험이 먼저 표시돼요</span>
+            </div>
+            <form action={chooseAction.bind(null, id)}>
+              <div className="real-options">
+                {ordered.map((o) => (
+                  <label className="real-option" key={o.id}>
+                    <input type="checkbox" name="pick" value={o.id} defaultChecked={picked.has(o.id)} />
+                    <span>
+                      <b>{o.label}</b>
+                      {picked.has(o.id) && <small>추천 이유 · {picked.get(o.id)!.reason}</small>}
+                      {!!picked.get(o.id)?.requirements?.length && (
+                        <small>연결 역량 · {picked.get(o.id)!.requirements!.join(" · ")}</small>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <button className="real-continue" type="submit">
+                선택한 경험으로 계속 <span>→</span>
+              </button>
+            </form>
+          </section>
+          <aside className="real-selected">
+            <h2>추천 경험</h2>
+            <b className="real-count">{picked.size}</b>
+            <span>개 경험을 추천했어요</span>
+            {ordered
+              .filter((o) => picked.has(o.id))
+              .map((o) => (
+                <p key={o.id}>{o.label}</p>
+              ))}
+            <div>AI 초안은 경력 DB의 원문과 함께 검토할 수 있습니다.</div>
+          </aside>
+        </div>
       </main>
     );
   }
 
   return (
-    <main>
+    <main className="real-cover-page">
       {header}
       <p>처리하지 못했습니다. 다시 시도해 주세요.</p>
       <form action={retryCoverAction.bind(null, id)}>

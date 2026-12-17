@@ -1,0 +1,143 @@
+.home-page {
+  max-width: 1100px!important;
+  padding-top: 40px!important;
+}
+
+.home-intro {
+  padding: 14px 0 29px;
+}
+
+.home-intro>span {
+  font: 10px var(--font-mono),monospace;
+  letter-spacing: .12em;
+  color: var(--color-text-secondary);
+}
+
+.home-intro h1 {
+  font-size: 38px!important;
+  line-height: 1.2!important;
+  letter-spacing: -1.4px!important;
+  margin: 12px 0!important;
+}
+
+.home-intro p {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin: 0!important;
+}
+
+.home-intro form {
+  margin: 20px 0 0!important;
+  background: none!important;
+  border: 0!important;
+  padding: 0!important;
+}
+
+.home-intro form button {
+  min-width: 190px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.home-trust {
+  border-top: 1px solid var(--color-border);
+  padding: 15px 0;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.home-trust i {
+  display: inline-block;
+  height: 12px;
+  border-left: 1px solid var(--color-border-strong);
+  vertical-align: middle;
+  margin: 0 10px;
+}
+
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin: 15px 0 40px;
+}
+
+.home-actions>a {
+  display: flex;
+  flex-direction: column;
+  min-height: 150px;
+  padding: 19px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--color-text);
+  transition: border-color .15s,transform .15s;
+}
+
+.home-actions>a:hover {
+  border-color: var(--color-subtle);
+  transform: translateY(-1px);
+}
+
+.home-actions small {
+  font: 9px var(--font-mono),monospace;
+  letter-spacing: .1em;
+  color: var(--color-muted);
+}
+
+.home-actions b {
+  font-size: 16px;
+  margin-top: 20px;
+}
+
+.home-actions span {
+  font-size: 11px;
+  color: var(--color-muted);
+  margin-top: 5px;
+}
+
+.account-delete {
+  max-width: 540px;
+}
+
+.account-delete h2 {
+  font-size: 15px!important;
+  margin: 0 0 8px!important;
+}
+
+.account-delete p {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.account-delete button {
+  display: block;
+  margin-top: 10px;
+  background: var(--color-danger)!important;
+}
+
+.home-page>form {
+  max-width: 500px;
+}
+
+@media (max-width:760px) {
+  .home-page {
+    padding-top: 25px!important;
+  }
+  .home-intro h1 {
+    font-size: 30px!important;
+  }
+  .home-actions {
+    grid-template-columns: 1fr;
+  }
+  .home-actions>a {
+    min-height: 120px;
+  }
+  .home-actions b {
+    margin-top: 12px;
+  }
+  .home-trust {
+    line-height: 1.8;
+  }
+}
