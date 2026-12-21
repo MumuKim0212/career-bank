@@ -1,0 +1,11 @@
+# Local scratch Postgres for development and tests. Never point it at the Neon production DB.
+services:
+  db:
+    image: postgres:17
+    container_name: careerdb-dev-pg
+    environment:
+      POSTGRES_USER: career
+      POSTGRES_PASSWORD: career
+      POSTGRES_DB: career_dev
+    ports:
+      - "54330:5432"
