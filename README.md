@@ -2,8 +2,9 @@
 
 내 경력을 경험 단위로 정리해 두고, 자소서 문항마다 근거가 있는 답변 초안으로 다시 쓰는 서비스.
 
-- 기획: [docs/intent/career-db.md](docs/intent/career-db.md)
-- 계획: [docs/PLAN.md](docs/PLAN.md)
+- 기획서: [docs/proposal.md](docs/proposal.md), 변경점: [docs/proposal-changes.md](docs/proposal-changes.md)
+- 구현 계획: [docs/implementation-plan.md](docs/implementation-plan.md)
+- 진행 상황: [docs/progress.md](docs/progress.md)
 - 디자인 시스템: [DESIGN.md](DESIGN.md)
 
 ## 실행
