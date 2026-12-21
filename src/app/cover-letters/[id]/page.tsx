@@ -19,7 +19,7 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
 
   const header = (
     <div className="real-cover-head">
-      <span>APPLICATION · {cover.charLimit}자</span>
+      <span>{cover.charLimit}자 제한</span>
       <h1>자소서 답변</h1>
       <p>{cover.question}</p>
     </div>
@@ -145,7 +145,6 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
           <section>
             <div className="real-list-head">
               <div>
-                <small>MY EXPERIENCE DB</small>
                 <h2>내 경험</h2>
               </div>
               <span>추천 경험이 먼저 표시돼요</span>
@@ -189,7 +188,7 @@ export default async function CoverLetterPage(props: PageProps<"/cover-letters/[
   return (
     <main className="real-cover-page">
       {header}
-      <p>처리하지 못했습니다. 다시 시도해 주세요.</p>
+      <p>서비스가 작동하지 않습니다. 잠시 후 다시 시도해 주세요.</p>
       <form action={retryCoverAction.bind(null, id)}>
         <button type="submit">다시 시도</button>
       </form>

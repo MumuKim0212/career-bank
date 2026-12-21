@@ -23,7 +23,7 @@ export default async function StoryPage(props: PageProps<"/stories/[id]">) {
         <button type="submit">저장</button>
       </form>
       <form action={deleteStoryAction.bind(null, id)}>
-        <button type="submit">삭제</button>
+        <button type="submit" className="danger">삭제</button>
       </form>
       <Link href={`/experiences/${story.experienceId}`}>경험으로</Link>
     </main>

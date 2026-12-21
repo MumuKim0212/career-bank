@@ -17,7 +17,6 @@ export default async function ClaimsPage() {
     <main className="claims-page">
       <header className="claims-page-head">
         <div>
-          <span className="v2kicker">REVIEW AI DRAFTS</span>
           <h1>수치 확인</h1>
           <p>원문에 같은 표기가 없는 수치를 확인하세요. 확인 전인 수치는 자기소개서 생성에 사용되지 않습니다.</p>
         </div>

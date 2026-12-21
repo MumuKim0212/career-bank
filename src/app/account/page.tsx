@@ -10,7 +10,6 @@ export default async function AccountPage() {
     <main>
       <div className="v2pagehead">
         <div>
-          <span className="v2kicker">MY PAGE</span>
           <h1>마이페이지</h1>
           <p>{session?.user?.email} 계정으로 저장됩니다.</p>
         </div>

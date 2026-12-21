@@ -4,7 +4,7 @@
 
 - 기획: [docs/intent/career-db.md](docs/intent/career-db.md)
 - 계획: [docs/PLAN.md](docs/PLAN.md)
-- 디자인 시스템: [design-system/career-db/MASTER.md](design-system/career-db/MASTER.md)
+- 디자인 시스템: [DESIGN.md](DESIGN.md)
 
 ## 실행
 

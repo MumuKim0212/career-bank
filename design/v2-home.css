@@ -1,36 +1,26 @@
-.home-page {
-  max-width: 1100px!important;
-  padding-top: 40px!important;
+body.v2app>main.home-page {
+  padding-top: 40px;
 }
 
 .home-intro {
   padding: 14px 0 29px;
 }
 
-.home-intro>span {
-  font: 10px var(--font-mono),monospace;
-  letter-spacing: .12em;
-  color: var(--color-text-secondary);
-}
-
 .home-intro h1 {
-  font-size: 38px!important;
-  line-height: 1.2!important;
-  letter-spacing: -1.4px!important;
-  margin: 12px 0!important;
+  font-size: 38px;
+  line-height: 1.2;
+  letter-spacing: -1.4px;
+  margin: 0 0 12px;
 }
 
 .home-intro p {
   font-size: 13px;
   color: var(--color-muted);
-  margin: 0!important;
+  margin: 0;
 }
 
-.home-intro form {
-  margin: 20px 0 0!important;
-  background: none!important;
-  border: 0!important;
-  padding: 0!important;
+body.v2app>main .home-intro form {
+  margin: 20px 0 0;
 }
 
 .home-intro form button {
@@ -44,7 +34,7 @@
   border-top: 1px solid var(--color-border);
   padding: 15px 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .home-trust i {
@@ -56,54 +46,47 @@
 }
 
 .home-actions {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
+  border-top: 1px solid var(--color-border);
   margin: 15px 0 40px;
 }
 
-.home-actions>a {
-  display: flex;
-  flex-direction: column;
-  min-height: 150px;
-  padding: 19px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 9px;
+body.v2app>main .home-actions>a {
+  display: grid;
+  grid-template-columns: 200px minmax(0,1fr) 20px;
+  align-items: baseline;
+  gap: 14px;
+  padding: 20px 8px;
+  border-bottom: 1px solid var(--color-border);
   text-decoration: none;
   color: var(--color-text);
-  transition: border-color .15s,transform .15s;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .home-actions>a:hover {
-  border-color: var(--color-subtle);
-  transform: translateY(-1px);
+  background: var(--color-selected);
 }
 
-.home-actions small {
-  font: 9px var(--font-mono),monospace;
-  letter-spacing: .1em;
+.home-actions>a:after {
+  content: "→";
   color: var(--color-muted);
 }
 
 .home-actions b {
   font-size: 16px;
-  margin-top: 20px;
 }
 
 .home-actions span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-muted);
-  margin-top: 5px;
 }
 
 .account-delete {
   max-width: 540px;
 }
 
-.account-delete h2 {
-  font-size: 15px!important;
-  margin: 0 0 8px!important;
+body.v2app>main .account-delete h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
 }
 
 .account-delete p {
@@ -111,10 +94,10 @@
   color: var(--color-text-secondary);
 }
 
-.account-delete button {
+body.v2app>main .account-delete button {
   display: block;
   margin-top: 10px;
-  background: var(--color-danger)!important;
+  background: var(--color-danger);
 }
 
 .home-page>form {
@@ -122,20 +105,20 @@
 }
 
 @media (max-width:760px) {
-  .home-page {
-    padding-top: 25px!important;
+  body.v2app>main.home-page {
+    padding-top: 25px;
   }
   .home-intro h1 {
-    font-size: 30px!important;
+    font-size: 30px;
   }
-  .home-actions {
-    grid-template-columns: 1fr;
+  body.v2app>main .home-actions>a {
+    grid-template-columns: minmax(0,1fr) 20px;
+    gap: 4px 14px;
   }
-  .home-actions>a {
-    min-height: 120px;
-  }
-  .home-actions b {
-    margin-top: 12px;
+  .home-actions>a:after {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
   .home-trust {
     line-height: 1.8;

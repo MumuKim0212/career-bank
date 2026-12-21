@@ -92,7 +92,7 @@ body.v2app>main.claims-page {
   font-size: 30px;
   line-height: 1.2;
   letter-spacing: -1px;
-  margin: 9px 0 7px;
+  margin: 0 0 7px;
 }
 
 .claims-page-head p {
@@ -108,7 +108,7 @@ body.v2app>main.claims-page {
   color: var(--color-warning);
   border-radius: 999px;
   padding: 7px 11px;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -131,14 +131,14 @@ body.v2app>main.claims-page .claim-review-card {
   gap: 12px;
 }
 
-.claim-review-head h2 {
-  font-size: 14px!important;
-  letter-spacing: 0!important;
-  margin: 3px 0 0!important;
+body.v2app>main.claims-page .claim-review-head h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+  margin: 3px 0 0;
 }
 
 .claim-review-label {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 
@@ -148,7 +148,7 @@ body.v2app>main.claims-page .claim-review-card {
   border-radius: 999px;
   background: var(--color-warning-bg);
   color: var(--color-warning);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .claim-review-value {
@@ -159,7 +159,7 @@ body.v2app>main.claims-page .claim-review-card {
 }
 
 .claim-review-value span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 
@@ -189,7 +189,7 @@ body.v2app>main.claims-page .claim-review-card fieldset {
 
 body.v2app>main.claims-page .claim-review-card legend {
   padding: 8px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -224,7 +224,7 @@ body.v2app>main.claims-page .claim-review-choice {
   border: 1px solid var(--color-border);
   border-radius: 6px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -245,7 +245,7 @@ body.v2app>main.claims-page .claim-review-exact {
   gap: 6px;
   margin-top: 15px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 body.v2app>main.claims-page .claim-review-exact input {
@@ -256,7 +256,7 @@ body.v2app>main.claims-page .claim-review-exact input {
   border: 1px solid var(--color-border-strong);
   border-radius: 6px;
   padding: 10px;
-  font: 12px/1.5 'DM Sans',Arial,'Malgun Gothic',sans-serif;
+  font: 12px/1.5 var(--font-body);
 }
 
 .claims-review-footer {
@@ -271,7 +271,7 @@ body.v2app>main.claims-page .claim-review-exact input {
   background: var(--color-background);
   border-top: 1px solid var(--color-border);
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .claims-review-footer button {
@@ -280,7 +280,7 @@ body.v2app>main.claims-page .claim-review-exact input {
   border: 0;
   border-radius: 7px;
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;

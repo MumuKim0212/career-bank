@@ -52,10 +52,10 @@ export default async function ExperiencePage(props: PageProps<"/experiences/[id]
         <label>
           추가(쉼표로 구분) <input name="add" />
         </label>
-        <button type="submit">키워드 저장</button>
+        <button type="submit" className="secondary">키워드 저장</button>
       </form>
       <form action={deleteAction.bind(null, id)}>
-        <button type="submit">삭제</button>
+        <button type="submit" className="danger">삭제</button>
       </form>
       <Link href="/experiences">목록</Link>
     </main>

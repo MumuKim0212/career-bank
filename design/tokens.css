@@ -1,0 +1,41 @@
+/* Source of truth for color, type, motion and layout. Rules live in /DESIGN.md. */
+:root {
+  /* Brand */
+  --color-primary: #3d7254;
+  --color-primary-hover: #315f45;
+  --color-on-primary: #ffffff;
+  --color-focus: #245b3b;
+
+  /* Surfaces */
+  --color-background: #f5f7f3;
+  --color-surface: #ffffff;
+  --color-selected: #f5f8f4;
+  --color-tint: #edf3ed;
+  --color-fill: #f0f2ee;
+
+  /* Text */
+  --color-text: #202721;
+  --color-text-secondary: #5d675e;
+  --color-muted: #5f675f;
+  --color-subtle: #6a716a;
+
+  /* Lines */
+  --color-border: #e3e8e2;
+  --color-border-strong: #d5ddd4;
+
+  /* Status */
+  --color-danger: #8b5141;
+  --color-warning: #896b46;
+  --color-warning-bg: #f7f2e9;
+
+  /* Type: --font-dm-* are set by next/font in src/app/layout.tsx. DM fonts have no Hangul, so it falls through. */
+  --font-body: var(--font-dm-sans), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+
+  /* Layout */
+  --content-width: 1100px;
+}

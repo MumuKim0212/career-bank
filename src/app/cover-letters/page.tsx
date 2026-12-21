@@ -11,6 +11,11 @@ export default async function CoverLettersPage() {
   return (
     <main>
       <h1>자소서</h1>
+      <ol className="real-progress">
+        <li aria-current="step">문항 입력</li>
+        <li>경험 선택</li>
+        <li>초안 확인</li>
+      </ol>
       <form action={startCoverAction}>
         <p>
           <label>

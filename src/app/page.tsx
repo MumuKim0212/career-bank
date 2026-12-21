@@ -14,7 +14,6 @@ export default async function Home() {
     return (
       <main className="home-page">
         <div className="home-intro">
-          <span>CAREER DB</span>
           <h1>
             경험을 정리하고,
             <br />
@@ -42,7 +41,6 @@ export default async function Home() {
   return (
     <main className="home-page">
       <div className="home-intro">
-        <span>YOUR CAREER WORKSPACE</span>
         <h1>
           경력을 모아두고
           <br />
@@ -52,19 +50,16 @@ export default async function Home() {
       </div>
       <div className="home-actions">
         <Link href="/experiences">
-          <small>01 · CAREER DB</small>
           <b>경험 정리</b>
-          <span>경험과 스토리를 관리합니다. ↗</span>
+          <span>경험과 스토리를 관리합니다.</span>
         </Link>
         <Link href="/import">
-          <small>02 · IMPORT</small>
           <b>경력 가져오기</b>
-          <span>이력서에서 경험을 추출합니다. ↗</span>
+          <span>이력서에서 경험을 추출합니다.</span>
         </Link>
         <Link href="/cover-letters">
-          <small>03 · WRITING</small>
           <b>자소서 작성</b>
-          <span>문항에 맞는 경험을 선택합니다. ↗</span>
+          <span>문항에 맞는 경험을 선택합니다.</span>
         </Link>
       </div>
     </main>

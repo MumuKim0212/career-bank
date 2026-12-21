@@ -1,10 +1,16 @@
-@import "../design-system/career-db/tokens.css";
+@import "./tokens.css";
+
+/* Design system: /DESIGN.md · tokens: ./tokens.css */
+html {
+  overflow-x: clip;
+}
 
 .v2app {
+  overflow-x: clip;
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-text);
-  font-family: 'DM Sans',Arial,'Malgun Gothic',sans-serif;
+  font-family: var(--font-body);
   padding-bottom: 72px;
 }
 
@@ -70,17 +76,11 @@
   margin-bottom: 24px;
 }
 
-.v2kicker {
-  font: 10px var(--font-mono),monospace;
-  letter-spacing: .12em;
-  color: var(--color-text-secondary);
-}
-
 .v2pagehead h1 {
   font-size: 30px;
   line-height: 1.2;
   letter-spacing: -1px;
-  margin: 9px 0 7px;
+  margin: 0 0 7px;
 }
 
 .v2pagehead p {
@@ -90,13 +90,13 @@
 }
 
 .required {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-danger);
   font-weight: 500;
 }
 
 .quiet-link {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-primary-hover);
   text-decoration: none;
 }
@@ -129,7 +129,7 @@
   flex: 1;
   min-width: 0;
   background: transparent;
-  font: 12px 'DM Sans',Arial,sans-serif;
+  font: 12px var(--font-body);
   color: var(--color-text);
 }
 
@@ -138,7 +138,7 @@
 }
 
 .v2search kbd {
-  font: 10px var(--font-mono),monospace;
+  font: 12px var(--font-mono);
   color: var(--color-muted);
   background: var(--color-fill);
   border: 1px solid var(--color-border);
@@ -217,7 +217,7 @@
 }
 
 .library-summary span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 
@@ -248,7 +248,7 @@
 }
 
 .library-date {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
   padding-top: 2px;
 }
@@ -260,12 +260,12 @@
 .library-row small {
   display: block;
   margin-top: 5px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 
 .library-row p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   margin: 8px 0;
 }
@@ -307,7 +307,7 @@ body.v2app>main .tag-toggle {
   padding: 0 4px;
   background: transparent;
   color: var(--color-primary-hover);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -324,7 +324,7 @@ body.v2app>main .tag-filter button {
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -353,7 +353,7 @@ body.v2app>main .tag-filter button[aria-pressed=true] {
 
 .library-tags em {
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   background: var(--color-fill);
   border-radius: 4px;
@@ -385,7 +385,7 @@ body.v2app>main .tag-filter button[aria-pressed=true] {
   min-height: 40px;
   border: 1px solid var(--color-border);
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-text-secondary);
 }
 
@@ -425,7 +425,7 @@ body.v2app>main .tag-filter button[aria-pressed=true] {
     gap: 10px;
   }
   .v2nav nav a {
-    font-size: 11px;
+    font-size: 12px;
   }
   .v2pagehead {
     align-items: flex-start;
