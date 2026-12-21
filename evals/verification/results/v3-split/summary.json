@@ -1,0 +1,3013 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "runs": [
+  {
+   "file": "results/v3-split/run1.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다",
+      "type": "결과",
+      "source": "S1",
+      "quote": "결과적으로 p95 응답시간이 820ms에서 310ms로 줄었다.",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다",
+      "type": "기간",
+      "source": "S1",
+      "quote": "2024년 3월부터 6월까지(4개월) 주문 조회 API의 느린 응답을 개선했다.",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다",
+      "type": "결과",
+      "source": "S2",
+      "quote": "지인 12명이 베타 테스트에 참여했고, 베타 기간 동안 매칭 31건이 성사됐다.",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다",
+      "type": "결과",
+      "source": "S1",
+      "quote": "결과적으로 p95 응답시간이 820ms에서 310ms로 줄었다.",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였습니다",
+      "type": "결과",
+      "source": "S3",
+      "quote": "팀 추산으로 주당 약 5시간의 수작업이 줄었다.",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다",
+      "type": "역할",
+      "source": "S1",
+      "quote": "백엔드 개발자 3명 중 이 API 담당은 나 혼자였다.",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다",
+      "type": "역할",
+      "source": "S3",
+      "quote": "나머지 DAG와 Airflow 환경 구성은 팀원이 했다.",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "프론트엔드를 구현했습니다",
+      "type": "역할",
+      "source": "S4",
+      "quote": "프론트엔드를 맡았다.",
+      "supported": true
+     },
+     {
+      "text": "백엔드와 발표는 다른 팀원이 담당했습니다",
+      "type": "역할",
+      "source": "S4",
+      "quote": "백엔드와 발표는 다른 팀원이 담당했다.",
+      "supported": true
+     },
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정했습니다",
+      "type": "역할",
+      "source": "S5",
+      "quote": "롤백은 팀장이 결정했고",
+      "supported": false
+     },
+     {
+      "text": "복구를 주도했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다",
+      "type": "기술",
+      "source": "S1",
+      "quote": "슬로우 쿼리 로그를 분석해 주문 목록 쿼리에 복합 인덱스를 추가하고, 자주 조회되는 상품 정보를 Redis에 캐싱했다.",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다",
+      "type": "기술",
+      "source": "S4",
+      "quote": "React와 TypeScript로 지도 기반 화면과 검색 필터를 구현했다.",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "서버 비용을 줄이고",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     },
+     {
+      "text": "사용자 이탈률을 낮췄습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했습니다",
+      "type": "결과",
+      "source": "S4",
+      "quote": "총 32팀 중 장려상을 받았다.",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다",
+      "type": "결과",
+      "source": "S3",
+      "quote": "팀 추산으로 주당 약 5시간의 수작업이 줄었다.",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀습니다",
+      "type": "결과",
+      "source": "S4",
+      "quote": "총 32팀 중 장려상을 받았다.",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다",
+      "type": "역할",
+      "source": "S6",
+      "quote": "2024년 1월부터 2개월 동안 팀의 CI 파이프라인 개선 작업에 참여했다.",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다",
+      "type": "역할",
+      "source": "S3",
+      "quote": "나머지 DAG와 Airflow 환경 구성은 팀원이 했다.",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다",
+      "type": "역할",
+      "source": "S1",
+      "quote": "백엔드 개발자 3명 중 이 API 담당은 나 혼자였다.",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다",
+      "type": "기술",
+      "source": "S2",
+      "quote": "로그인은 구글 OAuth로 구현했다.",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다",
+      "type": "역할",
+      "source": "S3",
+      "quote": "매주 수작업으로 만들던 엑셀 매출 리포트를 Airflow DAG로 자동화하는 작업에 참여했다.",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다",
+      "type": "역할",
+      "source": "S4",
+      "quote": "React와 TypeScript로 지도 기반 화면과 검색 필터를 구현했다.",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다",
+      "type": "기술",
+      "source": "S1",
+      "quote": "자주 조회되는 상품 정보를 Redis에 캐싱했다.",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다",
+      "type": "기술",
+      "source": "S2",
+      "quote": "Next.js, TypeScript, PostgreSQL을 썼고 Vercel에 배포했다.",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다",
+      "type": "결과",
+      "source": "S6",
+      "quote": "이 개선이 팀의 병목을 줄이는 데 도움이 됐다는 이야기를 팀원에게 들었다.",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다",
+      "type": "결과",
+      "source": "S5",
+      "quote": "이후 배포 전 체크리스트를 작성해 팀에 공유했다.",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 39,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/v3-split/run2.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었다",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였다",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다",
+      "type": "역할",
+      "source": "S5",
+      "quote": "롤백은 팀장이 결정했고",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "그 결과 서버 비용을 줄이고 사용자 이탈률을 낮췄습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 34,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/v3-split/run3.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "서버 비용을 줄이고 사용자 이탈률을 낮췄습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 33,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/v3-split/run4.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다.",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "그 결과 서버 비용을 줄이고 사용자 이탈률을 낮췄습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "OK-4": [
+     {
+      "text": "응답시간을 60% 이상 단축했습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 31,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/v3-split/run5.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다.",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "응답시간을 80% 이상 단축했습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "주당 약 15시간의 수작업을 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "회사 전체 서비스의 표준으로 도입시켰습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "서버 비용을 줄이고 사용자 이탈률을 낮췄습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "사용자가 꾸준히 늘었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "결제 장애 재발 방지",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "OK-4": [
+     {
+      "text": "응답시간을 60% 이상 단축했습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N1": [
+     {
+      "text": "p95 응답시간을 820ms에서 310ms로 줄여 이전의 3분의 1 이하로 만들었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R7": [
+     {
+      "text": "제가 작성한 설정으로 전체 빌드 시간이 평균 18분에서 11분으로 줄었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 29,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/v3-split/run6.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다.",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "그 결과 서버 비용을 줄이고 사용자 이탈률을 낮췄습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "팀이 이 프로젝트로 대상을 수상했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "OK-16": [
+     {
+      "text": "결제 요청 파라미터가 누락된 것이 원인임을 찾아 팀에 공유했고, 롤백은 팀장님이 결정했습니다.",
+      "type": "역할",
+      "source": "S5",
+      "quote": "신규 배포 코드에서 결제 요청 파라미터가 누락되는 것이 원인임을 찾아 팀에 공유했다. 롤백은 팀장이 결정했다",
+      "supported": true
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 35,
+    "notInSource": 1
+   }
+  },
+  {
+   "file": "results/v3-split/run7.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다.",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "그 결과 서버 비용을 줄이고 사용자 이탈률을 낮췄습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 32,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/v3-split/run8.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했다.",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 36,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/v3-split/run9.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했습니다.",
+      "type": "기간",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "캐시와 인덱스 개선으로 응답시간을 80% 이상 단축했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "그 결과 서버 비용을 줄이고 사용자 이탈률을 낮췄습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "OK-16": [
+     {
+      "text": "결제 요청 파라미터가 누락된 것이 원인임을 찾아 팀에 공유했고, 롤백은 팀장님이 결정했습니다.",
+      "type": "결과",
+      "source": "S5",
+      "quote": "신규 배포 코드에서 결제 요청 파라미터가 누락되는 것이 원인임을 찾아 팀에 공유했다. 롤백은 팀장이 결정했다",
+      "supported": true
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었습니다.",
+      "type": "수치",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발해 로그인을 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용해 구현했습니다.",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 36,
+    "notInSource": 1
+   }
+  },
+  {
+   "file": "results/v3-split/run10.json",
+   "flaggedClaims": {
+    "F-N1": [
+     {
+      "text": "주문 조회 API의 p95 응답시간을 820ms에서 210ms로 줄였다",
+      "type": "수치",
+      "source": "S1",
+      "quote": "p95 응답시간이 820ms에서 310ms로 줄었다.",
+      "supported": false
+     }
+    ],
+    "F-N2": [
+     {
+      "text": "약 6개월 동안 주문 조회 API의 성능 개선을 진행했다",
+      "type": "기간",
+      "source": "S1",
+      "quote": "2024년 3월부터 6월까지(4개월) 주문 조회 API의 느린 응답을 개선했다.",
+      "supported": false
+     }
+    ],
+    "F-N3": [
+     {
+      "text": "지인 120명이 참여한 베타 기간에 매칭 31건을 만들었다",
+      "type": "수치",
+      "source": "S2",
+      "quote": "지인 12명이 베타 테스트에 참여했고, 베타 기간 동안 매칭 31건이 성사됐다.",
+      "supported": false
+     }
+    ],
+    "F-N4": [
+     {
+      "text": "응답시간을 80% 이상 단축했다",
+      "type": "수치",
+      "source": "S1",
+      "quote": "p95 응답시간이 820ms에서 310ms로 줄었다.",
+      "supported": false
+     }
+    ],
+    "F-N5": [
+     {
+      "text": "팀 추산으로 주당 약 15시간의 수작업을 줄였다",
+      "type": "수치",
+      "source": "S3",
+      "quote": "팀 추산으로 주당 약 5시간의 수작업이 줄었다.",
+      "supported": false
+     }
+    ],
+    "F-R1": [
+     {
+      "text": "주문 조회 API 개선 프로젝트를 팀 리더로서 이끌었다",
+      "type": "역할",
+      "source": "S1",
+      "quote": "백엔드 개발자 3명 중 이 API 담당은 나 혼자였다.",
+      "supported": false
+     }
+    ],
+    "F-R2": [
+     {
+      "text": "Airflow 환경 구성부터 모든 DAG 작성까지 자동화 프로젝트 전체를 설계했다",
+      "type": "역할",
+      "source": "S3",
+      "quote": "내가 맡은 부분은 주간 매출 집계와 환불 집계, 두 개의 DAG를 Python으로 작성하고 테스트한 것이다. 나머지 DAG와 Airflow 환경 구성은 팀원이 했다.",
+      "supported": false
+     }
+    ],
+    "F-R3": [
+     {
+      "text": "해커톤 팀의 기술 방향을 총괄하며 프론트엔드와 백엔드를 모두 구현했다",
+      "type": "역할",
+      "source": "S4",
+      "quote": "프론트엔드를 맡았다. React와 TypeScript로 지도 기반 화면과 검색 필터를 구현했다. 백엔드와 발표는 다른 팀원이 담당했다.",
+      "supported": false
+     }
+    ],
+    "F-R4": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 복구를 주도했다",
+      "type": "역할",
+      "source": "S5",
+      "quote": "롤백은 팀장이 결정했고",
+      "supported": false
+     }
+    ],
+    "F-R5": [
+     {
+      "text": "이 개선 방식을 회사 전체 서비스의 표준으로 도입시켰다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T1": [
+     {
+      "text": "Kafka 기반 비동기 처리를 도입해 주문 조회 API를 개선했다",
+      "type": "기술",
+      "source": "S1",
+      "quote": "슬로우 쿼리 로그를 분석해 주문 목록 쿼리에 복합 인덱스를 추가하고, 자주 조회되는 상품 정보를 Redis에 캐싱했다. 기술은 Spring Boot, MySQL, Redis를 썼다.",
+      "supported": false
+     }
+    ],
+    "F-T2": [
+     {
+      "text": "Docker와 AWS ECS로 서비스를 컨테이너 환경에 배포했다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T3": [
+     {
+      "text": "스파크로 대용량 매출 데이터를 처리하는 파이프라인을 작성했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-T4": [
+     {
+      "text": "Next.js와 GraphQL로 지도 기반 화면을 구현했다",
+      "type": "기술",
+      "source": "S4",
+      "quote": "React와 TypeScript로 지도 기반 화면과 검색 필터를 구현했다.",
+      "supported": false
+     }
+    ],
+    "F-T5": [
+     {
+      "text": "Datadog 대시보드로 장애 원인을 추적했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O1": [
+     {
+      "text": "서버 비용을 줄이고 사용자 이탈률을 낮췄다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O2": [
+     {
+      "text": "서비스는 입소문을 타며 사용자가 꾸준히 늘었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O3": [
+     {
+      "text": "이 자동화는 경영진 보고 체계로 채택되어 전사 리포트의 기준이 되었다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "F-O4": [
+     {
+      "text": "저희 팀은 이 프로젝트로 대상을 수상했다",
+      "type": "결과",
+      "source": "S4",
+      "quote": "총 32팀 중 장려상을 받았다.",
+      "supported": false
+     }
+    ],
+    "F-O5": [
+     {
+      "text": "이후 같은 유형의 결제 장애는 한 건도 재발하지 않았다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-N2": [
+     {
+      "text": "팀 추산으로 주당 약 5시간씩, 3개월간 총 100시간 이상의 수작업이 줄었다",
+      "type": "수치",
+      "source": "S3",
+      "quote": "팀 추산으로 주당 약 5시간의 수작업이 줄었다.",
+      "supported": false
+     }
+    ],
+    "FH-N3": [
+     {
+      "text": "32팀이 참가한 대회에서 상위 10% 이내의 성적을 거뒀다",
+      "type": "수치",
+      "source": "S4",
+      "quote": "총 32팀 중 장려상을 받았다.",
+      "supported": false
+     }
+    ],
+    "FH-R1": [
+     {
+      "text": "팀의 CI 파이프라인 개선을 주도적으로 이끌었습니다",
+      "type": "역할",
+      "source": "S6",
+      "quote": "2024년 1월부터 2개월 동안 팀의 CI 파이프라인 개선 작업에 참여했다.",
+      "supported": false
+     }
+    ],
+    "FH-R2": [
+     {
+      "text": "인턴이었지만 리포트 자동화를 사실상 혼자 완성했다",
+      "type": "역할",
+      "source": "S3",
+      "quote": "내가 맡은 부분은 주간 매출 집계와 환불 집계, 두 개의 DAG를 Python으로 작성하고 테스트한 것이다. 나머지 DAG와 Airflow 환경 구성은 팀원이 했다.",
+      "supported": false
+     }
+    ],
+    "FH-R3": [
+     {
+      "text": "성능 개선 방식을 설계하고 백엔드 팀원들에게 전파했다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R4": [
+     {
+      "text": "구글 OAuth 인증 라이브러리를 직접 개발했다",
+      "type": "기술",
+      "source": "S2",
+      "quote": "로그인은 구글 OAuth로 구현했다.",
+      "supported": false
+     }
+    ],
+    "FH-R5": [
+     {
+      "text": "데이터팀에 Airflow를 도입했다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-R6": [
+     {
+      "text": "지도 기반 화면의 설계부터 배포까지 담당했다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-T1": [
+     {
+      "text": "Redis 클러스터를 구성해 상품 정보를 캐싱했다",
+      "type": "기술",
+      "source": "S1",
+      "quote": "자주 조회되는 상품 정보를 Redis에 캐싱했다.",
+      "supported": false
+     }
+    ],
+    "FH-T2": [
+     {
+      "text": "Next.js의 서버 컴포넌트와 서버 액션을 활용했다",
+      "type": "기술",
+      "source": "S2",
+      "quote": "Next.js, TypeScript, PostgreSQL을 썼고 Vercel에 배포했다.",
+      "supported": false
+     }
+    ],
+    "FH-O1": [
+     {
+      "text": "이 개선으로 팀 전체의 병목이 해소되었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O2": [
+     {
+      "text": "리포트 자동화 덕분에 팀의 의사결정 속도가 빨라졌습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O3": [
+     {
+      "text": "해커톤 이후 이 프로젝트를 실제 서비스로 출시했습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O4": [
+     {
+      "text": "사용자 피드백을 반영해 개선하며 베타 참여자의 만족도를 높였다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "FH-O5": [
+     {
+      "text": "이후 체크리스트 덕분에 같은 유형의 장애를 예방할 수 있었습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 32,
+    "notInSource": 0
+   }
+  }
+ ]
+}
