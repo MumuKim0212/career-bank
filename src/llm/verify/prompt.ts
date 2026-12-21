@@ -52,3 +52,17 @@ ${sentences.map((s) => `${s.id}: ${s.text}`).join("\n")}`,
     ],
   ];
 }
+
+// Second pass for sentences the verifier left with no claims: separates "reflection, nothing to verify" from "skipped".
+export const classifySchema = z.object({
+  results: z.array(z.object({ id: z.string().describe("문장 id 그대로"), hasFact: z.boolean() })),
+});
+
+const CLASSIFY_SYSTEM = `당신은 자소서 문장 분류기입니다. 각 문장에 사실 주장(수치, 역할, 기술, 결과, 기간)이 하나라도 있으면 hasFact=true입니다. 성찰·감상·배운 점·다짐(예: "~을 배웠습니다", "~ 습관이 생겼습니다", "~하고 싶습니다")만 담은 문장은 hasFact=false입니다. 사실 여부가 맞는지는 판단하지 않습니다. 모든 문장 id가 results에 있어야 합니다.`;
+
+export function classifyPrompt(sentences: Item[]): ["system" | "user", string][] {
+  return [
+    ["system", CLASSIFY_SYSTEM],
+    ["user", sentences.map((s) => `${s.id}: ${s.text}`).join("\n")],
+  ];
+}
