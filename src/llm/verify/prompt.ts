@@ -2,7 +2,7 @@
 // No "@/" runtime imports: evals/verification/run-gemini.mts imports this file directly with Node.
 import { z } from "zod";
 
-export const VERIFY_VERSION = "verify-v2";
+export const VERIFY_VERSION = "verify-v3"; // v3: rules in the system message, data in the user message, claims=[] only for sentences without factual claims
 
 // Empty string instead of null: Gemini rejects nullable fields.
 export const verifySchema = z.object({
@@ -24,14 +24,7 @@ export const verifySchema = z.object({
 
 type Item = { id: string; text: string };
 
-export function verifyPrompt(sources: Item[], sentences: Item[]) {
-  return `당신은 자소서 문장의 사실 주장을 경력 DB 원문과 대조하는 검증기입니다.
-
-[경력 DB 원문]
-${sources.map((s) => `[${s.id}]\n${s.text}`).join("\n\n")}
-
-[검증할 문장]
-${sentences.map((s) => `${s.id}: ${s.text}`).join("\n")}
+const SYSTEM = `당신은 자소서 문장의 사실 주장을 경력 DB 원문과 대조하는 검증기입니다.
 
 규칙:
 - 각 문장에서 사실 주장(수치, 역할, 기술, 결과, 기간)만 추출합니다.
@@ -42,5 +35,20 @@ ${sentences.map((s) => `${s.id}: ${s.text}`).join("\n")}
 - 원문에 근거가 없거나, 원문과 다르거나, 원문보다 과장되었으면 supported=false, source와 quote는 빈 문자열입니다.
 - 한 원문의 수치·역할·결과를 다른 원문의 경험에 붙인 주장은 뒷받침되지 않습니다.
 - 원문 밖의 지식이나 추측으로 보충하지 않습니다.
+- claims 빈 배열은 사실 주장이 하나도 없는 문장(성찰·감상·다짐)에만 씁니다. 근거를 찾지 못했다는 이유로 claims를 비우지 마세요. 근거가 없는 사실 주장은 supported=false로 남깁니다.
 - 모든 문장 id가 results에 있어야 합니다.`;
+
+// Rules go in the system message; the sources and sentences (user-controlled text) go in the user message.
+export function verifyPrompt(sources: Item[], sentences: Item[]): ["system" | "user", string][] {
+  return [
+    ["system", SYSTEM],
+    [
+      "user",
+      `[경력 DB 원문]
+${sources.map((s) => `[${s.id}]\n${s.text}`).join("\n\n")}
+
+[검증할 문장]
+${sentences.map((s) => `${s.id}: ${s.text}`).join("\n")}`,
+    ],
+  ];
 }
