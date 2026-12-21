@@ -6,8 +6,10 @@ import { requireConsent, requireUserId } from "@/auth";
 import { db } from "@/db";
 import { coverLetters } from "@/db/schema";
 import { getCoverLetter } from "@/db/cover-letters";
+import { trackError } from "@/db/last-error";
 import { splitSegments } from "@/lib/verify";
 import { answerCover, chooseCover, retryCover, startCover } from "@/llm/cover-letter/graph";
+import { runWithRetry } from "@/llm/retry";
 
 // Trust boundary: form data comes from the client.
 export async function startCoverAction(form: FormData) {
@@ -21,7 +23,15 @@ export async function startCoverAction(form: FormData) {
 
   const [row] = await db.insert(coverLetters).values({ userId, question, charLimit, posting }).returning({ id: coverLetters.id });
   // The question is saved first; on LLM failure the page offers a retry.
-  await startCover(userId, row.id, { question, charLimit, posting }).catch((e) => console.error("cover recommend failed", row.id, e));
+  await trackError(
+    "cover",
+    userId,
+    row.id,
+    runWithRetry(
+      () => startCover(userId, row.id, { question, charLimit, posting }),
+      () => retryCover(userId, row.id),
+    ),
+  );
   redirect(`/cover-letters/${row.id}`);
 }
 
@@ -29,7 +39,16 @@ export async function chooseAction(id: string, form: FormData) {
   const userId = await requireConsent();
   if (!(await getCoverLetter(userId, id))) redirect("/cover-letters");
   const ids = form.getAll("pick").map(String).slice(0, 10);
-  if (ids.length > 0) await chooseCover(userId, id, ids).catch((e) => console.error("cover generate failed", id, e));
+  if (ids.length > 0)
+    await trackError(
+      "cover",
+      userId,
+      id,
+      runWithRetry(
+        () => chooseCover(userId, id, ids),
+        () => retryCover(userId, id),
+      ),
+    );
   redirect(`/cover-letters/${id}`);
 }
 
@@ -39,14 +58,23 @@ export async function answerCoverAction(id: string, form: FormData) {
   if (!(await getCoverLetter(userId, id))) redirect("/cover-letters");
   const skip = form.get("skip") !== null;
   const answers = [0, 1, 2].map((i) => (skip ? "" : String(form.get(`a:${i}`) ?? "").trim().slice(0, 2000)));
-  await answerCover(userId, id, answers).catch((e) => console.error("cover generate failed", id, e));
+  await trackError(
+    "cover",
+    userId,
+    id,
+    runWithRetry(
+      () => answerCover(userId, id, answers),
+      () => retryCover(userId, id),
+    ),
+  );
   redirect(`/cover-letters/${id}`);
 }
 
 export async function retryCoverAction(id: string) {
   const userId = await requireConsent();
   if (!(await getCoverLetter(userId, id))) redirect("/cover-letters");
-  await retryCover(userId, id).catch((e) => console.error("cover retry failed", id, e));
+  const retry = () => retryCover(userId, id);
+  await trackError("cover", userId, id, runWithRetry(retry, retry));
   redirect(`/cover-letters/${id}`);
 }
 

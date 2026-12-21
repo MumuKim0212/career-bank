@@ -47,7 +47,7 @@ export default async function ImportStatusPage(props: PageProps<"/import/[id]">)
     return (
       <main>
         <h1>경험으로 나누지 못했습니다</h1>
-        <p>원문은 저장되어 있습니다. 다시 시도해 주세요.</p>
+        <p>서비스가 작동하지 않습니다. 잠시 후 다시 시도해 주세요. 원문은 저장되어 있습니다.</p>
         <form action={retryAction.bind(null, id)}>
           <button type="submit">다시 시도</button>
         </form>

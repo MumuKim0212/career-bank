@@ -59,6 +59,7 @@ export const sources = pgTable("source", {
   kind: text("kind", { enum: ["resume", "chat"] }).notNull(),
   fileName: text("fileName"),
   content: text("content").notNull(),
+  lastError: text("lastError"), // last LLM failure for this import, cleared by the next success
   createdAt: createdAt(),
 });
 
@@ -171,5 +172,6 @@ export const coverLetters = pgTable("cover_letter", {
   completedAt: timestamp("completedAt", { mode: "date" }), // user marked it as used for a real application
   selection: jsonb("selection").$type<{ picked: string[]; selected: string[] }>(), // recommended vs chosen candidate ids
   followUp: jsonb("followUp").$type<{ question: string; answer: string }[]>(), // pre-generation questions; empty answer = skipped
+  lastError: text("lastError"), // last LLM failure for this letter, cleared by the next success
   createdAt: createdAt(),
 });
