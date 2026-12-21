@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PROMPT_VERSION = "ingest-v5";
+export const PROMPT_VERSION = "ingest-v6"; // v6: same text as v5, rules in the system message and the source in the user message
 
 // Empty string means "not in the source"; cleanDraft turns it into null. (Gemini rejects nullable fields.)
 export const decomposeSchema = z.object({
@@ -20,11 +20,12 @@ export const decomposeSchema = z.object({
   ),
 });
 
-export function decomposePrompt(source: string) {
-  return `당신은 이력서나 경력 설명에서 경험을 추출하는 도구입니다.
+// Rules go in the system message; the pasted source (user-controlled text) goes in the user message.
+export function decomposePrompt(source: string): ["system" | "user", string][] {
+  return [["system", DECOMPOSE_SYSTEM], ["user", `[원문]\n${source}`]];
+}
 
-[원문]
-${source}
+const DECOMPOSE_SYSTEM = `당신은 이력서나 경력 설명에서 경험을 추출하는 도구입니다.
 
 규칙:
 - 경험 1건은 하나의 문제를 해결하거나 하나의 기능을 만든 단위입니다. 한 회사나 프로젝트 아래 번호·소제목으로 나뉜 항목이 있으면 항목마다 경험 1건으로 나눕니다.
@@ -38,4 +39,3 @@ ${source}
 - keywords에는 이 경험에 원문으로 나온 기술명(언어·프레임워크·DB·인프라 등)과 핵심 업무 키워드(예: 성능 개선, 장애 대응)를 원문 표기대로 넣습니다. 원문에 없는 기술은 넣지 않습니다.
 - 기간은 YYYY-MM 형식입니다. 월을 알 수 없으면 빈 문자열입니다.
 - 학력, 자격증, 연락처, 자기소개처럼 경험이 아닌 정보는 제외합니다.`;
-}
