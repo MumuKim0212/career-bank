@@ -7,5 +7,16 @@ class Settings(BaseSettings):
     # SQLAlchemy URL, e.g. postgresql+psycopg://user:pass@host/db (Neon needs ?sslmode=require)
     database_url: str = "postgresql+psycopg://career:career@localhost:54330/career_dev"
 
+    # Where the React app lives: CORS origin, post-login redirect, and the only Origin allowed to change data.
+    frontend_origin: str = "http://localhost:5173"
+
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
+
+    session_cookie: str = "career_session"
+    session_days: int = 30
+    cookie_secure: bool = True  # browsers still accept Secure cookies on http://localhost
+
 
 settings = Settings()

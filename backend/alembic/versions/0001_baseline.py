@@ -184,4 +184,5 @@ def downgrade() -> None:
     op.drop_table('account')
     op.drop_table('verificationToken')
     op.drop_table('user')
+    op.execute('DROP TYPE claim_status')
     # ### end Alembic commands ###

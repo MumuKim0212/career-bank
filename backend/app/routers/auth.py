@@ -1,0 +1,67 @@
+import secrets
+
+from fastapi import APIRouter, Cookie, HTTPException, Response
+from fastapi.responses import RedirectResponse
+from sqlalchemy import delete, select
+
+from app import google
+from app.auth import Db, create_session
+from app.config import settings
+from app.db import utcnow
+from app.models import Account, Session, User
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+STATE_COOKIE = "oauth_state"
+
+
+def _cookie_args(max_age: int | None = None) -> dict:
+    return {"httponly": True, "secure": settings.cookie_secure, "samesite": "lax", "path": "/", "max_age": max_age}
+
+
+@router.get("/google/login")
+def google_login() -> RedirectResponse:
+    state = secrets.token_urlsafe(24)
+    res = RedirectResponse(google.login_url(state))
+    res.set_cookie(STATE_COOKIE, state, **_cookie_args(600))
+    return res
+
+
+@router.get("/google/callback")
+def google_callback(db: Db, code: str, state: str, oauth_state: str | None = Cookie(default=None)) -> RedirectResponse:
+    if not oauth_state or not secrets.compare_digest(oauth_state, state):
+        raise HTTPException(400, "invalid state")
+    profile = google.fetch_profile(code)
+
+    account = db.scalar(select(Account).where(Account.provider == "google", Account.provider_account_id == profile["sub"]))
+    if account:
+        user_id = account.user_id
+    else:
+        # Same Google email as an existing user (e.g. created by the Next.js app) reuses that user.
+        user = db.scalar(select(User).where(User.email == profile.get("email")))
+        if not user:
+            user = User(
+                name=profile.get("name"),
+                email=profile.get("email"),
+                image=profile.get("picture"),
+                email_verified=utcnow() if profile.get("email_verified") else None,
+            )
+            db.add(user)
+            db.flush()
+        db.add(Account(user_id=user.id, type="oidc", provider="google", provider_account_id=profile["sub"]))
+        user_id = user.id
+    db.commit()
+
+    token, _ = create_session(db, user_id)
+    res = RedirectResponse(settings.frontend_origin)
+    res.set_cookie(settings.session_cookie, token, **_cookie_args(settings.session_days * 86400))
+    res.delete_cookie(STATE_COOKIE, path="/")
+    return res
+
+
+@router.post("/logout", status_code=204)
+def logout(db: Db, response: Response, token: str | None = Cookie(default=None, alias=settings.session_cookie)) -> None:
+    if token:
+        db.execute(delete(Session).where(Session.session_token == token))
+        db.commit()
+    response.delete_cookie(settings.session_cookie, path="/")

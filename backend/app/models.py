@@ -121,7 +121,9 @@ class FieldProvenance(Base):
 
     __tablename__ = "field_provenance"
     __table_args__ = (PrimaryKeyConstraint("experienceId", "field", name="field_provenance_experienceId_field_pk"),)
-    experience_id: Mapped[str] = mapped_column("experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False)
+    experience_id: Mapped[str] = mapped_column(
+        "experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False
+    )
     field: Mapped[str] = mapped_column(Text, nullable=False)
     model: Mapped[str] = mapped_column(Text, nullable=False)
     prompt_version: Mapped[str] = mapped_column("promptVersion", Text, nullable=False)
@@ -136,7 +138,9 @@ class NumericClaim(Base):
     __tablename__ = "numeric_claim"
     __table_args__ = (UniqueConstraint("experienceId", "field", "claim", name="numeric_claim_experienceId_field_claim_unique"),)
     id: Mapped[str] = _id()
-    experience_id: Mapped[str] = mapped_column("experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False)
+    experience_id: Mapped[str] = mapped_column(
+        "experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False
+    )
     field: Mapped[str] = mapped_column(Text, nullable=False)
     claim: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(Enum(*CLAIM_STATUSES, name="claim_status"), nullable=False, server_default="unconfirmed")
@@ -149,7 +153,9 @@ class DerivedView(Base):
 
     __tablename__ = "derived_view"
     __table_args__ = (PrimaryKeyConstraint("experienceId", "kind", name="derived_view_experienceId_kind_pk"),)
-    experience_id: Mapped[str] = mapped_column("experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False)
+    experience_id: Mapped[str] = mapped_column(
+        "experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False
+    )
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     content: Mapped[Any] = mapped_column(JSONB, nullable=False)
     model: Mapped[str] = mapped_column(Text, nullable=False)
@@ -160,7 +166,9 @@ class DerivedView(Base):
 class ExperienceTag(Base):
     __tablename__ = "experience_tag"
     __table_args__ = (PrimaryKeyConstraint("experienceId", "name", name="experience_tag_experienceId_name_pk"),)
-    experience_id: Mapped[str] = mapped_column("experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False)
+    experience_id: Mapped[str] = mapped_column(
+        "experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False
+    )
     name: Mapped[str] = mapped_column(Text, nullable=False)
     kind: Mapped[str] = mapped_column(Text, nullable=False)  # tech | free
     important: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
@@ -175,7 +183,9 @@ class Story(Base):
     __tablename__ = "story"
     id: Mapped[str] = _id()
     user_id: Mapped[str] = _owner()
-    experience_id: Mapped[str] = mapped_column("experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False)
+    experience_id: Mapped[str] = mapped_column(
+        "experienceId", Text, ForeignKey("experience.id", ondelete="CASCADE"), nullable=False
+    )
     angle: Mapped[str] = mapped_column(Text, nullable=False)
     situation: Mapped[str | None] = mapped_column(Text)
     actions: Mapped[str | None] = mapped_column(Text)

@@ -1,0 +1,170 @@
+from sqlalchemy import select, text
+
+from app.models import Experience, FieldProvenance, NumericClaim, User
+from tests.conftest import sign_in
+
+
+def make_experience(client, **extra):
+    res = client.post("/api/experiences", json={"title": "주문 API 개선", **extra})
+    assert res.status_code == 201, res.text
+    return res.json()
+
+
+def test_experience_crud_and_validation(client, db):
+    sign_in(client, db)
+    assert client.post("/api/experiences", json={"title": "  "}).status_code == 422
+    assert client.post("/api/experiences", json={"title": "x", "startMonth": "2024.03"}).status_code == 422
+    exp = make_experience(client, startMonth="2024-03", role=" 백엔드 ", actions="")
+    assert exp["role"] == "백엔드" and exp["actions"] is None
+    assert [e["id"] for e in client.get("/api/experiences").json()] == [exp["id"]]
+    assert client.get(f"/api/experiences/{exp['id']}").json()["title"] == "주문 API 개선"
+    assert client.delete(f"/api/experiences/{exp['id']}").status_code == 204
+    assert client.get(f"/api/experiences/{exp['id']}").status_code == 404
+
+
+def test_users_cannot_see_or_change_each_others_data(client, db):
+    sign_in(client, db, "a@example.com")
+    exp = make_experience(client)
+    story = client.post(f"/api/experiences/{exp['id']}/stories", json={"angle": "협업"}).json()
+
+    client.cookies.clear()
+    sign_in(client, db, "b@example.com")
+    assert client.get("/api/experiences").json() == []
+    assert client.get(f"/api/experiences/{exp['id']}").status_code == 404
+    assert client.put(f"/api/experiences/{exp['id']}", json={"title": "해킹"}).status_code == 404
+    assert client.delete(f"/api/experiences/{exp['id']}").status_code == 204  # silently a no-op, like the Next.js action
+    assert client.get(f"/api/stories/{story['id']}").status_code == 404
+    assert client.post(f"/api/experiences/{exp['id']}/stories", json={"angle": "x"}).status_code == 404
+    assert db.get(Experience, exp["id"]) is not None
+
+
+def test_editing_an_ai_field_drops_its_provenance_and_claims_and_confirm_keeps_them(client, db):
+    sign_in(client, db)
+    exp = make_experience(client, role="백엔드 리드", results="지연 30% 감소")
+    for f in ("role", "results"):
+        db.add(FieldProvenance(experience_id=exp["id"], field=f, model="m", prompt_version="v"))
+    db.add(NumericClaim(experience_id=exp["id"], field="results", claim="30%"))
+    db.commit()
+
+    res = client.put(
+        f"/api/experiences/{exp['id']}",
+        json={"title": exp["title"], "role": "백엔드 개발", "results": "지연 30% 감소", "confirm": ["results"]},
+    )
+    assert res.status_code == 200
+    prov = {p["field"]: p["confirmedAt"] for p in res.json()["provenance"]}
+    assert list(prov) == ["results"] and prov["results"] is not None  # role edited -> dropped, results confirmed
+    assert db.scalar(select(NumericClaim)) is not None  # results was not edited
+
+    client.put(f"/api/experiences/{exp['id']}", json={"title": exp["title"], "role": "백엔드 개발", "results": "지연 절반"})
+    db.expire_all()
+    assert db.scalar(select(NumericClaim)) is None  # results edited -> its claims are gone
+
+
+def test_tags(client, db):
+    sign_in(client, db)
+    exp = make_experience(client)
+    url = f"/api/experiences/{exp['id']}/tags"
+    tags = client.put(url, json={"add": "nodejs, 성능 개선, Node.js"}).json()["tags"]
+    assert {(t["name"], t["kind"]) for t in tags} == {("Node.js", "tech"), ("성능 개선", "free")}
+    tags = client.put(url, json={"important": ["Node.js"], "remove": ["성능 개선"]}).json()["tags"]
+    assert [(t["name"], t["important"]) for t in tags] == [("Node.js", True)]
+    assert client.get("/api/experiences/tags").json() == [{"experienceId": exp["id"], "name": "Node.js"}]
+
+
+def test_stories(client, db):
+    sign_in(client, db)
+    exp = make_experience(client)
+    story = client.post(f"/api/experiences/{exp['id']}/stories", json={"angle": " 협업 ", "actions": ""}).json()
+    assert story["angle"] == "협업" and story["actions"] is None
+    assert (
+        client.put(f"/api/stories/{story['id']}", json={"angle": "협업", "actions": "리뷰 문화 도입"}).json()["actions"]
+        == "리뷰 문화 도입"
+    )
+    assert len(client.get(f"/api/experiences/{exp['id']}/stories").json()) == 1
+    assert client.post(f"/api/experiences/{exp['id']}/stories", json={"angle": ""}).status_code == 422
+    assert client.delete(f"/api/stories/{story['id']}").status_code == 204
+    assert client.get(f"/api/stories/{story['id']}").status_code == 404
+
+
+def test_claims(client, db):
+    sign_in(client, db)
+    exp = make_experience(client)
+    db.add_all([NumericClaim(experience_id=exp["id"], field="results", claim=c) for c in ("30%", "5명", "3배")])
+    db.commit()
+    ids = {c["claim"]: c["id"] for c in client.get("/api/claims").json()}
+    res = client.put(
+        "/api/claims",
+        json=[
+            {"id": ids["30%"], "status": "exact_value", "exactValue": "28%"},
+            {"id": ids["5명"], "status": "correct", "exactValue": "ignored"},
+            {"id": ids["3배"], "status": "exact_value"},  # no value -> skipped
+        ],
+    )
+    assert res.status_code == 204
+    got = {c["claim"]: (c["status"], c["exactValue"]) for c in client.get("/api/claims").json()}
+    assert got == {"30%": ("exact_value", "28%"), "5명": ("correct", None), "3배": ("unconfirmed", None)}
+    assert client.put("/api/claims", json=[{"id": ids["30%"], "status": "bogus"}]).status_code == 422
+
+
+def test_cover_letter_decisions_and_completion(client, db):
+    from app.models import CoverLetter
+
+    uid = sign_in(client, db)
+    verification = [
+        {"text": "응답이 빨라졌습니다.", "grounded": True, "claims": []},
+        {"text": "리더십을 발휘했습니다.", "grounded": False, "claims": []},
+        {"text": "협업했습니다.", "grounded": False, "claims": []},
+    ]
+    cover = CoverLetter(
+        user_id=uid,
+        question="q",
+        char_limit=500,
+        content="응답이 빨라졌습니다. 리더십을 발휘했습니다. 협업했습니다.",
+        verification=verification,
+    )
+    db.add(cover)
+    db.commit()
+    url = f"/api/cover-letters/{cover.id}"
+
+    res = client.post(
+        f"{url}/decisions",
+        json={"decisions": {"0": {"decision": "delete"}, "1": {"decision": "delete"}, "2": {"decision": "evidence"}}},
+    )
+    body = res.json()
+    assert (
+        body["content"] == "응답이 빨라졌습니다. 협업했습니다."
+    )  # grounded sentence untouched; "evidence" without text is ignored
+    assert [v.get("decision") for v in body["verification"]] == [None, "delete", None]
+
+    res = client.post(f"{url}/decisions", json={"decisions": {"2": {"decision": "evidence", "evidence": " 팀 회고 기록 "}}})
+    assert res.json()["verification"][2] | {} == {**verification[2], "decision": "evidence", "evidence": "팀 회고 기록"}
+    again = client.post(f"{url}/decisions", json={"decisions": {"1": {"decision": "keep"}}}).json()
+    assert again["verification"][1]["decision"] == "delete"  # a recorded decision is final
+
+    assert client.put(f"{url}/completed", json={"done": True}).json()["completedAt"] is not None
+    assert client.put(f"{url}/completed", json={"done": False}).json()["completedAt"] is None
+    assert [c["id"] for c in client.get("/api/cover-letters").json()] == [cover.id]
+
+
+def test_delete_account_removes_the_user_and_their_langgraph_threads(client, db):
+    uid = sign_in(client, db)
+    make_experience(client)
+    db.execute(text("create schema if not exists langgraph"))
+    for t in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+        db.execute(text(f"create table if not exists langgraph.{t} (thread_id text)"))
+        db.execute(text(f"delete from langgraph.{t}"))
+        db.execute(
+            text(f"insert into langgraph.{t} values (:mine), (:other)"),
+            {"mine": f"{uid}:cover:1", "other": "someone-else:cover:1"},
+        )
+    db.commit()
+
+    assert client.request("DELETE", "/api/me", json={"confirm": False}).status_code == 400
+    assert client.request("DELETE", "/api/me", json={"confirm": True}).status_code == 204
+    db.expire_all()
+    assert db.get(User, uid) is None
+    assert db.scalar(select(Experience)) is None  # cascade
+    for t in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+        assert db.scalars(text(f"select thread_id from langgraph.{t}")).all() == ["someone-else:cover:1"]
+    db.execute(text("drop schema langgraph cascade"))
+    db.commit()

@@ -6,7 +6,9 @@ from app.lib.ingest import (
     clean_draft,
 )
 
-DRAFT = clean_draft({"title": "주문 API 개선", "startMonth": "2024.03", "role": " ", "actions": "캐시 도입으로 응답 40% 단축", "results": None})
+DRAFT = clean_draft(
+    {"title": "주문 API 개선", "startMonth": "2024.03", "role": " ", "actions": "캐시 도입으로 응답 40% 단축", "results": None}
+)
 
 
 def test_clean_draft_nulls_blanks_and_invalid_months_keeps_a_title():
