@@ -1,17 +1,22 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { type CoverLetter, api, useAction, useApi } from "../api";
+import { type CharLimitUnit, UNITS } from "../count";
 import { Failed, Field, PageHead, Steps, submit } from "../ui";
 
 export const STEPS = ["문항 입력", "경험 선택", "초안 확인"];
 
 export function CoverLettersPage() {
   const navigate = useNavigate();
+  const [unit, setUnit] = useState<CharLimitUnit>("with_spaces");
+  const { min, max, suffix } = UNITS[unit];
   const past = useApi<CoverLetter[]>("/api/cover-letters").data;
   const start = useAction(
     (form: FormData) =>
       api<{ id: string }>("/api/cover-letters", "POST", {
         question: form.get("question"),
         charLimit: Number(form.get("charLimit")),
+        charLimitUnit: unit,
         posting: form.get("posting"),
       }),
     ({ id }) => navigate(`/cover-letters/${id}`),
@@ -23,7 +28,29 @@ export function CoverLettersPage() {
       <div className="two-col">
         <form className="card" onSubmit={submit(start.mutate)}>
           <Field label="문항" name="question" rows={4} maxLength={2000} required />
-          <Field label="글자수" hint="공백 포함, 100~5000자" name="charLimit" type="number" min={100} max={5000} defaultValue={1000} required />
+          <div className="field-row">
+            <Field
+              label="글자수"
+              hint={`${min}~${max}${suffix}`}
+              name="charLimit"
+              type="number"
+              min={min}
+              max={max}
+              defaultValue={1000}
+              required
+            />
+            <label className="field">
+              세는 기준
+              <small>바이트는 한글 2, 영문 1</small>
+              <select value={unit} onChange={(e) => setUnit(e.target.value as CharLimitUnit)}>
+                {Object.entries(UNITS).map(([value, { label }]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <Field
             label="채용 공고(선택)"
             hint="넣으면 요구 역량을 뽑아 경험 추천에 반영합니다."

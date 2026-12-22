@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { Link, useParams } from "react-router";
 import { type CoverLetter, type CoverPending, type Decision, api, useAction, useApi } from "../api";
-import { charCount, missingChars } from "../count";
+import { UNITS, charCount, missingChars } from "../count";
 import { Failed, Field, Loaded, Steps, Waiting, submit } from "../ui";
 import { STEPS } from "./cover-letters";
 
@@ -24,7 +24,11 @@ export function CoverLetterPage() {
                 ← 자소서 목록
               </Link>
               <div className="real-cover-head">
-                <span>{c.charLimit}자 제한</span>
+                <span>
+                  {c.charLimitUnit !== "bytes" && `${UNITS[c.charLimitUnit].label} `}
+                  {c.charLimit}
+                  {UNITS[c.charLimitUnit].suffix} 제한
+                </span>
                 <h1>자소서 답변</h1>
                 <p>{c.question}</p>
               </div>
@@ -153,7 +157,8 @@ function Answer({ questions, path }: { questions: string[]; path: string }) {
 function Result({ cover, content, path }: { cover: CoverLetter; content: string; path: string }) {
   const complete = useAction(() => api(`${path}/completed`, "PUT", { done: !cover.completedAt }));
   const count = charCount(content);
-  const missing = missingChars(content, cover.charLimit);
+  const missing = missingChars(content, cover.charLimit, cover.charLimitUnit);
+  const unit = UNITS[cover.charLimitUnit];
   const undecided = cover.verification?.some((v) => !v.grounded && !v.decision);
   return (
     <div className="narrow">
@@ -162,12 +167,16 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
           <p key={i}>{line}</p>
         ))}
         <p className="answer-count">
-          공백 포함 {count.withSpaces} / {cover.charLimit}자 · 공백 제외 {count.withoutSpaces}자
+          {unit.label} {count[cover.charLimitUnit]} / {cover.charLimit}
+          {cover.charLimitUnit !== "bytes" && "자"}
+          {cover.charLimitUnit !== "with_spaces" && ` · 공백 포함 ${count.with_spaces}자`}
+          {cover.charLimitUnit !== "without_spaces" && ` · 공백 제외 ${count.without_spaces}자`}
         </p>
       </article>
       {missing > 0 && (
         <p className="notice">
-          {missing}자 부족합니다. 근거가 없는 내용은 채우지 않았습니다. <Link to="/cover-letters">경험을 더 선택해 다시 만들거나</Link>{" "}
+          {missing}
+          {unit.suffix} 부족합니다. 근거가 없는 내용은 채우지 않았습니다. <Link to="/cover-letters">경험을 더 선택해 다시 만들거나</Link>{" "}
           <Link to="/experiences">경험에 내용을 보충해</Link> 주세요.
         </p>
       )}

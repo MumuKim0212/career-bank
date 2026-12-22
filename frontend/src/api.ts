@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { CharLimitUnit } from "./count";
 
 export const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
@@ -104,6 +105,7 @@ export type CoverLetter = {
   question: string;
   content: string | null;
   charLimit: number;
+  charLimitUnit: CharLimitUnit;
   completedAt: string | null;
   verification:
     | {
