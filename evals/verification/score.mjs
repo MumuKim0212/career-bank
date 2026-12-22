@@ -1,9 +1,12 @@
 // usage: node score.mjs <predictions.json | --literal>
+// CASES=cases-extra.json scores the extra cases (same sources).
 // predictions.json: { "<case id>": true | false }  (true = 근거 없는 문장으로 표시)
 // --literal: dataset.json에 손으로 적어 둔 literal_check_flags를 예측으로 사용(코드 선검사 기준선)
 import { readFileSync } from 'node:fs';
 
-const { sources, cases } = JSON.parse(readFileSync(new URL('./dataset.json', import.meta.url), 'utf8'));
+const json = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
+const { sources } = json('./dataset.json');
+const { cases } = json(`./${process.env.CASES ?? 'dataset.json'}`);
 
 const seen = new Set();
 for (const c of cases) {
