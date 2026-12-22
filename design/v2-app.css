@@ -264,3 +264,18 @@ body {
 .real-selected p:last-of-type {
   border-bottom: 0;
 }
+
+/* Sits in the bottom padding of .v2app, so it stays at the bottom on short pages too. */
+.v2app {
+  position: relative;
+}
+
+.v2version {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--color-subtle);
+  font-size: 12px;
+}

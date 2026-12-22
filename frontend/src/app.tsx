@@ -1,4 +1,5 @@
 import { Link, NavLink, Navigate, Outlet, ScrollRestoration, createBrowserRouter } from "react-router";
+import { version } from "../package.json";
 import { api, useAction, useMe } from "./api";
 import { AccountPage } from "./pages/account";
 import { ClaimsPage } from "./pages/claims";
@@ -51,6 +52,7 @@ function Layout() {
         )}
       </header>
       <Outlet />
+      <footer className="v2version">v{version}</footer>
       <ScrollRestoration />
     </>
   );
