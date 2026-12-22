@@ -1,3 +1,4 @@
+from app.lib.mask import mask_contacts
 from app.lib.verify import VerifiedClaim, is_grounded, split_segments
 from app.llm.model import get_model
 from app.llm.prompts import Classified, Item, Verified, classify_prompt, verify_prompt
@@ -12,7 +13,7 @@ def verify_text(content: str, sources: list[Item]) -> list[dict]:
         return []
     out = get_model().with_structured_output(Verified).invoke(verify_prompt(sources, sentences))
     by_id = {r.id: [c.model_dump() for c in r.claims] for r in out.results}
-    src = {s["id"]: s["text"] for s in sources}
+    src = {s["id"]: mask_contacts(s["text"]) for s in sources}  # what the model saw, so its quotes match
     empty = [s for s in sentences if by_id.get(s["id"]) == []]
     factual = {s["id"] for s in empty}
     if empty:

@@ -43,3 +43,10 @@ def test_no_second_call_without_empty_sentences_and_a_skipped_sentence_is_flagge
     llm.queue("Verified", {"results": [{"id": "s1", "claims": [OK]}, {"id": "s2", "claims": [bad]}]})
     assert grounded() == [True, False, False]
     assert llm.kinds() == ["Verified"]
+
+
+def test_a_quote_with_a_masked_contact_still_matches_its_source(llm):
+    claim = {**OK, "quote": "고객 문의를 (전화번호)로 받았다"}
+    llm.queue("Verified", {"results": [{"id": "s1", "claims": [claim]}]})
+    sources = [{"id": "S1", "text": "고객 문의를 02-123-4567로 받았다."}]
+    assert [v["grounded"] for v in verify_text("전화 문의를 맡았습니다.", sources)] == [True]

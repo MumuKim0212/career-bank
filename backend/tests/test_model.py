@@ -32,9 +32,8 @@ def gemini(monkeypatch):
 
     server = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    real = model.ChatGoogleGenerativeAI
-    base = f"http://127.0.0.1:{server.server_port}"
-    monkeypatch.setattr(model, "ChatGoogleGenerativeAI", lambda **kw: real(**{**kw, "google_api_key": "test", "base_url": base}))
+    monkeypatch.setattr(model.settings, "google_api_key", "test")
+    monkeypatch.setattr(model.settings, "google_gemini_base_url", f"http://127.0.0.1:{server.server_port}")
     monkeypatch.setattr(runner.time, "sleep", lambda _: None)
     yield state
     server.shutdown()
@@ -58,6 +57,15 @@ def test_schema_sent_to_gemini_has_no_nullable_fields(gemini):
     schema = json.dumps(gemini["requests"][0]["generationConfig"], ensure_ascii=False)
     assert "경험을 한 줄로 부르는 이름" in schema
     assert "null" not in schema
+
+
+def test_contacts_never_reach_the_api(gemini):
+    gemini["text"] = json.dumps({"experiences": []})
+    model.get_model().with_structured_output(Decomposed).invoke(decompose_prompt("홍길동 010-1234-5678 a@example.com 주문 API"))
+    model.get_model().invoke("010-1234-5678 a@example.com")
+    sent = json.dumps(gemini["requests"], ensure_ascii=False)
+    assert len(gemini["requests"]) == 2 and "홍길동 (전화번호) (이메일) 주문 API" in sent
+    assert "1234" not in sent and "example.com" not in sent
 
 
 @pytest.mark.parametrize(("status", "calls"), [(401, 1), (429, 3), (503, 3)])
