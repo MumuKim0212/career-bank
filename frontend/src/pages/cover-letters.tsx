@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { type CoverLetter, api, useAction, useApi } from "../api";
+import { type CoverLetter, type Guide, api, useAction, useApi } from "../api";
 import { type CharLimitUnit, UNITS } from "../count";
 import { Failed, Field, PageHead, Steps, submit } from "../ui";
 
@@ -11,6 +11,7 @@ export function CoverLettersPage() {
   const [unit, setUnit] = useState<CharLimitUnit>("with_spaces");
   const { min, max, suffix } = UNITS[unit];
   const past = useApi<CoverLetter[]>("/api/cover-letters").data;
+  const guides = useApi<Guide[]>("/api/cover-letters/guides").data;
   const start = useAction(
     (form: FormData) =>
       api<{ id: string }>("/api/cover-letters", "POST", {
@@ -28,6 +29,26 @@ export function CoverLettersPage() {
       <div className="two-col">
         <form className="card" onSubmit={submit(start.mutate)}>
           <Field label="문항" name="question" rows={4} maxLength={2000} required />
+          {guides && (
+            <div className="guides">
+              <b>문항 유형별 작성 요령</b>
+              {guides.map((g) => (
+                <details key={g.type} name="guide">
+                  <summary>{g.type}</summary>
+                  <dl>
+                    <dt>묻는 것</dt>
+                    <dd>{g.asks}</dd>
+                    <dt>흐름</dt>
+                    <dd>{g.flow}</dd>
+                    <dt>요령</dt>
+                    <dd>{g.tip}</dd>
+                    <dt>피할 것</dt>
+                    <dd>{g.avoid}</dd>
+                  </dl>
+                </details>
+              ))}
+            </div>
+          )}
           <div className="field-row">
             <Field
               label="글자수"

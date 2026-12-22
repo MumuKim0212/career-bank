@@ -78,6 +78,41 @@ body {
   gap: 0 16px;
 }
 
+/* Writing hints per question type */
+.guides {
+  margin: 4px 0 20px;
+  font-size: 13px;
+}
+
+.guides details {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.guides summary {
+  padding: 10px 4px;
+  cursor: pointer;
+}
+
+.guides summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.guides dl {
+  display: grid;
+  grid-template-columns: 56px minmax(0,1fr);
+  gap: 6px 12px;
+  margin: 6px 4px 14px;
+}
+
+.guides dt {
+  color: var(--color-muted);
+}
+
+.guides dd {
+  margin: 0;
+}
+
 .draft-badge {
   display: inline-block;
   margin-left: 6px;
