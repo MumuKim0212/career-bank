@@ -28,7 +28,7 @@
   --color-warning: #896b46;
   --color-warning-bg: #f7f2e9;
 
-  /* Type: --font-dm-* are set by next/font in src/app/layout.tsx. DM fonts have no Hangul, so it falls through. */
+  /* Type: --font-dm-* are set in v2-app.css. DM fonts have no Hangul, so it falls through. */
   --font-body: var(--font-dm-sans), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-dm-mono), ui-monospace, monospace;
 

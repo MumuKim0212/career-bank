@@ -1,8 +1,8 @@
-"""Same evaluation as run-gemini.mjs, with the Python backend's prompt, model client and quote check.
+"""Runs the verification set with the backend's prompt, model client and quote check.
 
 usage (from backend/, key in backend/.env):
   uv run python ../evals/verification/run_backend.py <runs> <tag>   writes results/<tag>/run<N>.json for aggregate.mjs
-CASES=cases-extra.json runs the extra cases. First pass only, like run-gemini.mjs.
+CASES=cases-extra.json runs the extra cases. First pass only: the service's second pass for empty claims is not run.
 """
 
 import json

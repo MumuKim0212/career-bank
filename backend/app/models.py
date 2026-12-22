@@ -1,4 +1,4 @@
-"""Tables of the existing Neon DB, same names as the Drizzle schema (src/db/schema.ts). Column names stay camelCase."""
+"""Tables of the existing Neon DB, created by the former Next.js app. Column names stay camelCase."""
 
 import uuid
 from datetime import datetime

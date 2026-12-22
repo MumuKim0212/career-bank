@@ -1,6 +1,6 @@
 # backend
 
-FastAPI + SQLAlchemy 2 + Alembic. Same Neon DB and tables as the Next.js app.
+FastAPI + SQLAlchemy 2 + Alembic. Uses the Neon DB and tables created by the former Next.js app (branch `legacy/nextjs`).
 
 ```
 uv sync
@@ -13,8 +13,7 @@ uv run python ../evals/verification/run_backend.py 3 <tag>   # verifier evaluati
 uv run python -m app.metrics                          # pilot metrics for the DB in DATABASE_URL
 ```
 
-Existing Neon DB: it already has the tables, so mark the baseline instead of running it: `uv run alembic stamp 0001`.
-Do this once, when the Python backend takes over. Until then Drizzle owns the schema.
+The production Neon DB was marked with `alembic stamp 0001` on 2026-12-22. Alembic owns the schema from there.
 
 Settings come from `.env` / environment (`app/config.py`): `DATABASE_URL`, `FRONTEND_ORIGIN`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_API_KEY`, `LLM_MODEL`. Local dev needs the redirect URI registered on the Google OAuth client.

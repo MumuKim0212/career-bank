@@ -17,7 +17,7 @@
 - 글자: `text`, `text-secondary`, `muted`, `subtle`
 - 선: `border`, `border-strong`
 - 상태: `danger`, `warning`, `warning-bg`
-- 서체: `--font-body`(DM Sans + 한글 시스템 폰트), `--font-mono`(DM Mono, 작은 메타 라벨 전용). Next.js 앱은 `next/font`(`src/app/layout.tsx`), React 앱은 `@fontsource` 패키지(`frontend/src/main.tsx`)로 로드한다
+- 서체: `--font-body`(DM Sans + 한글 시스템 폰트), `--font-mono`(DM Mono, 작은 메타 라벨 전용). `@fontsource` 패키지(`frontend/src/main.tsx`)로 로드한다
 - 모션: `--ease-out`, `--dur-fast`(150ms)
 - 레이아웃: `--content-width`(1100px)
 
@@ -56,5 +56,5 @@
 
 ## Application shell
 - 상단 고정 내비(경험 · 가져오기 · 수치 확인 · 자소서), 본문 읽기 컬럼, `surface` 폼과 목록, 일관된 입력창과 버튼.
-- Next.js 앱은 기존 서버 데이터 조회와 서버 액션을 유지한다. 새 화면 작업은 React 앱(`frontend/`)에서만 한다.
+- 화면 작업은 React 앱(`frontend/`)에서 한다.
 - 스타일 파일: `design/v2.css`(셸, 공용), `v2-existing.css`(범용 폼·버튼), `v2-home.css`, `v2-real-cover.css`, `v2-claims.css`, `v2-app.css`(React 앱 전용: 두 열 배치, 카드, 입력칸, 초안 표시, 대기·오류 안내, 자소서 결과). 우선순위는 셀렉터 특이도로 맞추고 `!important`는 쓰지 않는다.

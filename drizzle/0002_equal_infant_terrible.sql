@@ -1,1 +1,0 @@
-ALTER TABLE "experience" ADD COLUMN "situation" text;

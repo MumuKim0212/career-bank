@@ -2,12 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 3000
-    },
-    {
       "name": "backend",
       "runtimeExecutable": "uv",
       "runtimeArgs": ["run", "--directory", "backend", "uvicorn", "app.main:app", "--reload"],

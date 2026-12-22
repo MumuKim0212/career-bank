@@ -1,1 +1,0 @@
-ALTER TABLE "cover_letter" ADD COLUMN "completedAt" timestamp;

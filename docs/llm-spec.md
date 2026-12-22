@@ -1,9 +1,9 @@
 # LLM 흐름 명세
 
-Python 이식의 기준 문서다. 그래프 순서·상태·중단 지점, 프롬프트 목록, LLM 흐름의 API를 정한다.
+그래프 순서·상태·중단 지점, 프롬프트 목록, LLM 흐름의 API를 정한다.
 CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않는다. CRUD는 백엔드의 `/docs`(OpenAPI), 스키마는 `backend/app/models.py`와 Alembic 기준선이 기준이다.
 
-프롬프트 문구도 복사하지 않는다. 기준은 아래 표의 파일이고, 이식할 때 글자 하나까지 같아야 한다.
+프롬프트 문구도 복사하지 않는다. 기준은 아래 표의 파일이다.
 
 ## 공통 규칙
 
@@ -67,15 +67,15 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 
 | 용도 | 버전 | 문구(기준 파일) | 출력 |
 |---|---|---|---|
-| 경험 분해 | `ingest-v6` | `src/llm/ingest/prompt.ts` | 경험 배열 |
-| 공고 분석 | `posting-analyze-v2` | `src/llm/cover-letter/prompt.ts` | 요구사항 배열 |
-| 경험 추천 | `cover-recommend-v5` | 위 파일 + `guide.ts` | id·이유·요구사항 |
-| 추가 질문 | `cover-followup-v2` | `src/llm/cover-letter/prompt.ts` | 질문 배열 |
-| 답변 생성 | `cover-generate-v5` | 위 파일 + `guide.ts` | 텍스트 |
-| 검증 | `verify-v3` | `src/llm/verify/prompt.ts` | 문장별 주장 |
-| 빈 주장 분류 | (verify-v3에 포함) | `src/llm/verify/prompt.ts` | 문장별 사실 여부 |
+| 경험 분해 | `ingest-v6` | `backend/app/llm/prompts.py` | 경험 배열 |
+| 공고 분석 | `posting-analyze-v2` | `backend/app/llm/prompts.py` | 요구사항 배열 |
+| 경험 추천 | `cover-recommend-v5` | 위 파일 + `guide.py` | id·이유·요구사항 |
+| 추가 질문 | `cover-followup-v2` | `backend/app/llm/prompts.py` | 질문 배열 |
+| 답변 생성 | `cover-generate-v5` | 위 파일 + `guide.py` | 텍스트 |
+| 검증 | `verify-v3` | `backend/app/llm/prompts.py` | 문장별 주장 |
+| 빈 주장 분류 | (verify-v3에 포함) | `backend/app/llm/prompts.py` | 문장별 사실 여부 |
 
-키가 없어 분해·공고 분석·추천·추가 질문·생성 프롬프트는 전후 비교를 하지 않았다. 비교에서 되돌리게 되면 두 언어의 문구를 함께 고친다.
+전후 비교 결과는 [progress.md](progress.md)의 "프롬프트 비교 결과"에 있다.
 
 ## API (LLM 흐름)
 

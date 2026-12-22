@@ -22,16 +22,16 @@ node score.mjs predictions.json     # 검증 에이전트 결과: { "F-N1": true
 
 `cases-extra.json`: 원문은 `dataset.json`의 6개를 그대로 쓰고 문장만 32개입니다. 날조 20개(`교차날조` 12, `추천이유날조` 8), 사실 12개(두 원문을 바르게 묶은 문장, 원문에 맞는 추천 이유 등). 기존 73문장 기준선이 바뀌지 않도록 파일을 나눴습니다. 추천 이유는 지금 서비스에서 검증하지 않으므로, 이 사례는 검증기를 추천 이유에도 쓸 수 있는지 재는 용도입니다.
 
-`CASES` 환경변수로 고릅니다. `run-gemini.mjs`는 태그를 함께 줘야 합니다(PowerShell).
+`CASES` 환경변수로 고릅니다. 실행기는 `run_backend.py`이고 `backend/`에서 실행합니다(PowerShell). 아래 기록에 나오는 `run-gemini.mjs`와 `src/`는 삭제한 Next.js 앱의 것으로, git 이력에 있습니다.
 
 ```
 $env:CASES = "cases-extra.json"
-node --env-file=.env.local evals/verification/run-gemini.mjs 3 extra
-node evals/verification/aggregate.mjs evals/verification/results/extra
+uv run python ../evals/verification/run_backend.py 3 extra
+node ../evals/verification/aggregate.mjs ../evals/verification/results/extra
 Remove-Item Env:CASES
 ```
 
-`run-gemini.mjs`는 1차 검증만 잽니다. 서비스의 빈 claims 2차 분류(`verifyText`)는 거치지 않습니다.
+`run_backend.py`는 1차 검증만 잽니다. 서비스의 빈 claims 2차 분류(`verify_text`)는 거치지 않습니다.
 
 **결과(2026-12-22, verify-v3, gemini-3.5-flash-lite)**
 

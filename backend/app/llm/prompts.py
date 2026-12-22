@@ -1,6 +1,6 @@
 """Prompts and output schemas. Rules go in the system message; user-controlled text goes in the user message.
 
-Same text as src/llm/**/prompt.ts. Bump the version constant whenever a prompt changes: it is stored with the results.
+Bump the version constant whenever a prompt changes: it is stored with the results.
 Schemas use an empty string or list instead of null: Gemini rejects nullable fields.
 """
 
