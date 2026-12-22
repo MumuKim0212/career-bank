@@ -9,6 +9,7 @@ from app.auth import ConsentedUserId, Db, UserId
 from app.db import utcnow
 from app.lib.verify import split_segments
 from app.llm import cover_letter as graph
+from app.llm.guide import GUIDES
 from app.llm.runner import is_running, start_step
 from app.models import CoverLetter
 from app.schemas import AnswersIn, Api, ChooseIn, CompletedIn, CoverLetterIn, DecisionsIn
@@ -37,6 +38,14 @@ class Created(Api):
     id: str
 
 
+class GuideOut(Api):
+    type: str
+    asks: str
+    flow: str
+    tip: str
+    avoid: str
+
+
 class PendingOut(Api):
     status: Literal["running", "choose", "answer", "done", "failed"]
     choice: dict[str, Any] | None = None  # picks, options, requirements
@@ -54,6 +63,12 @@ def _owned(db: Db, user_id: str, id: str) -> CoverLetter:
 def list_cover_letters(user_id: UserId, db: Db) -> list[CoverLetterListItem]:
     rows = db.scalars(select(CoverLetter).where(CoverLetter.user_id == user_id).order_by(desc(CoverLetter.created_at)))
     return [CoverLetterListItem.model_validate(r) for r in rows]
+
+
+# Writing hints per question type: the same text the prompts use. Declared before /{id}, which would match it.
+@router.get("/guides")
+def list_guides(_: UserId) -> list[GuideOut]:
+    return [GuideOut.model_validate(g) for g in GUIDES]
 
 
 @router.get("/{id}")

@@ -202,6 +202,13 @@ def test_cover_letter_retry_continues_from_the_failed_step(client, db, user, llm
     assert llm.kinds() == ["Recommended", "FollowUps", *["text"] * 4, "Verified"]  # earlier steps did not run again
 
 
+def test_guides_need_a_login_and_are_not_read_as_an_id(client, db):
+    assert client.get("/api/cover-letters/guides").status_code == 401
+    sign_in(client, db)
+    guides = client.get("/api/cover-letters/guides").json()
+    assert len(guides) == 6 and set(guides[0]) == {"type", "asks", "flow", "tip", "avoid"}
+
+
 def test_no_candidates_makes_no_llm_call(client, db, user, llm):
     res = client.post("/api/cover-letters", json={"question": "q", "charLimit": 500, "posting": "공고"})
     pending = client.get(f"/api/cover-letters/{res.json()['id']}/pending").json()

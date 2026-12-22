@@ -91,6 +91,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | `POST /api/imports/{id}/answers` | `{answers: {key: 답}}` | 204 |
 | `POST /api/imports/{id}/retry` | | 204 |
 | `POST /api/cover-letters` | `{question, charLimit, charLimitUnit, posting}` (문항 1~2,000자, 공고 20,000자. 기준은 `with_spaces`(기본)·`without_spaces` 100~5,000, `bytes` 200~10,000) | 201 `{id}` |
+| `GET /api/cover-letters/guides` | | 문항 유형별 `{type, asks, flow, tip, avoid}` 목록(`guide.py`). 로그인만 필요 |
 | `GET /api/cover-letters/{id}/pending` | | `{status: "running"\|"choose"\|"answer"\|"done"\|"failed", choice, questions}` |
 | `POST /api/cover-letters/{id}/choose` | `{ids}` (1~10개) | 204 |
 | `POST /api/cover-letters/{id}/answers` | `{answers}` (최대 3개, 빈 목록은 건너뛰기) | 204 |
