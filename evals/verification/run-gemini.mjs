@@ -2,6 +2,7 @@
 // all sentences shuffled in one call, then the code-side quote check. Writes one predictions file per run.
 // usage: node --env-file=.env.local evals/verification/run-gemini.mjs [runs=3] [tag]
 // With a tag, files go to results/<tag>/run<N>.json and results/<tag>/summary.json (compare tags with aggregate.mjs).
+// CASES=cases-extra.json runs the extra cases (same sources); a tag is then required so the baseline files are not overwritten.
 // (--env-file, not loadEnvFile: model.ts reads LLM_MODEL at import time)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { verifyPrompt, verifySchema } from "../../src/llm/verify/prompt.ts";
@@ -9,11 +10,14 @@ import { isGrounded } from "../../src/lib/verify.ts";
 import { MODEL_NAME, getModel } from "../../src/llm/model.ts";
 
 const dir = new URL("./", import.meta.url);
-const { sources, cases } = JSON.parse(readFileSync(new URL("dataset.json", dir), "utf8"));
+const json = (f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"));
+const { sources } = json("dataset.json");
+const { cases } = json(process.env.CASES ?? "dataset.json");
 const srcItems = sources.map((s) => ({ id: s.id, text: s.text }));
 const srcMap = new Map(srcItems.map((s) => [s.id, s.text]));
 const runs = Number(process.argv[2] ?? 3);
 const tag = process.argv[3];
+if (process.env.CASES && !tag) throw new Error("CASES needs a tag: run-gemini.mjs <runs> <tag>");
 if (tag) mkdirSync(new URL(`results/${tag}/`, dir), { recursive: true });
 
 const summary = { model: MODEL_NAME, runs: [] };

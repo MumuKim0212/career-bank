@@ -18,6 +18,21 @@ node score.mjs predictions.json     # 검증 에이전트 결과: { "F-N1": true
 
 `true`는 근거 없는 문장으로 표시했다는 뜻입니다. 모든 case id에 값이 있어야 합니다.
 
+### 추가 사례: 교차 날조·추천 이유 날조
+
+`cases-extra.json`: 원문은 `dataset.json`의 6개를 그대로 쓰고 문장만 32개입니다. 날조 20개(`교차날조` 12, `추천이유날조` 8), 사실 12개(두 원문을 바르게 묶은 문장, 원문에 맞는 추천 이유 등). 기존 73문장 기준선이 바뀌지 않도록 파일을 나눴습니다. **아직 모델로 돌리지 않았습니다.** 추천 이유는 지금 서비스에서 검증하지 않으므로, 이 사례는 검증기를 추천 이유에도 쓸 수 있는지 재는 용도입니다.
+
+`CASES` 환경변수로 고릅니다. `run-gemini.mjs`는 태그를 함께 줘야 합니다(PowerShell).
+
+```
+$env:CASES = "cases-extra.json"
+node --env-file=.env.local evals/verification/run-gemini.mjs 3 extra
+node evals/verification/aggregate.mjs evals/verification/results/extra
+Remove-Item Env:CASES
+```
+
+`run-gemini.mjs`는 1차 검증만 잽니다. 서비스의 빈 claims 2차 분류(`verifyText`)는 거치지 않습니다.
+
 ## 현재 기준선
 
 `--literal`(원문에 없는 숫자·영문 기술명이 있으면 표시): 탐지율 12/37(32.4%), 오탐률 5/36(13.9%). 어려운 문장만 보면 탐지율 3/17, 오탐률 1/12입니다. 수치변조는 잡고 역할부풀림과 없는결과는 전혀 못 잡습니다. LLM 검증은 이 기준선보다 역할부풀림·없는결과에서 높아야 의미가 있습니다.

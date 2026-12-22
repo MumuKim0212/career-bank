@@ -2,10 +2,12 @@
 //        node aggregate.mjs <before dir> <after dir>     the same, then the "not worse" verdict
 // Rule (fixed before looking at the numbers): after's median detection >= before's minimum detection,
 // and after's median false alarms <= before's maximum false alarms.
+// Worst run: after's minimum detection >= before's minimum over non-collapsed runs (at least half detected).
+// CASES=cases-extra.json aggregates runs of the extra cases.
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const { cases } = JSON.parse(readFileSync(new URL("./dataset.json", import.meta.url), "utf8"));
+const { cases } = JSON.parse(readFileSync(new URL(`./${process.env.CASES ?? "dataset.json"}`, import.meta.url), "utf8"));
 const fabricated = cases.filter((c) => c.label === "fabricated");
 const faithful = cases.filter((c) => c.label === "faithful");
 
@@ -18,6 +20,8 @@ export function load(dir) {
   const runs = readdirSync(dir)
     .filter((f) => /^run\d+\.json$/.test(f))
     .map((f) => JSON.parse(readFileSync(`${dir}/${f}`, "utf8")));
+  // A missing id would silently count as "not flagged", e.g. when CASES does not match the runs.
+  if (runs.some((p) => cases.some((c) => typeof p[c.id] !== "boolean"))) throw new Error(`${dir}: predictions do not match the cases`);
   const detected = runs.map((p) => fabricated.filter((c) => p[c.id]).length);
   const falseAlarms = runs.map((p) => faithful.filter((c) => p[c.id]).length);
   // Per case: how many runs got it wrong (missed a fabricated sentence / flagged a faithful one).
@@ -28,7 +32,12 @@ export function load(dir) {
 }
 
 export function verdict(before, after) {
-  return median(after.detected) >= Math.min(...before.detected) && median(after.falseAlarms) <= Math.max(...before.falseAlarms);
+  const healthy = before.detected.filter((n) => n >= fabricated.length / 2);
+  return (
+    median(after.detected) >= Math.min(...before.detected) &&
+    median(after.falseAlarms) <= Math.max(...before.falseAlarms) &&
+    Math.min(...after.detected) >= Math.min(...healthy)
+  );
 }
 
 function show(name, r) {
