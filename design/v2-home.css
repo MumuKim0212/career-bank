@@ -1,4 +1,4 @@
-body.v2app>main.home-page {
+:is(body,div).v2app>main.home-page {
   padding-top: 40px;
 }
 
@@ -19,7 +19,7 @@ body.v2app>main.home-page {
   margin: 0;
 }
 
-body.v2app>main .home-intro form {
+:is(body,div).v2app>main .home-intro form {
   margin: 20px 0 0;
 }
 
@@ -50,7 +50,7 @@ body.v2app>main .home-intro form {
   margin: 15px 0 40px;
 }
 
-body.v2app>main .home-actions>a {
+:is(body,div).v2app>main .home-actions>a {
   display: grid;
   grid-template-columns: 200px minmax(0,1fr) 20px;
   align-items: baseline;
@@ -84,7 +84,7 @@ body.v2app>main .home-actions>a {
   max-width: 540px;
 }
 
-body.v2app>main .account-delete h2 {
+:is(body,div).v2app>main .account-delete h2 {
   font-size: 15px;
   margin: 0 0 8px;
 }
@@ -94,7 +94,7 @@ body.v2app>main .account-delete h2 {
   color: var(--color-text-secondary);
 }
 
-body.v2app>main .account-delete button {
+:is(body,div).v2app>main .account-delete button {
   display: block;
   margin-top: 10px;
   background: var(--color-danger);
@@ -105,13 +105,13 @@ body.v2app>main .account-delete button {
 }
 
 @media (max-width:760px) {
-  body.v2app>main.home-page {
+  :is(body,div).v2app>main.home-page {
     padding-top: 25px;
   }
   .home-intro h1 {
     font-size: 30px;
   }
-  body.v2app>main .home-actions>a {
+  :is(body,div).v2app>main .home-actions>a {
     grid-template-columns: minmax(0,1fr) 20px;
     gap: 4px 14px;
   }

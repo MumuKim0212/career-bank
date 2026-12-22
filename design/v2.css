@@ -301,7 +301,7 @@ html {
   overflow: hidden;
 }
 
-body.v2app>main .tag-toggle {
+:is(body,div).v2app>main .tag-toggle {
   flex: none;
   min-height: 30px;
   padding: 0 4px;
@@ -311,13 +311,13 @@ body.v2app>main .tag-toggle {
   font-weight: 600;
 }
 
-body.v2app>main .tag-toggle:hover {
+:is(body,div).v2app>main .tag-toggle:hover {
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-body.v2app>main .tag-filter button {
+:is(body,div).v2app>main .tag-filter button {
   min-height: 30px;
   padding: 0 11px;
   border: 1px solid var(--color-border);
@@ -328,12 +328,12 @@ body.v2app>main .tag-filter button {
   font-weight: 600;
 }
 
-body.v2app>main .tag-filter button:hover {
+:is(body,div).v2app>main .tag-filter button:hover {
   border-color: var(--color-border-strong);
   background: var(--color-tint);
 }
 
-body.v2app>main .tag-filter button[aria-pressed=true] {
+:is(body,div).v2app>main .tag-filter button[aria-pressed=true] {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);

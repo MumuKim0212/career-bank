@@ -1,0 +1,266 @@
+/* React app only (frontend/): fonts, page layouts and form parts the older files do not cover. */
+:root {
+  --font-dm-sans: "DM Sans Variable";
+  --font-dm-mono: "DM Mono";
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  box-sizing: border-box;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+:is(body,div).v2app>main .card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 0 0 16px;
+}
+
+:is(body,div).v2app>main .card h2 {
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+
+:is(body,div).v2app>main .card h2:not(:first-child) {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-border);
+}
+
+:is(body,div).v2app>main .card>p {
+  color: var(--color-text-secondary);
+  margin: 0 0 14px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) minmax(0,1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.narrow {
+  max-width: 720px;
+}
+
+/* Fields */
+:is(body,div).v2app>main .field {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.field small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+:is(body,div).v2app>main .field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=search]),
+:is(body,div).v2app>main .field textarea {
+  font-size: 13px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0 16px;
+}
+
+.draft-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:is(body,div).v2app>main .draft-confirm {
+  min-height: 24px;
+  margin: -4px 0 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.form-actions [role=status] {
+  font-size: 12px;
+  color: var(--color-primary-hover);
+}
+
+:is(body,div).v2app>main button:disabled,
+:is(body,div).v2app>main button:disabled:hover {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+:is(body,div).v2app>main .failed {
+  color: var(--color-danger);
+  margin: 10px 0;
+}
+
+/* Panels */
+:is(body,div).v2app>main .notice {
+  background: var(--color-tint);
+  border-radius: 7px;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.waiting b {
+  font-size: 14px;
+}
+
+:is(body,div).v2app>main .waiting p {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+}
+
+/* Compact lists inside a card */
+:is(body,div).v2app>main .plain-list {
+  margin: 0 0 14px;
+}
+
+:is(body,div).v2app>main .plain-list li {
+  margin: 0;
+  padding: 11px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+.plain-list li>small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.plain-list .tag-name {
+  flex: 1;
+  min-width: 120px;
+}
+
+.plain-list .tag-name small {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+/* Cover-letter result */
+.answer {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+:is(body,div).v2app>main .answer p {
+  margin: 0 0 12px;
+  color: var(--color-text);
+}
+
+:is(body,div).v2app>main .answer .answer-count {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.flagged-sentence {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:is(body,div).v2app>main .decisions .card>p {
+  margin: 0 0 10px;
+}
+
+.decision-row {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+}
+
+:is(body,div).v2app>main .decisions .decision {
+  position: relative;
+  display: block;
+  margin: 0;
+}
+
+:is(body,div).v2app>main .decisions .decisions-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+:is(body,div).v2app>main .decisions .field {
+  display: block;
+  margin: 14px 0 0;
+}
+
+@media (max-width:760px) {
+  .two-col {
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+  }
+  :is(body,div).v2app>main .card {
+    padding: 15px;
+  }
+  :is(body,div).v2app>main .v2pagehead {
+    align-items: flex-start;
+  }
+}
+
+/* One card per claim, not cards inside a card. */
+:is(body,div).v2app>main>form.claims-review-form {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+:is(body,div).v2app>main.claims-page .claim-review-card fieldset {
+  border-top: 0;
+}
+
+.real-selected p:last-of-type {
+  border-bottom: 0;
+}

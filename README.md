@@ -9,6 +9,8 @@
 
 ## 실행
 
+Python·React 이전본은 [backend/README.md](backend/README.md)와 [frontend/README.md](frontend/README.md)를 본다. 아래는 현재 배포 중인 Next.js 앱이다.
+
 `.env.example`을 `.env.local`로 복사해 값을 채운 뒤:
 
 ```bash

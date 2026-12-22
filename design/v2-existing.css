@@ -1,4 +1,4 @@
-body.v2app>main {
+:is(body,div).v2app>main {
   max-width: var(--content-width);
   margin: 40px auto 80px;
   padding: 0 24px;
@@ -7,37 +7,37 @@ body.v2app>main {
   line-height: 1.65;
 }
 
-body.v2app>main>h1 {
+:is(body,div).v2app>main>h1 {
   font-size: 30px;
   line-height: 1.2;
   letter-spacing: -1px;
   margin: 0 0 8px;
 }
 
-body.v2app>main>p {
+:is(body,div).v2app>main>p {
   max-width: 780px;
   color: var(--color-muted);
   margin: 8px 0 22px;
 }
 
-body.v2app>main h2 {
+:is(body,div).v2app>main h2 {
   font-size: 18px;
   letter-spacing: -.3px;
   margin: 30px 0 12px;
 }
 
-body.v2app>main a {
+:is(body,div).v2app>main a {
   color: var(--color-primary-hover);
   text-underline-offset: 3px;
 }
 
-body.v2app>main ul {
+:is(body,div).v2app>main ul {
   list-style: none;
   padding: 0;
   margin: 14px 0;
 }
 
-body.v2app>main li {
+:is(body,div).v2app>main li {
   padding: 14px 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -45,18 +45,18 @@ body.v2app>main li {
   margin: 8px 0;
 }
 
-body.v2app>main form {
+:is(body,div).v2app>main form {
   margin: 20px 0;
 }
 
-body.v2app>main>form {
+:is(body,div).v2app>main>form {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 20px;
 }
 
-body.v2app>main fieldset {
+:is(body,div).v2app>main fieldset {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 9px;
@@ -64,20 +64,20 @@ body.v2app>main fieldset {
   margin: 12px 0;
 }
 
-body.v2app>main legend {
+:is(body,div).v2app>main legend {
   font-size: 13px;
   font-weight: 700;
   padding: 0 6px;
 }
 
-body.v2app>main label {
+:is(body,div).v2app>main label {
   font-size: 12px;
   font-weight: 600;
 }
 
-body.v2app>main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=search]),
-body.v2app>main textarea,
-body.v2app>main select {
+:is(body,div).v2app>main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=search]),
+:is(body,div).v2app>main textarea,
+:is(body,div).v2app>main select {
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -90,16 +90,16 @@ body.v2app>main select {
   color: var(--color-text);
 }
 
-body.v2app>main textarea {
+:is(body,div).v2app>main textarea {
   resize: vertical;
 }
 
-body.v2app>main input[type=radio],
-body.v2app>main input[type=checkbox] {
+:is(body,div).v2app>main input[type=radio],
+:is(body,div).v2app>main input[type=checkbox] {
   accent-color: var(--color-primary);
 }
 
-body.v2app>main button {
+:is(body,div).v2app>main button {
   min-height: 44px;
   padding: 0 15px;
   border: 0;
@@ -111,80 +111,80 @@ body.v2app>main button {
   cursor: pointer;
 }
 
-body.v2app>main button:hover {
+:is(body,div).v2app>main button:hover {
   background: var(--color-primary-hover);
 }
 
-body.v2app>main button.secondary {
+:is(body,div).v2app>main button.secondary {
   background: var(--color-surface);
   color: var(--color-primary-hover);
   border: 1px solid var(--color-border-strong);
 }
 
-body.v2app>main button.secondary:hover {
+:is(body,div).v2app>main button.secondary:hover {
   background: var(--color-tint);
 }
 
-body.v2app>main button.danger,
-body.v2app>main button.danger:hover {
+:is(body,div).v2app>main button.danger,
+:is(body,div).v2app>main button.danger:hover {
   background: var(--color-danger);
 }
 
-body.v2app>main button:focus-visible,
-body.v2app>main a:focus-visible,
-body.v2app>main input:focus-visible,
-body.v2app>main textarea:focus-visible {
+:is(body,div).v2app>main button:focus-visible,
+:is(body,div).v2app>main a:focus-visible,
+:is(body,div).v2app>main input:focus-visible,
+:is(body,div).v2app>main textarea:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-body.v2app>main form p {
+:is(body,div).v2app>main form p {
   margin: 12px 0;
 }
 
-body.v2app>main [type=file] {
+:is(body,div).v2app>main [type=file] {
   font: 12px var(--font-body);
   padding: 10px 0;
 }
 
-body.v2app>main label:not(.real-option):has(input[type=checkbox]) {
+:is(body,div).v2app>main label:not(.real-option):has(input[type=checkbox]) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
 }
 
-body.v2app>main label:not(.real-option) input[type=checkbox] {
+:is(body,div).v2app>main label:not(.real-option) input[type=checkbox] {
   width: 16px;
   height: 16px;
   margin: 0;
 }
 
-body.v2app>main li:has(input[type=checkbox]) {
+:is(body,div).v2app>main li:has(input[type=checkbox]) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 18px;
 }
 
-body.v2app>main form:has(input[type=radio]) label {
+:is(body,div).v2app>main form:has(input[type=radio]) label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin: 6px 12px 6px 0;
 }
 
-body.v2app>main form:has(input[type=radio]) input:not([type=checkbox]):not([type=radio]) {
+:is(body,div).v2app>main form:has(input[type=radio]) input:not([type=checkbox]):not([type=radio]) {
   display: inline-block;
   max-width: 220px;
 }
 
 @media (max-width:760px) {
-  body.v2app>main {
+  :is(body,div).v2app>main {
     margin: 28px auto 60px;
     padding: 0 16px;
   }
-  body.v2app>main>form {
+  :is(body,div).v2app>main>form {
     padding: 15px;
   }
 }
