@@ -34,7 +34,7 @@ def gemini(monkeypatch):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     real = model.ChatGoogleGenerativeAI
     base = f"http://127.0.0.1:{server.server_port}"
-    monkeypatch.setattr(model, "ChatGoogleGenerativeAI", lambda **kw: real(**{**kw, "google_api_key": "test"}, base_url=base))
+    monkeypatch.setattr(model, "ChatGoogleGenerativeAI", lambda **kw: real(**{**kw, "google_api_key": "test", "base_url": base}))
     monkeypatch.setattr(runner.time, "sleep", lambda _: None)
     yield state
     server.shutdown()

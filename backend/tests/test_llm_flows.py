@@ -151,7 +151,7 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     assert "[A:answers]\n질문: 왜 인덱스였나요?\n답: 조회가 많아서" in generate and "어려움은?" not in generate
     assert "리뷰를 도입했다" not in generate  # the story was not selected
     row = db.scalar(select(CoverLetter))
-    assert row.prompt_version == "cover-generate-v4"
+    assert row.prompt_version == "cover-generate-v5"
 
 
 def test_cover_letter_retry_continues_from_the_failed_step(client, db, user, llm):

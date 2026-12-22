@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
 
     google_api_key: str = ""  # Gemini
+    google_gemini_base_url: str = ""  # gateway address; empty = Google directly
     llm_model: str = "gemini-3.5-flash-lite"
 
     session_cookie: str = "career_session"

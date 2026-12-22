@@ -15,7 +15,7 @@ INGEST_VERSION = "ingest-v6"
 ANALYZE_VERSION = "posting-analyze-v2"
 RECOMMEND_VERSION = "cover-recommend-v5"
 FOLLOW_UP_VERSION = "cover-followup-v2"
-GENERATE_VERSION = "cover-generate-v4"
+GENERATE_VERSION = "cover-generate-v5"
 VERIFY_VERSION = "verify-v3"
 
 Messages = list[tuple[str, str]]

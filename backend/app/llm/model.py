@@ -11,5 +11,10 @@ def get_model() -> BaseChatModel:
     # temperature is ignored by gemini-3.5-flash-lite (fixed sampling), so runs differ; it matters for other models.
     # max_retries=1 means one attempt: runner.py already retries from the last checkpoint.
     return ChatGoogleGenerativeAI(
-        model=MODEL_NAME, temperature=0, google_api_key=settings.google_api_key, max_retries=1, timeout=60
+        model=MODEL_NAME,
+        temperature=0,
+        google_api_key=settings.google_api_key,
+        base_url=settings.google_gemini_base_url or None,
+        max_retries=1,
+        timeout=60,
     )
