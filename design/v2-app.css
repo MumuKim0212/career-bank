@@ -195,6 +195,10 @@ body {
   color: var(--color-muted);
 }
 
+.admin-error {
+  overflow-wrap: anywhere;
+}
+
 .plain-list .tag-name {
   flex: 1;
   min-width: 120px;

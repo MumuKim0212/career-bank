@@ -2,6 +2,7 @@ import { Link, NavLink, Navigate, Outlet, ScrollRestoration, createBrowserRouter
 import { version } from "../package.json";
 import { api, useAction, useMe } from "./api";
 import { AccountPage } from "./pages/account";
+import { AdminErrorsPage } from "./pages/admin-errors";
 import { ClaimsPage } from "./pages/claims";
 import { ConsentPage } from "./pages/consent";
 import { CoverLetterPage } from "./pages/cover-letter";
@@ -77,6 +78,7 @@ export const router = createBrowserRouter([
         element: <RequireUser />,
         children: [
           { path: "/account", element: <AccountPage /> },
+          { path: "/admin/errors", element: <AdminErrorsPage /> },
           { path: "/consent", element: <ConsentPage /> },
           { path: "/claims", element: <ClaimsPage /> },
           { path: "/experiences", element: <ExperiencesPage /> },
