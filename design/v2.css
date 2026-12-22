@@ -455,3 +455,18 @@ body.v2app>main .tag-filter button[aria-pressed=true] {
     grid-row: 2;
   }
 }
+
+/* Sits in the bottom padding of .v2app, so it stays at the bottom on short pages too. */
+.v2app {
+  position: relative;
+}
+
+.v2version {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}

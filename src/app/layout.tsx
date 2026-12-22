@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { version } from "../../package.json";
 import "../../design/v2.css";
 import "../../design/v2-existing.css";
 import "../../design/v2-real-cover.css";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           />
         </Suspense>
         {children}
+        <footer className="v2version">이전 버전 v{version}</footer>
       </body>
     </html>
   );
