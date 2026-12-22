@@ -6,7 +6,7 @@ import psycopg
 import pytest
 
 ADMIN_URL = "postgresql://career:career@localhost:54330/postgres"
-TEST_DB = "career_test"
+TEST_DB = os.environ.get("TEST_DB", "career_test")  # set it to run two test processes at once
 os.environ["DATABASE_URL"] = f"postgresql+psycopg://career:career@localhost:54330/{TEST_DB}"
 os.environ["COOKIE_SECURE"] = "false"  # the test client talks plain http
 

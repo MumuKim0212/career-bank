@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
 
+    google_api_key: str = ""  # Gemini
+    llm_model: str = "gemini-3.5-flash-lite"
+
     session_cookie: str = "career_session"
     session_days: int = 30
     cookie_secure: bool = True  # browsers still accept Secure cookies on http://localhost

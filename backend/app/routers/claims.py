@@ -1,9 +1,12 @@
+import re
+
 from fastapi import APIRouter
 from sqlalchemy import asc, select, update
 
 from app.auth import Db, UserId
 from app.db import utcnow
 from app.models import Experience, NumericClaim
+from app.routers.experiences import ATTR
 from app.schemas import Api, ClaimUpdateIn
 
 router = APIRouter(prefix="/api/claims", tags=["claims"])
@@ -15,24 +18,29 @@ class ClaimOut(Api):
     experience_title: str
     field: str
     claim: str
+    sentence: str  # the sentence that contains the claim, for context
     status: str
     exact_value: str | None
+
+
+def _sentence(text: str | None, claim: str) -> str:
+    return next((s for s in re.split(r"\n|(?<=[.!?])\s", text or "") if claim in s), "")
 
 
 @router.get("")
 def list_claims(user_id: UserId, db: Db) -> list[ClaimOut]:
     rows = db.execute(
-        select(NumericClaim, Experience.title)
+        select(NumericClaim, Experience)
         .join(Experience, NumericClaim.experience_id == Experience.id)
         .where(Experience.user_id == user_id)
         .order_by(asc(Experience.title), asc(NumericClaim.field))
     )
     return [
         ClaimOut(
-            id=c.id, experience_id=c.experience_id, experience_title=title, field=c.field, claim=c.claim,
-            status=c.status, exact_value=c.exact_value,
+            id=c.id, experience_id=c.experience_id, experience_title=e.title, field=c.field, claim=c.claim,
+            sentence=_sentence(getattr(e, ATTR[c.field]), c.claim), status=c.status, exact_value=c.exact_value,
         )
-        for c, title in rows
+        for c, e in rows
     ]  # fmt: skip
 
 

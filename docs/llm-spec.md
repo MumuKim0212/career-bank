@@ -10,10 +10,12 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 - 모델은 한 곳에서 만든다(`LLM_MODEL`, temperature 0). 버전 상수와 모델 이름을 결과와 함께 저장한다.
 - 구조화 출력 스키마는 null을 쓰지 않는다(Gemini가 거부한다). 값이 없으면 빈 문자열이나 빈 배열이다.
 - 규칙은 system 메시지, 사용자가 준 텍스트(이력서, 공고, 문항, 경험 자료, 답변)는 user 메시지에 넣는다.
-- 체크포인트는 Postgres `langgraph` 스키마에 둔다. 스레드 id는 `{userId}:ingest:{sourceId}`, `{userId}:cover:{coverId}`이고, 전체 삭제가 `{userId}:` 접두어로 지우므로 형식을 바꾸지 않는다.
+- 체크포인트는 Postgres에 둔다. Next.js는 `langgraph`, Python은 `langgraph_py` 스키마를 쓴다(형식이 서로 호환되지 않는다). 전체 삭제는 두 스키마를 모두 지운다. 스레드 id는 `{userId}:ingest:{sourceId}`, `{userId}:cover:{coverId}`이고, 전체 삭제가 `{userId}:` 접두어로 지우므로 형식을 바꾸지 않는다.
 - LLM 호출과 interrupt는 다른 노드에 둔다. 재개하면 그 노드가 처음부터 다시 실행되기 때문이다.
 - 재시도: 최대 3회, 1초·2초 간격. 429가 아닌 4xx는 재시도하지 않는다. 두 번째 시도부터는 마지막 체크포인트에서 이어 간다.
 - 실패하면 행의 `lastError`에 500자까지 남기고 요청 자체는 성공으로 끝난다. 화면은 상태 조회 결과로 "다시 시도"를 보여 준다. 다음 성공이 `lastError`를 지운다.
+- 읽을 체크포인트가 없으면 "다시 시도"가 저장된 행(원문, 문항)으로 처음부터 시작한다. Next.js에서 진행 중이던 작업도 이렇게 이어 간다.
+- 한 스레드는 한 번에 하나만 실행한다. 실행 중이면 상태는 `running`이고, 다시 요청하면 409다. 기다리는 단계와 다른 단계의 답을 보내도 409다.
 - LLM을 부르는 모든 요청에는 로그인과 LLM 전송 동의가 필요하다. 상태 조회에는 로그인만 필요하다.
 
 ## 그래프 1: ingest (원문 → 경험 초안)
@@ -83,11 +85,11 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 |---|---|---|
 | `POST /api/imports/extract` | 파일(5MB 이하 PDF·DOCX·TXT·MD) | `{text, fileName}`, 저장하지 않음. 동의 불필요 |
 | `POST /api/imports` | `{content, fileName}` (1~50,000자) | 201 `{id}` |
-| `GET /api/imports/{id}` | | `{status: "questions"\|"done"\|"failed", questions, experiences}` |
+| `GET /api/imports/{id}` | | `{status: "running"\|"questions"\|"done"\|"failed", questions, experiences}` |
 | `POST /api/imports/{id}/answers` | `{answers: {key: 답}}` | 204 |
 | `POST /api/imports/{id}/retry` | | 204 |
 | `POST /api/cover-letters` | `{question, charLimit, posting}` (문항 1~2,000자, 100~5,000자, 공고 20,000자) | 201 `{id}` |
-| `GET /api/cover-letters/{id}/pending` | | `{status: "choose"\|"answer"\|"done"\|"failed", choice, questions}` |
+| `GET /api/cover-letters/{id}/pending` | | `{status: "running"\|"choose"\|"answer"\|"done"\|"failed", choice, questions}` |
 | `POST /api/cover-letters/{id}/choose` | `{ids}` (1~10개) | 204 |
 | `POST /api/cover-letters/{id}/answers` | `{answers}` (최대 3개, 빈 목록은 건너뛰기) | 204 |
 | `POST /api/cover-letters/{id}/retry` | | 204 |

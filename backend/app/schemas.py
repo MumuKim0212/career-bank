@@ -4,6 +4,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 MAX_LEN = 10_000
+MAX_SOURCE = 50_000  # characters of resume text
 
 
 class Api(BaseModel):
@@ -12,15 +13,15 @@ class Api(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
 
 
-def _blank_to_none(v: Any) -> Any:
+def blank_to_none(v: Any) -> Any:
     if isinstance(v, str):
         v = v.strip()
         return v or None
     return v
 
 
-Text = Annotated[Annotated[str, Field(max_length=MAX_LEN)] | None, BeforeValidator(_blank_to_none)]
-Month = Annotated[Annotated[str, Field(pattern=r"^\d{4}-\d{2}$")] | None, BeforeValidator(_blank_to_none)]
+Text = Annotated[Annotated[str, Field(max_length=MAX_LEN)] | None, BeforeValidator(blank_to_none)]
+Month = Annotated[Annotated[str, Field(pattern=r"^\d{4}-\d{2}$")] | None, BeforeValidator(blank_to_none)]
 
 
 class ExperienceIn(Api):
@@ -68,7 +69,7 @@ ClaimChoice = Literal["correct", "exact_value", "narrative_only", "unknown"]
 class ClaimUpdateIn(Api):
     id: str
     status: ClaimChoice
-    exact_value: Annotated[Annotated[str, Field(max_length=100)] | None, BeforeValidator(_blank_to_none)] = None
+    exact_value: Annotated[Annotated[str, Field(max_length=100)] | None, BeforeValidator(blank_to_none)] = None
 
 
 class DecisionIn(Api):
@@ -86,3 +87,26 @@ class CompletedIn(Api):
 
 class DeleteAccountIn(Api):
     confirm: bool
+
+
+class CoverLetterIn(Api):
+    question: Annotated[str, Field(max_length=2000, pattern=r"\S")]
+    char_limit: Annotated[int, Field(ge=100, le=5000)]
+    posting: Annotated[Annotated[str, Field(max_length=20_000)] | None, BeforeValidator(blank_to_none)] = None
+
+
+class ChooseIn(Api):
+    ids: Annotated[list[str], Field(min_length=1, max_length=10)]
+
+
+class AnswersIn(Api):
+    answers: Annotated[list[Annotated[str, Field(max_length=2000)]], Field(max_length=3)] = []  # empty = skip
+
+
+class ImportIn(Api):
+    content: Annotated[str, Field(max_length=MAX_SOURCE, pattern=r"\S")]
+    file_name: Text = None
+
+
+class IngestAnswers(Api):
+    answers: dict[str, Annotated[str, Field(max_length=MAX_LEN)]]

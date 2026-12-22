@@ -3,6 +3,8 @@ from sqlalchemy import delete, text
 
 from app.auth import Db, UserId
 from app.db import utcnow
+from app.llm.checkpointer import SCHEMA
+from app.llm.runner import is_running
 from app.models import User
 from app.schemas import Api, DeleteAccountIn
 
@@ -36,8 +38,12 @@ def consent(user_id: UserId, db: Db) -> None:
 def delete_account(body: DeleteAccountIn, user_id: UserId, db: Db) -> None:
     if not body.confirm:
         raise HTTPException(400, "confirmation required")
-    if db.scalar(text("select to_regclass('langgraph.checkpoints')")):  # schema exists once the LLM graphs have run
+    if is_running(f"{user_id}:"):  # a run in progress would write its checkpoint after the deletion
+        raise HTTPException(409, "처리 중인 AI 작업이 있습니다. 끝난 뒤 다시 시도해 주세요.")
+    for schema in ("langgraph", SCHEMA):  # the Next.js app's threads and ours
+        if not db.scalar(text(f"select to_regclass('{schema}.checkpoints')")):  # exists once the LLM graphs have run
+            continue
         for table in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
-            db.execute(text(f"delete from langgraph.{table} where starts_with(thread_id, :prefix)"), {"prefix": f"{user_id}:"})
+            db.execute(text(f"delete from {schema}.{table} where starts_with(thread_id, :prefix)"), {"prefix": f"{user_id}:"})
     db.execute(delete(User).where(User.id == user_id))
     db.commit()

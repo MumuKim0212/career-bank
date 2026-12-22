@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import auth, claims, cover_letters, experiences, me, stories
+from app.routers import auth, claims, cover_letters, experiences, imports, me, stories
 
 app = FastAPI(title="career-db")
 
@@ -26,5 +26,5 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for r in (auth, me, experiences, stories, claims, cover_letters):
+for r in (auth, me, experiences, stories, claims, imports, cover_letters):
     app.include_router(r.router)
