@@ -5,6 +5,7 @@
 - 기획서: [docs/proposal.md](docs/proposal.md), 변경점: [docs/proposal-changes.md](docs/proposal-changes.md)
 - 구현 계획: [docs/implementation-plan.md](docs/implementation-plan.md)
 - 진행 상황: [docs/progress.md](docs/progress.md)
+- 전환 절차: [docs/cutover.md](docs/cutover.md)
 - 디자인 시스템: [DESIGN.md](DESIGN.md)
 
 ## 실행

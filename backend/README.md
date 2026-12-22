@@ -19,6 +19,8 @@ Do this once, when the Python backend takes over. Until then Drizzle owns the sc
 Settings come from `.env` / environment (`app/config.py`): `DATABASE_URL`, `FRONTEND_ORIGIN`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_API_KEY`, `LLM_MODEL`. Local dev needs the redirect URI registered on the Google OAuth client.
 
+Production: `Dockerfile` and `docker-compose.prod.yml` (port 9602 on localhost, behind the host's Cloudflare Tunnel). Steps in `docs/cutover.md`.
+
 LLM flows (`app/llm`, spec in `docs/llm-spec.md`): checkpoints live in the `langgraph_py` schema, created on first use.
 `DATABASE_URL` must be a direct connection, not Neon's pooled `-pooler` host. Run a single server process: the
 "already running" check is in memory. Tests use a fake model and a local stand-in for the Gemini API, so they need no key.

@@ -1,0 +1,16 @@
+# Production on the mini PC. The port is open on localhost only: the host's cloudflared (/etc/cloudflared/config.yml) forwards to it.
+# Settings come from .env next to this file (see .env.example). Steps: docs/cutover.md
+name: career-db
+
+services:
+  api:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9602:9602"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:9602/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
