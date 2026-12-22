@@ -71,7 +71,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | 공고 분석 | `posting-analyze-v2` | `src/llm/cover-letter/prompt.ts` | 요구사항 배열 |
 | 경험 추천 | `cover-recommend-v5` | 위 파일 + `guide.ts` | id·이유·요구사항 |
 | 추가 질문 | `cover-followup-v2` | `src/llm/cover-letter/prompt.ts` | 질문 배열 |
-| 답변 생성 | `cover-generate-v4` | 위 파일 + `guide.ts` | 텍스트 |
+| 답변 생성 | `cover-generate-v5` | 위 파일 + `guide.ts` | 텍스트 |
 | 검증 | `verify-v3` | `src/llm/verify/prompt.ts` | 문장별 주장 |
 | 빈 주장 분류 | (verify-v3에 포함) | `src/llm/verify/prompt.ts` | 문장별 사실 여부 |
 

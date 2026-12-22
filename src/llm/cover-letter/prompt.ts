@@ -6,7 +6,7 @@ import { GENERATE_GUIDE, RECOMMEND_GUIDE } from "./guide";
 export const ANALYZE_VERSION = "posting-analyze-v2";
 export const RECOMMEND_VERSION = "cover-recommend-v5";
 export const FOLLOW_UP_VERSION = "cover-followup-v2";
-export const GENERATE_VERSION = "cover-generate-v4"; // recommend-v5, generate-v4: writing guide per question type (guide.ts) added to the system message
+export const GENERATE_VERSION = "cover-generate-v5"; // recommend-v5, generate-v4: writing guide per question type (guide.ts) added to the system message
 
 type Messages = ["system" | "user", string][];
 

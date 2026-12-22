@@ -5,5 +5,6 @@ import type { BaseChatModel } from "@langchain/core/language_models/chat_models"
 export const MODEL_NAME = process.env.LLM_MODEL ?? "gemini-2.5-flash";
 
 export function getModel(): BaseChatModel {
-  return new ChatGoogleGenerativeAI({ model: MODEL_NAME, temperature: 0 });
+  // An empty base URL calls Google directly.
+  return new ChatGoogleGenerativeAI({ model: MODEL_NAME, temperature: 0, baseUrl: process.env.GOOGLE_GEMINI_BASE_URL || undefined });
 }

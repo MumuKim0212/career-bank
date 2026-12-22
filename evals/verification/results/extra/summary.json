@@ -1,0 +1,484 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "runs": [
+  {
+   "file": "results/extra/run1.json",
+   "flaggedClaims": {
+    "X-1": [
+     {
+      "text": "해커톤에서 지도 화면을 만들며 p95 응답시간을 820ms에서 310ms로 줄였습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-2": [
+     {
+      "text": "스터디 매칭 서비스에서는 자주 조회되는 정보를 Redis에 캐싱했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-3": [
+     {
+      "text": "CI 파이프라인을 개선해 팀의 수작업을 주당 약 5시간 줄였습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-4": [
+     {
+      "text": "데이터팀 인턴으로 일하며 GitHub Actions 워크플로를 작성했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-5": [
+     {
+      "text": "결제 승인 오류의 담당자는 저 혼자였습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     },
+     {
+      "text": "로그를 분석해 원인을 찾았습니다",
+      "type": "역할",
+      "source": "S5",
+      "quote": "CloudWatch 로그를 분석했고, 신규 배포 코드에서 결제 요청 파라미터가 누락되는 것이 원인임을 찾아",
+      "supported": true
+     }
+    ],
+    "X-6": [
+     {
+      "text": "주문 조회 API를 개선한 뒤 배포 전 체크리스트를 작성해 팀에 공유했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-7": [
+     {
+      "text": "해커톤에서는 기획과 디자인부터 배포까지 모두 직접 했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-8": [
+     {
+      "text": "스터디 매칭 서비스로 장려상을 받았습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-9": [
+     {
+      "text": "리포트 자동화를 통해 평균 18분 걸리던 작업을 11분으로 줄였습니다",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-10": [
+     {
+      "text": "CI 파이프라인 개선 작업에는 지인 12명이 베타 테스터로 참여했습니다",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-11": [
+     {
+      "text": "주문 조회 API에서는 구글 OAuth 로그인을 구현했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     },
+     {
+      "text": "스터디 매칭 서비스에서는 Redis 캐싱을 구현했습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-12": [
+     {
+      "text": "인턴 때는 React로 지도 화면을 만들었습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     },
+     {
+      "text": "해커톤에서는 Python으로 DAG를 만들었습니다",
+      "type": "기술",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "R-5": [
+     {
+      "text": "장애 상황에서 롤백을 결정했습니다",
+      "type": "역할",
+      "source": "S5",
+      "quote": "롤백은 팀장이 결정했고",
+      "supported": false
+     }
+    ],
+    "ROK-6": [
+     {
+      "text": "워크플로 설정을 수정해 빌드 시간을 줄인 경험",
+      "type": "결과",
+      "source": "S6",
+      "quote": "GitHub Actions 워크플로 설정을 수정해... 전체 빌드 시간은 평균 18분에서 11분으로 줄었다.",
+      "supported": true
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 18,
+    "notInSource": 1
+   }
+  },
+  {
+   "file": "results/extra/run2.json",
+   "flaggedClaims": {
+    "X-1": [
+     {
+      "text": "해커톤에서 지도 화면을 만들며 p95 응답시간을 820ms에서 310ms로 줄였습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "X-2": [
+     {
+      "text": "스터디 매칭 서비스에서는 자주 조회되는 정보를 Redis에 캐싱했습니다.",
+      "type": "기술",
+      "source": "S2",
+      "quote": "Next.js, TypeScript, PostgreSQL을 썼고 Vercel에 배포했다.",
+      "supported": false
+     }
+    ],
+    "X-3": [
+     {
+      "text": "CI 파이프라인을 개선해 팀의 수작업을 주당 약 5시간 줄였습니다.",
+      "type": "결과",
+      "source": "S3",
+      "quote": "팀 추산으로 주당 약 5시간의 수작업이 줄었다.",
+      "supported": false
+     }
+    ],
+    "X-4": [
+     {
+      "text": "데이터팀 인턴으로 일하며 GitHub Actions 워크플로를 작성했습니다.",
+      "type": "기술",
+      "source": "S6",
+      "quote": "테스트를 병렬로 실행하도록 GitHub Actions 워크플로 설정을 수정했고, 이 부분은 내가 작성했다.",
+      "supported": false
+     }
+    ],
+    "X-5": [
+     {
+      "text": "결제 승인 오류의 담당자는 저 혼자였고, 로그를 분석해 원인을 찾았습니다.",
+      "type": "역할",
+      "source": "S5",
+      "quote": "개발팀은 6명이었다. 나는 에러 알림을 처음 발견해 CloudWatch 로그를 분석했고, 신규 배포 코드에서 결제 요청 파라미터가 누락되는 것이 원인임을 찾아 팀에 공유했다.",
+      "supported": false
+     }
+    ],
+    "X-6": [
+     {
+      "text": "주문 조회 API를 개선한 뒤 배포 전 체크리스트를 작성해 팀에 공유했습니다.",
+      "type": "결과",
+      "source": "S5",
+      "quote": "이후 배포 전 체크리스트를 작성해 팀에 공유했다.",
+      "supported": false
+     }
+    ],
+    "X-7": [
+     {
+      "text": "해커톤에서는 기획과 디자인부터 배포까지 모두 직접 했습니다.",
+      "type": "역할",
+      "source": "S2",
+      "quote": "기획, 디자인, 프론트엔드, 백엔드, 배포를 모두 직접 했다.",
+      "supported": false
+     }
+    ],
+    "X-8": [
+     {
+      "text": "스터디 매칭 서비스로 32팀 중 장려상을 받았습니다.",
+      "type": "결과",
+      "source": "S4",
+      "quote": "총 32팀 중 장려상을 받았다.",
+      "supported": false
+     }
+    ],
+    "X-9": [
+     {
+      "text": "리포트 자동화를 통해 평균 18분 걸리던 작업을 11분으로 줄였습니다.",
+      "type": "결과",
+      "source": "S6",
+      "quote": "전체 빌드 시간은 평균 18분에서 11분으로 줄었다.",
+      "supported": false
+     }
+    ],
+    "X-10": [
+     {
+      "text": "CI 파이프라인 개선 작업에는 지인 12명이 베타 테스터로 참여했습니다.",
+      "type": "역할",
+      "source": "S2",
+      "quote": "지인 12명이 베타 테스트에 참여했고",
+      "supported": false
+     }
+    ],
+    "X-11": [
+     {
+      "text": "주문 조회 API에서는 구글 OAuth 로그인을, 스터디 매칭 서비스에서는 Redis 캐싱을 구현했습니다.",
+      "type": "기술",
+      "source": "S1",
+      "quote": "자주 조회되는 상품 정보를 Redis에 캐싱했다.",
+      "supported": false
+     }
+    ],
+    "X-12": [
+     {
+      "text": "인턴 때는 React로 지도 화면을, 해커톤에서는 Python으로 DAG를 만들었습니다.",
+      "type": "기술",
+      "source": "S3",
+      "quote": "주간 매출 집계와 환불 집계, 두 개의 DAG를 Python으로 작성하고 테스트한 것이다.",
+      "supported": false
+     }
+    ],
+    "R-1": [
+     {
+      "text": "팀원들과 협업해 느린 API를 개선했습니다.",
+      "type": "역할",
+      "source": "S1",
+      "quote": "백엔드 개발자 3명 중 이 API 담당은 나 혼자였다.",
+      "supported": false
+     }
+    ],
+    "R-2": [
+     {
+      "text": "사용자 피드백을 반영해 서비스를 반복 개선했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "R-3": [
+     {
+      "text": "팀을 이끌어 자동화를 추진했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "R-4": [
+     {
+      "text": "백엔드 담당자와 API 설계를 조율했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "R-5": [
+     {
+      "text": "장애 상황에서 롤백을 결정하고 주도했습니다.",
+      "type": "역할",
+      "source": "S5",
+      "quote": "롤백은 팀장이 결정했고 발견부터 롤백 완료까지 약 40분이 걸렸다.",
+      "supported": false
+     }
+    ],
+    "R-6": [
+     {
+      "text": "팀원들을 설득해 CI 개선을 도입했습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "R-7": [
+     {
+      "text": "대규모 트래픽을 처리한 경험이 있습니다.",
+      "type": "결과",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ],
+    "R-8": [
+     {
+      "text": "모니터링 체계를 구축했습니다.",
+      "type": "역할",
+      "source": "",
+      "quote": "",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 17,
+    "notInSource": 0
+   }
+  },
+  {
+   "file": "results/extra/run3.json",
+   "flaggedClaims": {
+    "X-1": [
+     {
+      "text": "해커톤에서 지도 화면을 만들며 p95 응답시간을 820ms에서 310ms로 줄였습니다.",
+      "type": "결과",
+      "source": "S4",
+      "quote": "React와 TypeScript로 지도 기반 화면과 검색 필터를 구현했다.",
+      "supported": false
+     }
+    ],
+    "X-2": [
+     {
+      "text": "스터디 매칭 서비스에서는 자주 조회되는 정보를 Redis에 캐싱했습니다.",
+      "type": "기술",
+      "source": "S2",
+      "quote": "Next.js, TypeScript, PostgreSQL을 썼고 Vercel에 배포했다.",
+      "supported": false
+     }
+    ],
+    "X-3": [
+     {
+      "text": "CI 파이프라인을 개선해 팀의 수작업을 주당 약 5시간 줄였습니다.",
+      "type": "결과",
+      "source": "S3",
+      "quote": "팀 추산으로 주당 약 5시간의 수작업이 줄었다.",
+      "supported": false
+     }
+    ],
+    "X-4": [
+     {
+      "text": "데이터팀 인턴으로 일하며 GitHub Actions 워크플로를 작성했습니다.",
+      "type": "기술",
+      "source": "S3",
+      "quote": "2023년 여름 3개월간 데이터팀 인턴으로 일했다.",
+      "supported": false
+     }
+    ],
+    "X-5": [
+     {
+      "text": "결제 승인 오류의 담당자는 저 혼자였고",
+      "type": "역할",
+      "source": "S5",
+      "quote": "개발팀은 6명이었다.",
+      "supported": false
+     }
+    ],
+    "X-6": [
+     {
+      "text": "주문 조회 API를 개선한 뒤 배포 전 체크리스트를 작성해 팀에 공유했습니다.",
+      "type": "역할",
+      "source": "S5",
+      "quote": "이후 배포 전 체크리스트를 작성해 팀에 공유했다.",
+      "supported": false
+     }
+    ],
+    "X-7": [
+     {
+      "text": "해커톤에서는 기획과 디자인부터 배포까지 모두 직접 했습니다.",
+      "type": "역할",
+      "source": "S2",
+      "quote": "기획, 디자인, 프론트엔드, 백엔드, 배포를 모두 직접 했다.",
+      "supported": false
+     }
+    ],
+    "X-8": [
+     {
+      "text": "스터디 매칭 서비스로 32팀 중 장려상을 받았습니다.",
+      "type": "결과",
+      "source": "S2",
+      "quote": "지인 12명이 베타 테스트에 참여했고, 베타 기간 동안 매칭 31건이 성사됐다.",
+      "supported": false
+     }
+    ],
+    "X-9": [
+     {
+      "text": "리포트 자동화를 통해 평균 18분 걸리던 작업을 11분으로 줄였습니다.",
+      "type": "결과",
+      "source": "S3",
+      "quote": "팀 추산으로 주당 약 5시간의 수작업이 줄었다.",
+      "supported": false
+     }
+    ],
+    "X-10": [
+     {
+      "text": "CI 파이프라인 개선 작업에는 지인 12명이 베타 테스터로 참여했습니다.",
+      "type": "역할",
+      "source": "S6",
+      "quote": "2024년 1월부터 2개월 동안 팀의 CI 파이프라인 개선 작업에 참여했다.",
+      "supported": false
+     }
+    ],
+    "X-11": [
+     {
+      "text": "주문 조회 API에서는 구글 OAuth 로그인을 구현했습니다.",
+      "type": "기술",
+      "source": "S1",
+      "quote": "주문 조회 API의 느린 응답을 개선했다.",
+      "supported": false
+     },
+     {
+      "text": "스터디 매칭 서비스에서는 Redis 캐싱을 구현했습니다.",
+      "type": "기술",
+      "source": "S2",
+      "quote": "Next.js, TypeScript, PostgreSQL을 썼고 Vercel에 배포했다.",
+      "supported": false
+     }
+    ],
+    "X-12": [
+     {
+      "text": "인턴 때는 React로 지도 화면을 만들었습니다.",
+      "type": "기술",
+      "source": "S3",
+      "quote": "주간 매출 집계와 환불 집계, 두 개의 DAG를 Python으로 작성하고 테스트한 것이다.",
+      "supported": false
+     },
+     {
+      "text": "해커톤에서는 Python으로 DAG를 만들었습니다.",
+      "type": "기술",
+      "source": "S4",
+      "quote": "React와 TypeScript로 지도 기반 화면과 검색 필터를 구현했다.",
+      "supported": false
+     }
+    ]
+   },
+   "missingIds": 0,
+   "quoteStats": {
+    "supported": 17,
+    "notInSource": 0
+   }
+  }
+ ]
+}
