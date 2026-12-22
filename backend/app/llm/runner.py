@@ -1,11 +1,11 @@
-"""Runs a graph step for a request: one run per thread, retries, and the last error kept on the row."""
+"""Runs a graph step in the background: one run per thread, retries, and the last error kept on the row."""
 
 import logging
 import threading
 import time
 from collections.abc import Callable
 
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy import update
 
 from app.db import SessionLocal
@@ -49,12 +49,19 @@ def run_with_retry(first: Callable[[], object], again: Callable[[], object]) -> 
             time.sleep(i)
 
 
-# A failed run is not an HTTP error: the row keeps the message and the status endpoint reports "failed".
-def run_step(model: type[Source] | type[CoverLetter], id: str, thread: str, first: Callable, again: Callable) -> None:
+# Runs after the response is sent (LLM steps can outlast a proxy's time limit); the status endpoint says "running" meanwhile.
+def start_step(
+    tasks: BackgroundTasks, model: type[Source] | type[CoverLetter], id: str, thread: str, first: Callable, again: Callable
+) -> None:
     with _lock:
         if thread in _running:
             raise HTTPException(409, "already running")
         _running.add(thread)
+    tasks.add_task(_run_step, model, id, thread, first, again)
+
+
+# On failure the row keeps the message and the status endpoint reports "failed".
+def _run_step(model: type[Source] | type[CoverLetter], id: str, thread: str, first: Callable, again: Callable) -> None:
     try:
         error = None
         try:

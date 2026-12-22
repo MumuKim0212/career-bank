@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import Field
 from sqlalchemy import desc, select
 
@@ -9,7 +9,7 @@ from app.auth import ConsentedUserId, Db, UserId
 from app.db import utcnow
 from app.lib.verify import split_segments
 from app.llm import cover_letter as graph
-from app.llm.runner import is_running, run_step
+from app.llm.runner import is_running, start_step
 from app.models import CoverLetter
 from app.schemas import AnswersIn, Api, ChooseIn, CompletedIn, CoverLetterIn, DecisionsIn
 
@@ -95,20 +95,20 @@ def complete(id: str, body: CompletedIn, user_id: UserId, db: Db) -> CoverLetter
     return CoverLetterOut.model_validate(cover)
 
 
-def _run(user_id: str, row: CoverLetter) -> None:
+def _run(tasks: BackgroundTasks, user_id: str, row: CoverLetter) -> None:
     def run() -> None:
         graph.run_cover(user_id, row.id, row.question, row.char_limit, row.posting)
 
-    run_step(CoverLetter, row.id, graph.thread_id(user_id, row.id), run, run)
+    start_step(tasks, CoverLetter, row.id, graph.thread_id(user_id, row.id), run, run)
 
 
 # The question is saved first; on LLM failure /pending reports "failed" and the page offers a retry.
 @router.post("", status_code=201)
-def start_cover_letter(body: CoverLetterIn, user_id: ConsentedUserId, db: Db) -> Created:
+def start_cover_letter(body: CoverLetterIn, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> Created:
     row = CoverLetter(user_id=user_id, question=body.question.strip(), char_limit=body.char_limit, posting=body.posting)
     db.add(row)
-    db.commit()  # also frees the connection during the LLM calls
-    _run(user_id, row)
+    db.commit()
+    _run(tasks, user_id, row)
     return Created(id=row.id)
 
 
@@ -127,32 +127,32 @@ def get_pending(id: str, user_id: UserId, db: Db) -> PendingOut:
 
 
 # The thread must be waiting for this very step: a repeated request must not answer the next one.
-def _resume(id: str, user_id: str, db: Db, step: str, value: list[str]) -> None:
+def _resume(tasks: BackgroundTasks, id: str, user_id: str, db: Db, step: str, value: list[str]) -> None:
     row = _owned(db, user_id, id)
     if get_pending(id, user_id, db).status != step:
         raise HTTPException(409, f"not waiting for {step}")
     db.commit()
-    run_step(
-        CoverLetter, id, graph.thread_id(user_id, id),
+    start_step(
+        tasks, CoverLetter, id, graph.thread_id(user_id, id),
         lambda: graph.resume_cover(user_id, id, value),
         lambda: graph.run_cover(user_id, id, row.question, row.char_limit, row.posting),
     )  # fmt: skip
 
 
 @router.post("/{id}/choose", status_code=204)
-def choose(id: str, body: ChooseIn, user_id: ConsentedUserId, db: Db) -> None:
-    _resume(id, user_id, db, "choose", body.ids)
+def choose(id: str, body: ChooseIn, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> None:
+    _resume(tasks, id, user_id, db, "choose", body.ids)
 
 
 @router.post("/{id}/answers", status_code=204)
-def answer(id: str, body: AnswersIn, user_id: ConsentedUserId, db: Db) -> None:
-    _resume(id, user_id, db, "answer", body.answers)
+def answer(id: str, body: AnswersIn, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> None:
+    _resume(tasks, id, user_id, db, "answer", body.answers)
 
 
 @router.post("/{id}/retry", status_code=204)
-def retry(id: str, user_id: ConsentedUserId, db: Db) -> None:
+def retry(id: str, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> None:
     row = _owned(db, user_id, id)
     if get_pending(id, user_id, db).status != "failed":
         raise HTTPException(409, "nothing to retry")
     db.commit()
-    _run(user_id, row)
+    _run(tasks, user_id, row)

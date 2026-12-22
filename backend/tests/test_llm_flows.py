@@ -52,6 +52,7 @@ def test_import_asks_for_blanks_then_saves_drafts(client, db, user, llm):
     assert "role" not in prov and prov["results"] == "ingest-v6"  # the user's answer is not an AI draft
     assert [(c.field, c.claim) for c in db.scalars(select(NumericClaim))] == [("results", "40%")]  # not in the source
     assert {(t.name, t.kind) for t in db.scalars(select(ExperienceTag))} == {("Spring", "tech"), ("성능 개선", "free")}
+    assert (db.scalar(select(Source.kind)), db.scalar(select(Source.file_name))) == ("resume", "cv.pdf")
     assert db.scalar(select(Source)).content.endswith(
         "[추가 답변]\nQ: '주문 API 개선'에서 맡은 역할은 무엇이었나요?\nA: 백엔드 개발"
     )

@@ -1,13 +1,13 @@
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile
 from pydantic import Field
 from sqlalchemy import select
 
 from app.auth import ConsentedUserId, Db, UserId
 from app.extract import MAX_FILE, ExtractError, extract_text
 from app.llm import ingest
-from app.llm.runner import is_running, run_step
+from app.llm.runner import is_running, start_step
 from app.models import Experience, Source
 from app.schemas import Api, ImportIn, IngestAnswers
 
@@ -58,19 +58,20 @@ def extract(file: UploadFile, _: UserId) -> Extracted:
 
 # The source is saved first; on LLM failure the status endpoint reports "failed" and the text is not lost.
 @router.post("", status_code=201)
-def start_import(body: ImportIn, user_id: ConsentedUserId, db: Db) -> Created:
-    row = Source(user_id=user_id, kind="resume", file_name=body.file_name, content=body.content.strip())
+def start_import(body: ImportIn, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> Created:
+    kind = "resume" if body.file_name else "chat"
+    row = Source(user_id=user_id, kind=kind, file_name=body.file_name, content=body.content.strip())
     db.add(row)
-    db.commit()  # also frees the connection during the LLM calls
-    _run(user_id, row)
+    db.commit()
+    _run(tasks, user_id, row)
     return Created(id=row.id)
 
 
-def _run(user_id: str, row: Source) -> None:
+def _run(tasks: BackgroundTasks, user_id: str, row: Source) -> None:
     def run() -> None:
         ingest.run_ingest(user_id, row.id, row.content)
 
-    run_step(Source, row.id, ingest.thread_id(user_id, row.id), run, run)
+    start_step(tasks, Source, row.id, ingest.thread_id(user_id, row.id), run, run)
 
 
 @router.get("/{id}")
@@ -88,22 +89,22 @@ def get_import(id: str, user_id: UserId, db: Db) -> ImportOut:
 
 
 @router.post("/{id}/answers", status_code=204)
-def answer_import(id: str, body: IngestAnswers, user_id: ConsentedUserId, db: Db) -> None:
+def answer_import(id: str, body: IngestAnswers, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> None:
     row = _owned(db, user_id, id)
     if not ingest.ingest_state(user_id, id)[0]:
         raise HTTPException(409, "nothing to answer")
     db.commit()
-    run_step(
-        Source, id, ingest.thread_id(user_id, id),
+    start_step(
+        tasks, Source, id, ingest.thread_id(user_id, id),
         lambda: ingest.resume_ingest(user_id, id, body.answers),
         lambda: ingest.run_ingest(user_id, id, row.content),
     )  # fmt: skip
 
 
 @router.post("/{id}/retry", status_code=204)
-def retry_import(id: str, user_id: ConsentedUserId, db: Db) -> None:
+def retry_import(id: str, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> None:
     row = _owned(db, user_id, id)
     if get_import(id, user_id, db).status != "failed":
         raise HTTPException(409, "nothing to retry")
     db.commit()
-    _run(user_id, row)
+    _run(tasks, user_id, row)
