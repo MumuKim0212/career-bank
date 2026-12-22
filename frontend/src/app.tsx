@@ -78,7 +78,6 @@ export const router = createBrowserRouter([
         element: <RequireUser />,
         children: [
           { path: "/account", element: <AccountPage /> },
-          { path: "/admin/errors", element: <AdminErrorsPage /> },
           { path: "/consent", element: <ConsentPage /> },
           { path: "/claims", element: <ClaimsPage /> },
           { path: "/experiences", element: <ExperiencesPage /> },
@@ -97,6 +96,7 @@ export const router = createBrowserRouter([
           { path: "/cover-letters", element: <CoverLettersPage /> },
         ],
       },
+      { path: "/admin/errors", element: <AdminErrorsPage /> }, // outside RequireUser: signed-out visitors get "not found" too
       { path: "*", element: <NotFound /> },
     ],
   },

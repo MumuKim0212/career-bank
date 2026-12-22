@@ -42,9 +42,12 @@ def require_consent(user_id: UserId, db: Db) -> str:
 ConsentedUserId = Annotated[str, Depends(require_consent)]
 
 
-# 404, not 403: others should not learn that the page exists.
-def require_admin(user_id: UserId, db: Db) -> None:
-    user = db.get(User, user_id)
+# 404 for everyone else, signed out included: others should not learn that the page exists.
+def require_admin(db: Db, token: Annotated[str | None, Cookie(alias=settings.session_cookie)] = None) -> None:
+    try:
+        user = db.get(User, current_user_id(db, token))
+    except HTTPException:
+        user = None
     admin = settings.admin_email.lower()
     if not admin or not user or not user.email_verified or (user.email or "").lower() != admin:
         raise HTTPException(404, "Not Found")

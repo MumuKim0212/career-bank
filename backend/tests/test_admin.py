@@ -44,5 +44,6 @@ def test_everyone_else_gets_404(client, db, monkeypatch, admin, email, verified)
     assert client.get(URL).status_code == 404
 
 
-def test_signed_out_gets_401(client):
-    assert client.get(URL).status_code == 401
+def test_signed_out_gets_404(client, monkeypatch):
+    monkeypatch.setattr(settings, "admin_email", "admin@example.com")
+    assert client.get(URL).status_code == 404
