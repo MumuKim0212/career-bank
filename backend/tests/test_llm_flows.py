@@ -1,6 +1,7 @@
 """Import and cover-letter flows through the API, with a fake model and real Postgres checkpoints."""
 
 import pytest
+from langchain_core.exceptions import OutputParserException
 from sqlalchemy import select, text
 
 from app.llm import runner
@@ -63,7 +64,9 @@ def test_import_asks_for_blanks_then_saves_drafts(client, db, user, llm):
 
 
 def test_import_failure_is_kept_on_the_row_and_retry_recovers(client, db, user, llm):
-    llm.queue("Decomposed", *[RuntimeError("quota")] * 3)
+    quota = RuntimeError("quota")
+    quota.code = 429
+    llm.queue("Decomposed", *[quota] * 3)
     url = start(client)
     assert client.get(url).json()["status"] == "failed"
     assert db.scalar(select(Source.last_error)) == "quota"
@@ -74,6 +77,12 @@ def test_import_failure_is_kept_on_the_row_and_retry_recovers(client, db, user, 
     assert client.get(url).json()["status"] == "done"
     db.expire_all()
     assert db.scalar(select(Source.last_error)) is None
+
+
+def test_last_error_does_not_keep_model_output(client, db, user, llm):
+    llm.queue("Decomposed", *[OutputParserException("Failed to parse from completion {홍길동의 이력}")] * 3)
+    start(client)
+    assert db.scalar(select(Source.last_error)) == "OutputParserException"
 
 
 def test_import_left_over_from_the_nextjs_app(client, db, user, llm):

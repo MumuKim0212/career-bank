@@ -62,7 +62,10 @@ def test_callback_reuses_an_existing_user_with_the_same_email(client, db, monkey
     db.commit()
     _callback(client, monkeypatch, {"sub": "g2", "email": "old@example.com"})
     assert client.get("/api/me").json()["id"] == "u-old"
-    assert len(db.scalars(select(User)).all()) == 1
+    assert [u.email_verified for u in db.scalars(select(User))] == [None]
+    _callback(client, monkeypatch, {"sub": "g2", "email": "old@example.com", "email_verified": True})
+    db.expire_all()
+    assert db.scalar(select(User)).email_verified
 
 
 def test_callback_rejects_a_wrong_state(client, monkeypatch):

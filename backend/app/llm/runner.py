@@ -25,15 +25,25 @@ def is_running(prefix: str) -> bool:
         return any(t.startswith(prefix) for t in _running)
 
 
-# 4xx other than 429 (bad key, bad request) fails the same way every time, so it is not retried.
-# The LangChain wrapper keeps the Google error, which has the status code, as its cause.
-def _retryable(e: BaseException | None) -> bool:
+# HTTP status of a provider error. The LangChain wrapper keeps the Google error, which has it, as its cause.
+def _status(e: BaseException | None) -> int | None:
     while e:
         code = getattr(e, "code", None)
         if isinstance(code, int):
-            return code == 429 or code >= 500
+            return code
         e = e.__cause__
-    return True
+    return None
+
+
+# 4xx other than 429 (bad key, bad request) fails the same way every time, so it is not retried.
+def _retryable(e: BaseException) -> bool:
+    code = _status(e)
+    return code is None or code == 429 or code >= 500
+
+
+# Only provider errors keep their message: parser and database errors quote the user's text.
+def _message(e: Exception) -> str:
+    return str(e)[:500] if _status(e) else type(e).__name__
 
 
 # `first` runs once; the later attempts run `again`, which resumes the graph from its last checkpoint.
@@ -67,7 +77,7 @@ def _run_step(model: type[Source] | type[CoverLetter], id: str, thread: str, fir
         try:
             run_with_retry(first, again)
         except Exception as e:  # noqa: BLE001 - logged above, kept on the row
-            error = str(e)[:500]
+            error = _message(e)
         with SessionLocal() as db:
             db.execute(update(model).where(model.id == id).values(last_error=error))
             db.commit()

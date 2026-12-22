@@ -2,7 +2,7 @@ import secrets
 
 from fastapi import APIRouter, Cookie, HTTPException, Response
 from fastapi.responses import RedirectResponse
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 
 from app import google
 from app.auth import Db, create_session
@@ -50,6 +50,9 @@ def google_callback(db: Db, code: str, state: str, oauth_state: str | None = Coo
             db.flush()
         db.add(Account(user_id=user.id, type="oidc", provider="google", provider_account_id=profile["sub"]))
         user_id = user.id
+    if profile.get("email_verified"):  # users made by the Next.js app have no mark, and the admin check needs it
+        mine = (User.id == user_id, User.email == profile.get("email"), User.email_verified.is_(None))
+        db.execute(update(User).where(*mine).values(email_verified=utcnow()))
     db.commit()
 
     token, _ = create_session(db, user_id)
