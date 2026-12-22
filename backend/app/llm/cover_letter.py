@@ -32,6 +32,7 @@ class State(TypedDict, total=False):
     coverId: str
     question: str
     charLimit: int
+    charLimitUnit: str
     posting: str | None
     requirements: list[str]
     candidates: list[Item]
@@ -148,7 +149,8 @@ def _answer(s: State) -> State:
 
 
 def _generate(s: State) -> State:
-    res = get_model().invoke(generate_prompt(s["question"], s["charLimit"], s["posting"], _sources(s)))
+    unit = s.get("charLimitUnit", "with_spaces")  # missing in threads started before the unit existed
+    res = get_model().invoke(generate_prompt(s["question"], s["charLimit"], unit, s["posting"], _sources(s)))
     return {"content": res.text.strip()}
 
 
@@ -197,13 +199,14 @@ def _config(user_id: str, cover_id: str) -> dict:
 
 
 # Continues from the last checkpoint, or starts when there is none (see run_ingest).
-def run_cover(user_id: str, cover_id: str, question: str, char_limit: int, posting: str | None) -> None:
+def run_cover(user_id: str, cover_id: str, question: str, char_limit: int, unit: str, posting: str | None) -> None:
     graph, config = _graph(), _config(user_id, cover_id)
     if graph.get_state(config).values:
         graph.invoke(None, config)
         return
-    row = {"userId": user_id, "coverId": cover_id, "question": question, "charLimit": char_limit, "posting": posting}
-    graph.invoke({**row, "candidates": load_candidates(user_id)}, config)
+    row = {"userId": user_id, "coverId": cover_id, "question": question, "posting": posting}
+    limit = {"charLimit": char_limit, "charLimitUnit": unit}
+    graph.invoke({**row, **limit, "candidates": load_candidates(user_id)}, config)
 
 
 # `value` is the chosen candidate ids or the follow-up answers, whichever the thread is waiting for.

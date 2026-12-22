@@ -201,6 +201,8 @@ class CoverLetter(Base):
     user_id: Mapped[str] = _owner()
     question: Mapped[str] = mapped_column(Text, nullable=False)
     char_limit: Mapped[int] = mapped_column("charLimit", Integer, nullable=False)
+    # with_spaces | without_spaces | bytes
+    char_limit_unit: Mapped[str] = mapped_column("charLimitUnit", Text, nullable=False, server_default="with_spaces")
     posting: Mapped[str | None] = mapped_column(Text)
     content: Mapped[str | None] = mapped_column(Text)
     model: Mapped[str | None] = mapped_column(Text)

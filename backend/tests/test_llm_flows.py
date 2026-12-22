@@ -151,7 +151,39 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     assert "[A:answers]\n질문: 왜 인덱스였나요?\n답: 조회가 많아서" in generate and "어려움은?" not in generate
     assert "리뷰를 도입했다" not in generate  # the story was not selected
     row = db.scalar(select(CoverLetter))
-    assert row.prompt_version == "cover-generate-v5"
+    assert row.prompt_version == "cover-generate-v6"
+    assert (cover["charLimitUnit"], "[글자수]\n공백 포함 500자 이내\n" in generate) == ("with_spaces", True)
+
+
+@pytest.mark.parametrize(
+    ("limit", "unit", "expected"), [(500, "without_spaces", "공백 제외 500자 이내"), (1001, "bytes", "공백 포함 500자 이내")]
+)
+def test_limit_unit_reaches_the_prompt(client, db, user, llm, limit, unit, expected):
+    exp = cover_setup(db, user)
+    llm.queue("Recommended", {"picks": []})
+    body = {"question": "q", "charLimit": limit, "charLimitUnit": unit}
+    url = f"/api/cover-letters/{client.post('/api/cover-letters', json=body).json()['id']}"
+    llm.queue("FollowUps", {"questions": []})
+    llm.queue("text", "많이 배웠습니다.")
+    llm.queue("Verified", {"results": []})
+    client.post(f"{url}/choose", json={"ids": [f"E:{exp.id}"]})
+    assert client.get(url).json()["charLimitUnit"] == unit
+    assert f"[글자수]\n{expected}\n" in next(p for k, p in llm.calls if k == "text")[1][1]
+
+
+@pytest.mark.parametrize(
+    ("limit", "unit", "ok"),
+    [
+        (100, "with_spaces", True),
+        (5001, "without_spaces", False),
+        (199, "bytes", False),
+        (10_000, "bytes", True),
+        (500, "x", False),
+    ],
+)
+def test_limit_range_depends_on_the_unit(client, user, llm, limit, unit, ok):
+    body = {"question": "q", "charLimit": limit, "charLimitUnit": unit}
+    assert client.post("/api/cover-letters", json=body).status_code == (201 if ok else 422)
 
 
 def test_cover_letter_retry_continues_from_the_failed_step(client, db, user, llm):

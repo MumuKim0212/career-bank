@@ -15,7 +15,7 @@ INGEST_VERSION = "ingest-v6"
 ANALYZE_VERSION = "posting-analyze-v2"
 RECOMMEND_VERSION = "cover-recommend-v5"
 FOLLOW_UP_VERSION = "cover-followup-v2"
-GENERATE_VERSION = "cover-generate-v5"
+GENERATE_VERSION = "cover-generate-v6"
 VERIFY_VERSION = "verify-v3"
 
 Messages = list[tuple[str, str]]
@@ -150,11 +150,19 @@ _GENERATE = f"""선택한 경험 자료만으로 자기소개서 문항의 답�
 {GENERATE_GUIDE}"""
 
 
-def generate_prompt(question: str, char_limit: int, posting: str | None, selected: list[Item]) -> Messages:
+# Models cannot count bytes, so a byte limit becomes characters. Hangul is 2 bytes, so half the bytes always fits.
+def _limit(n: int, unit: str) -> str:
+    if unit == "bytes":
+        return f"공백 포함 {n // 2}자 이내"
+    return f"공백 {'제외' if unit == 'without_spaces' else '포함'} {n}자 이내"
+
+
+def generate_prompt(question: str, char_limit: int, unit: str, posting: str | None, selected: list[Item]) -> Messages:
     post = f"\n[채용 공고]\n{posting}\n" if posting else ""
+    limit = _limit(char_limit, unit)
     return [
         ("system", _GENERATE),
-        ("user", f"[문항]\n{question}\n\n[글자수]\n공백 포함 {char_limit}자 이내\n{post}\n[경험 자료]\n{_list(selected)}"),
+        ("user", f"[문항]\n{question}\n\n[글자수]\n{limit}\n{post}\n[경험 자료]\n{_list(selected)}"),
     ]
 
 

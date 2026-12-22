@@ -1,6 +1,6 @@
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 MAX_LEN = 10_000
@@ -89,10 +89,21 @@ class DeleteAccountIn(Api):
     confirm: bool
 
 
+CharLimitUnit = Literal["with_spaces", "without_spaces", "bytes"]
+
+
 class CoverLetterIn(Api):
     question: Annotated[str, Field(max_length=2000, pattern=r"\S")]
-    char_limit: Annotated[int, Field(ge=100, le=5000)]
+    char_limit: int
+    char_limit_unit: CharLimitUnit = "with_spaces"
     posting: Annotated[Annotated[str, Field(max_length=20_000)] | None, BeforeValidator(blank_to_none)] = None
+
+    @model_validator(mode="after")
+    def _limit_range(self):
+        low, high = (200, 10_000) if self.char_limit_unit == "bytes" else (100, 5000)
+        if not low <= self.char_limit <= high:
+            raise ValueError(f"charLimit must be {low} to {high}")
+        return self
 
 
 class ChooseIn(Api):

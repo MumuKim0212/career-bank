@@ -24,6 +24,7 @@ class CoverLetterListItem(Api):
 
 class CoverLetterOut(CoverLetterListItem):
     char_limit: int
+    char_limit_unit: str
     posting: str | None
     verification: list[dict[str, Any]] | None
     completed_at: datetime | None
@@ -97,7 +98,7 @@ def complete(id: str, body: CompletedIn, user_id: UserId, db: Db) -> CoverLetter
 
 def _run(tasks: BackgroundTasks, user_id: str, row: CoverLetter) -> None:
     def run() -> None:
-        graph.run_cover(user_id, row.id, row.question, row.char_limit, row.posting)
+        graph.run_cover(user_id, row.id, row.question, row.char_limit, row.char_limit_unit, row.posting)
 
     start_step(tasks, CoverLetter, row.id, graph.thread_id(user_id, row.id), run, run)
 
@@ -105,7 +106,10 @@ def _run(tasks: BackgroundTasks, user_id: str, row: CoverLetter) -> None:
 # The question is saved first; on LLM failure /pending reports "failed" and the page offers a retry.
 @router.post("", status_code=201)
 def start_cover_letter(body: CoverLetterIn, user_id: ConsentedUserId, db: Db, tasks: BackgroundTasks) -> Created:
-    row = CoverLetter(user_id=user_id, question=body.question.strip(), char_limit=body.char_limit, posting=body.posting)
+    row = CoverLetter(
+        user_id=user_id, question=body.question.strip(), posting=body.posting,
+        char_limit=body.char_limit, char_limit_unit=body.char_limit_unit,
+    )  # fmt: skip
     db.add(row)
     db.commit()
     _run(tasks, user_id, row)
@@ -135,7 +139,7 @@ def _resume(tasks: BackgroundTasks, id: str, user_id: str, db: Db, step: str, va
     start_step(
         tasks, CoverLetter, id, graph.thread_id(user_id, id),
         lambda: graph.resume_cover(user_id, id, value),
-        lambda: graph.run_cover(user_id, id, row.question, row.char_limit, row.posting),
+        lambda: graph.run_cover(user_id, id, row.question, row.char_limit, row.char_limit_unit, row.posting),
     )  # fmt: skip
 
 

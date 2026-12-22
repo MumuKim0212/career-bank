@@ -49,9 +49,10 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | verify | 아래 "검증" |
 | save | `content, model, promptVersion, verification, selection{picked, selected}, followUp`을 저장한다 |
 
-상태: `userId, coverId, question, charLimit, posting, requirements, candidates, picks, selected, questions, followUp, content, verification`.
+상태: `userId, coverId, question, charLimit, charLimitUnit, posting, requirements, candidates, picks, selected, questions, followUp, content, verification`.
 
 - 후보(`loadCandidates`): 경험은 `E:{id}`, 스토리는 `S:{id}`. 미확인 수치는 `(미확인 수치)`로 가린다. "내가 한 일"이 빈 스토리는 뺀다. 시작할 때 한 번 읽어 상태에 넣는다.
+- 바이트 기준은 한글 2바이트로 보고, 생성 프롬프트에는 `바이트 ÷ 2`를 공백 포함 글자수로 넣는다. 실제 바이트는 화면에서 센다.
 - 생성과 검증이 쓰는 자료는 고른 후보와 답변(`A:answers`)뿐이다.
 - 상태 조회 결과: `content`가 있으면 완료, 아니면 중단 값(`picks` 또는 `questions`), 둘 다 없으면 실패다.
 
@@ -72,7 +73,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | 공고 분석 | `posting-analyze-v2` | `backend/app/llm/prompts.py` | 요구사항 배열 |
 | 경험 추천 | `cover-recommend-v5` | 위 파일 + `guide.py` | id·이유·요구사항 |
 | 추가 질문 | `cover-followup-v2` | `backend/app/llm/prompts.py` | 질문 배열 |
-| 답변 생성 | `cover-generate-v5` | 위 파일 + `guide.py` | 텍스트 |
+| 답변 생성 | `cover-generate-v6` | 위 파일 + `guide.py` | 텍스트 |
 | 검증 | `verify-v3` | `backend/app/llm/prompts.py` | 문장별 주장 |
 | 빈 주장 분류 | (verify-v3에 포함) | `backend/app/llm/prompts.py` | 문장별 사실 여부 |
 
@@ -89,7 +90,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | `GET /api/imports/{id}` | | `{status: "running"\|"questions"\|"done"\|"failed", questions, experiences}` |
 | `POST /api/imports/{id}/answers` | `{answers: {key: 답}}` | 204 |
 | `POST /api/imports/{id}/retry` | | 204 |
-| `POST /api/cover-letters` | `{question, charLimit, posting}` (문항 1~2,000자, 100~5,000자, 공고 20,000자) | 201 `{id}` |
+| `POST /api/cover-letters` | `{question, charLimit, charLimitUnit, posting}` (문항 1~2,000자, 공고 20,000자. 기준은 `with_spaces`(기본)·`without_spaces` 100~5,000, `bytes` 200~10,000) | 201 `{id}` |
 | `GET /api/cover-letters/{id}/pending` | | `{status: "running"\|"choose"\|"answer"\|"done"\|"failed", choice, questions}` |
 | `POST /api/cover-letters/{id}/choose` | `{ids}` (1~10개) | 204 |
 | `POST /api/cover-letters/{id}/answers` | `{answers}` (최대 3개, 빈 목록은 건너뛰기) | 204 |
