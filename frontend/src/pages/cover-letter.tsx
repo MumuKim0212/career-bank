@@ -159,6 +159,7 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
   const complete = useAction(() => api(`${path}/completed`, "PUT", { done: !cover.completedAt }));
   const count = charCount(content);
   const missing = missingChars(content, cover.charLimit, cover.charLimitUnit);
+  const over = count[cover.charLimitUnit] - cover.charLimit;
   const unit = UNITS[cover.charLimitUnit];
   const undecided = cover.verification?.some((v) => !v.grounded && !v.decision);
   return (
@@ -174,6 +175,12 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
           {cover.charLimitUnit !== "without_spaces" && ` · 공백 제외 ${count.without_spaces}자`}
         </p>
       </article>
+      {over > 0 && (
+        <p className="notice" role="alert">
+          제한보다 {over}
+          {unit.suffix} 많습니다. 지원서에 옮긴 뒤 줄여 주세요.
+        </p>
+      )}
       {missing > 0 && (
         <p className="notice">
           {missing}
