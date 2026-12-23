@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+import httpx
+import pytest
 from sqlalchemy import select
 
 from app.config import settings
@@ -67,20 +69,35 @@ def test_callback_creates_user_account_and_session(client, db, monkeypatch):
 def test_callback_reuses_an_existing_user_with_the_same_email(client, db, monkeypatch):
     db.add(User(id="u-old", email="old@example.com"))
     db.commit()
-    _callback(client, monkeypatch, {"sub": "g2", "email": "old@example.com"})
-    assert client.get("/api/me").json()["id"] == "u-old"
-    assert [u.email_verified for u in db.scalars(select(User))] == [None]
     _callback(client, monkeypatch, {"sub": "g2", "email": "old@example.com", "email_verified": True})
-    db.expire_all()
-    assert db.scalar(select(User)).email_verified
+    assert client.get("/api/me").json()["id"] == "u-old"
+    assert db.scalar(select(User.email_verified))
 
 
-def test_callback_rejects_a_wrong_state(client, monkeypatch):
-    from app import google
+FAILED = f"{settings.frontend_origin}/?login=failed"
 
-    monkeypatch.setattr(google, "fetch_profile", lambda code: {"sub": "x"})
+
+@pytest.mark.parametrize("email", ["old@example.com", "new@example.com"])
+def test_callback_refuses_an_unverified_email(client, db, monkeypatch, email):
+    db.add(User(id="u-old", email="old@example.com"))
+    db.commit()
+    res = _callback(client, monkeypatch, {"sub": "g2", "email": email, "email_verified": False})
+    assert res.headers["location"] == FAILED and client.get("/api/me").status_code == 401
+    assert db.scalars(select(User.id)).all() == ["u-old"] and db.scalar(select(Account)) is None
+
+
+@pytest.mark.parametrize("params", [{"code": "c", "state": "other"}, {"error": "access_denied", "state": "s1"}, {}])
+def test_a_cancelled_or_late_login_goes_back_to_the_home_page(client, db, params):
     client.cookies.set("oauth_state", "s1")
-    assert client.get("/auth/google/callback", params={"code": "c", "state": "other"}).status_code == 400
+    assert client.get("/auth/google/callback", params=params, follow_redirects=False).headers["location"] == FAILED
+
+
+def test_a_code_google_refuses_goes_back_to_the_home_page(client, db, monkeypatch):
+    refused = httpx.Response(400, request=httpx.Request("POST", "https://oauth2.googleapis.com/token"))
+    monkeypatch.setattr(httpx, "post", lambda *_, **__: refused)
+    client.cookies.set("oauth_state", "s1")
+    res = client.get("/auth/google/callback", params={"code": "used", "state": "s1"}, follow_redirects=False)
+    assert res.headers["location"] == FAILED
 
 
 def test_data_changing_request_from_another_origin_is_rejected(client, db):

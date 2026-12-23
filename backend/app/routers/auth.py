@@ -1,6 +1,8 @@
+import logging
 import secrets
 
-from fastapi import APIRouter, Cookie, HTTPException, Response
+import httpx
+from fastapi import APIRouter, Cookie, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy import delete, select, update
 
@@ -9,6 +11,8 @@ from app.auth import Db, create_session
 from app.config import settings
 from app.db import utcnow
 from app.models import Account, Session, User
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -27,15 +31,23 @@ def google_login() -> RedirectResponse:
     return res
 
 
+# The browser comes here from Google, so a failure (cancelled, too late, link used twice) goes to the home page too.
 @router.get("/google/callback")
-def google_callback(db: Db, code: str, state: str, oauth_state: str | None = Cookie(default=None)) -> RedirectResponse:
-    if not oauth_state or not secrets.compare_digest(oauth_state, state):
-        raise HTTPException(400, "invalid state")
-    profile = google.fetch_profile(code)
+def google_callback(db: Db, code: str = "", state: str = "", oauth_state: str | None = Cookie(default=None)) -> RedirectResponse:
+    failed = RedirectResponse(f"{settings.frontend_origin}/?login=failed")
+    if not code or not oauth_state or not secrets.compare_digest(oauth_state, state):
+        return failed
+    try:
+        profile = google.fetch_profile(code)
+    except httpx.HTTPError:
+        log.exception("google login failed")
+        return failed
 
     account = db.scalar(select(Account).where(Account.provider == "google", Account.provider_account_id == profile["sub"]))
     if account:
         user_id = account.user_id
+    elif not profile.get("email_verified"):  # the address may be someone else's, so it must not open or reserve an account
+        return failed
     else:
         # Same Google email as an existing user (e.g. created by the Next.js app) reuses that user.
         user = db.scalar(select(User).where(User.email == profile.get("email")))
@@ -44,7 +56,7 @@ def google_callback(db: Db, code: str, state: str, oauth_state: str | None = Coo
                 name=profile.get("name"),
                 email=profile.get("email"),
                 image=profile.get("picture"),
-                email_verified=utcnow() if profile.get("email_verified") else None,
+                email_verified=utcnow(),
             )
             db.add(user)
             db.flush()
