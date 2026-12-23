@@ -47,6 +47,10 @@ class ExperienceUpdate(ExperienceIn):
     confirm: list[ExperienceFieldName] = []  # AI drafts the user ticked as checked
 
 
+class ExperiencesIn(Api):
+    experiences: Annotated[list[ExperienceIn], Field(min_length=1, max_length=500)]
+
+
 class TagsUpdate(Api):
     important: list[str] = []
     remove: list[str] = []

@@ -22,6 +22,28 @@ def test_experience_crud_and_validation(client, db):
     assert client.get(f"/api/experiences/{exp['id']}").status_code == 404
 
 
+def test_bulk_create_and_export(client, db):
+    sign_in(client, db)
+    full = {
+        "title": "주문 API 개선", "organization": "가상회사", "project": "주문", "startMonth": "2024-03", "endMonth": "2024-06",
+        "role": "백엔드", "situation": "느린 조회\n## 원인", "actions": "인덱스 추가", "results": "310ms",
+    }  # fmt: skip
+    bulk = "/api/experiences/bulk"
+    assert client.post(bulk, json={"experiences": [full, {"title": "x", "startMonth": "2024.03"}]}).status_code == 422
+    assert client.post(bulk, json={"experiences": []}).status_code == 422
+    assert client.get("/api/experiences/export").json() == []  # one bad item: nothing is saved
+    assert client.post(bulk, json={"experiences": [full, {"title": "제목만"}]}).status_code == 204
+    rows = {e.pop("title"): e for e in client.get("/api/experiences/export").json()}
+    assert {"title": "주문 API 개선", **rows["주문 API 개선"]} == {**full, "id": rows["주문 API 개선"]["id"]}
+    assert rows["제목만"]["role"] is None
+
+    client.cookies.clear()
+    assert client.get("/api/experiences/export").status_code == 401
+    assert client.post(bulk, json={"experiences": [full]}).status_code == 401
+    sign_in(client, db, "b@example.com")
+    assert client.get("/api/experiences/export").json() == []
+
+
 def test_users_cannot_see_or_change_each_others_data(client, db):
     sign_in(client, db, "a@example.com")
     exp = make_experience(client)

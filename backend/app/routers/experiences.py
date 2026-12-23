@@ -9,7 +9,7 @@ from app.db import utcnow
 from app.lib.provenance import plan_provenance
 from app.lib.tech_dictionary import normalize_tags
 from app.models import Experience, ExperienceTag, FieldProvenance, NumericClaim
-from app.schemas import Api, ExperienceIn, ExperienceUpdate, TagsUpdate
+from app.schemas import Api, ExperienceIn, ExperiencesIn, ExperienceUpdate, TagsUpdate
 
 router = APIRouter(prefix="/api/experiences", tags=["experiences"])
 
@@ -50,11 +50,14 @@ class ProvenanceOut(Api):
     confirmed_at: datetime | None
 
 
-class ExperienceOut(ExperienceListItem):
+class ExperienceFields(ExperienceListItem):
     role: str | None
     situation: str | None
     actions: str | None
     results: str | None
+
+
+class ExperienceOut(ExperienceFields):
     created_at: datetime
     updated_at: datetime
     provenance: list[ProvenanceOut]
@@ -89,14 +92,23 @@ def _out(db: Db, exp: Experience) -> ExperienceOut:
     )  # fmt: skip
 
 
-@router.get("")
-def list_experiences(user_id: UserId, db: Db) -> list[ExperienceListItem]:
-    rows = db.scalars(
+def _all(db: Db, user_id: str):
+    return db.scalars(
         select(Experience)
         .where(Experience.user_id == user_id)
         .order_by(desc(Experience.start_month), desc(Experience.created_at))
     )
-    return [ExperienceListItem.model_validate(r) for r in rows]
+
+
+@router.get("")
+def list_experiences(user_id: UserId, db: Db) -> list[ExperienceListItem]:
+    return [ExperienceListItem.model_validate(r) for r in _all(db, user_id)]
+
+
+# Every field of every experience; the page writes them to a Markdown file. Declared before /{id}, which would match it.
+@router.get("/export")
+def export_experiences(user_id: UserId, db: Db) -> list[ExperienceFields]:
+    return [ExperienceFields.model_validate(r) for r in _all(db, user_id)]
 
 
 # All tags of the user's experiences, for searching the experience list.
@@ -117,6 +129,13 @@ def create_experience(body: ExperienceIn, user_id: UserId, db: Db) -> Experience
     db.add(exp)
     db.commit()
     return _out(db, exp)
+
+
+# From a Markdown file the page has read: all of them are saved, or none.
+@router.post("/bulk", status_code=204)
+def create_experiences(body: ExperiencesIn, user_id: UserId, db: Db) -> None:
+    db.add_all(Experience(user_id=user_id, **{ATTR[k]: v for k, v in _values(e).items()}) for e in body.experiences)
+    db.commit()
 
 
 @router.get("/{id}")
