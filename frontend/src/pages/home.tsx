@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 import { API, useMe } from "../api";
 import { Loaded } from "../ui";
 
@@ -6,7 +6,9 @@ export function HomePage() {
   return (
     <Loaded query={useMe()}>
       {(me) =>
-        me ? (
+        me && !me.termsAccepted ? (
+          <Navigate to="/accept" replace />
+        ) : me ? (
           <main className="home-page">
             <div className="home-intro">
               <h1>
@@ -45,7 +47,8 @@ export function HomePage() {
               </a>
             </div>
             <div className="home-trust">
-              경험은 내 계정에 저장됩니다 <i /> AI 처리는 동의 후에만 시작됩니다
+              경험은 내 계정에 저장됩니다 <i /> AI 처리는 동의 후에만 시작됩니다 <i /> <Link to="/terms">이용약관</Link>{" "}
+              <i /> <Link to="/privacy">개인정보처리방침</Link>
             </div>
           </main>
         )

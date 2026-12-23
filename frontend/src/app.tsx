@@ -1,6 +1,8 @@
-import { Link, NavLink, Navigate, Outlet, ScrollRestoration, createBrowserRouter } from "react-router";
+import { useEffect } from "react";
+import { Link, NavLink, Navigate, Outlet, ScrollRestoration, createBrowserRouter, useLocation } from "react-router";
 import { version } from "../package.json";
 import { api, useAction, useMe } from "./api";
+import { AcceptPage } from "./pages/accept";
 import { AccountPage } from "./pages/account";
 import { AdminErrorsPage } from "./pages/admin-errors";
 import { ClaimsPage } from "./pages/claims";
@@ -12,6 +14,7 @@ import { ExperiencesPage } from "./pages/experiences";
 import { HomePage } from "./pages/home";
 import { ImportPage } from "./pages/import";
 import { ImportStatusPage } from "./pages/import-status";
+import { PrivacyPage, TermsPage } from "./pages/legal";
 import { MarkdownImportPage } from "./pages/markdown-import";
 import { NewStoryPage, StoryPage } from "./pages/story";
 import { Broken, Loaded, NotFound } from "./ui";
@@ -25,6 +28,12 @@ const items = [
 
 function Layout() {
   const me = useMe().data;
+  const { pathname } = useLocation();
+  const accepted = me?.termsAccepted;
+  // Visit record. The page does not wait for it, and a failure is not the user's concern.
+  useEffect(() => {
+    if (accepted && !pathname.startsWith("/admin")) api("/api/visits", "POST", { path: pathname }).catch(() => {});
+  }, [accepted, pathname]);
   // A full load drops everything cached for the signed-out user.
   const logout = useAction(
     () => api("/auth/logout", "POST"),
@@ -54,7 +63,10 @@ function Layout() {
         )}
       </header>
       <Outlet />
-      <footer className="v2version">v{version}</footer>
+      <footer className="v2version">
+        <Link to="/privacy">개인정보처리방침</Link>
+        <Link to="/terms">이용약관</Link>v{version}
+      </footer>
       <ScrollRestoration />
     </>
   );
@@ -62,11 +74,14 @@ function Layout() {
 
 // `early` pages load data of their own: they render while /api/me is loading, so the requests run side by side.
 // The API refuses a signed-out visitor either way.
-function RequireUser({ consent = false, early = false }: { consent?: boolean; early?: boolean }) {
+// `terms={false}` pages stay open before the terms are accepted.
+function RequireUser({ consent = false, early = false, terms = true }: { consent?: boolean; early?: boolean; terms?: boolean }) {
   const me = useMe();
+  const { pathname } = useLocation();
   const user = me.data;
   if (user === undefined && !(early && me.isPending)) return <Loaded query={me}>{() => null}</Loaded>;
   if (user === null) return <Navigate to="/" replace />;
+  if (terms && user && !user.termsAccepted) return <Navigate to="/accept" replace state={{ from: pathname }} />;
   if (consent && user && !user.llmConsent) return <Navigate to="/consent" replace />;
   return <Outlet />;
 }
@@ -77,10 +92,18 @@ export const router = createBrowserRouter([
     errorElement: <Broken retry={() => window.location.reload()} />,
     children: [
       { path: "/", element: <HomePage /> },
+      { path: "/privacy", element: <PrivacyPage /> },
+      { path: "/terms", element: <TermsPage /> },
+      {
+        element: <RequireUser terms={false} />, // the account can be deleted without accepting
+        children: [
+          { path: "/accept", element: <AcceptPage /> },
+          { path: "/account", element: <AccountPage /> },
+        ],
+      },
       {
         element: <RequireUser />,
         children: [
-          { path: "/account", element: <AccountPage /> },
           { path: "/consent", element: <ConsentPage /> },
           { path: "/experiences/new", element: <NewExperiencePage /> },
           { path: "/experiences/import", element: <MarkdownImportPage /> },

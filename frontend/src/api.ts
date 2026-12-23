@@ -61,7 +61,7 @@ export function useMe() {
   });
 }
 
-export type Me = { id: string; name: string | null; email: string | null; llmConsent: boolean };
+export type Me = { id: string; name: string | null; email: string | null; llmConsent: boolean; termsAccepted: boolean };
 
 export type ExperienceField =
   | "title"

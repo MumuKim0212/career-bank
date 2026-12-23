@@ -338,6 +338,12 @@ body {
   font-size: 12px;
 }
 
+.v2version a {
+  margin-right: 14px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 /* Experience list actions: wrap below the search box when they do not fit */
 .v2toolbar {
   flex-wrap: wrap;
