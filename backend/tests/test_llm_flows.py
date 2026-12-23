@@ -151,7 +151,7 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     cover = client.get(url).json()
     assert client.get(f"{url}/pending").json()["status"] == "done"
     assert [v["grounded"] for v in cover["verification"]] == [True, False, True]
-    assert cover["selection"] == {"picked": [f"E:{exp.id}"], "selected": [f"E:{exp.id}"]}
+    assert cover["selection"] == {"picked": [f"E:{exp.id}"], "selected": [f"E:{exp.id}"], "requirements": ["DB 튜닝"]}
     assert cover["followUp"] == [
         {"question": "왜 인덱스였나요?", "answer": "조회가 많아서"},
         {"question": "어려움은?", "answer": ""},

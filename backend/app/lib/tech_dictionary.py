@@ -86,3 +86,26 @@ def normalize_tags(raw: list[str]) -> list[Tag]:
         if t and t["name"] not in seen:
             seen[t["name"]] = t
     return list(seen.values())
+
+
+# Spaces and punctuation inside a name may differ ("spring-boot"). Letters or digits right next to it make it another word
+# ("Go" in "Google"), but a Korean particle may follow ("Go로").
+def _pattern(names: list[str], hangul_start: str = "") -> re.Pattern:
+    keys = sorted({_key(n) for n in names}, key=len, reverse=True)  # "Spring Boot" before "Spring"
+    words = [("" if k[0].isascii() else hangul_start) + r"[\s._-]*".join(map(re.escape, k)) for k in keys]
+    return re.compile(rf"(?<![A-Za-z0-9])(?:{'|'.join(words)})(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+_TECH = _pattern(list(_LOOKUP), hangul_start="(?<![가-힣])")  # "뷰" is not in "인터뷰"
+
+
+def _mentioned(text: str, tags: list[str]) -> set[str]:
+    tech = {_LOOKUP[_key(m)] for m in _TECH.findall(text)}
+    return {t for t in tags if (t in tech if t in TECH else _key(t) and _pattern([t]).search(text))}
+
+
+# The user's own keywords that the job posting asks for and the answer does not mention.
+def unused_tags(requirements: list[str], answer: str, tags: list[str]) -> list[str]:
+    asked = _mentioned("\n".join(requirements), tags)
+    used = _mentioned(answer, tags)
+    return [t for t in dict.fromkeys(tags) if t in asked - used]

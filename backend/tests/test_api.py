@@ -168,6 +168,34 @@ def test_cover_letter_decisions_and_completion(client, db):
     assert [c["id"] for c in client.get("/api/cover-letters").json()] == [cover.id]
 
 
+def test_unused_keywords(client, db):
+    from app.models import CoverLetter
+
+    uid = sign_in(client, db)
+    exps = [make_experience(client, title=t) for t in ("가", "나")]
+    for e in exps:
+        client.put(f"/api/experiences/{e['id']}/tags", json={"add": "Redis, MySQL, 협업"})
+    refs = [{"id": e["id"], "title": e["title"]} for e in exps]
+
+    def unused(selection, content="MySQL 인덱스를 추가했습니다."):
+        row = CoverLetter(user_id=uid, question="q", char_limit=500, content=content, selection=selection)
+        db.add(row)
+        db.commit()
+        return client.get(f"/api/cover-letters/{row.id}/unused")
+
+    requirements = {"requirements": ["Redis·MySQL 운영", "Kafka"]}  # Kafka: the user does not have it
+    assert unused(requirements).json() == [{"name": "Redis", "experiences": refs}]
+    assert unused({"picked": [], "selected": []}).json() == []  # saved before requirements were kept
+    assert unused({"requirements": []}).json() == []  # no posting
+    assert unused(None).json() == unused(requirements, content=None).json() == []
+
+    url = f"/api/cover-letters/{db.scalar(select(CoverLetter.id))}/unused"
+    client.cookies.clear()
+    assert client.get(url).status_code == 401
+    sign_in(client, db, "b@example.com")
+    assert client.get(url).status_code == 404
+
+
 def test_delete_account_removes_the_user_and_their_langgraph_threads(client, db):
     uid = sign_in(client, db)
     make_experience(client)

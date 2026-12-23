@@ -7,11 +7,12 @@ from sqlalchemy import desc, select
 
 from app.auth import ConsentedUserId, Db, UserId
 from app.db import utcnow
+from app.lib.tech_dictionary import unused_tags
 from app.lib.verify import split_segments
 from app.llm import cover_letter as graph
 from app.llm.guide import GUIDES
 from app.llm.runner import is_running, start_step
-from app.models import CoverLetter
+from app.models import CoverLetter, Experience, ExperienceTag
 from app.schemas import AnswersIn, Api, ChooseIn, CompletedIn, CoverLetterIn, DecisionsIn
 
 router = APIRouter(prefix="/api/cover-letters", tags=["cover-letters"])
@@ -46,6 +47,16 @@ class GuideOut(Api):
     avoid: str
 
 
+class ExperienceRef(Api):
+    id: str
+    title: str
+
+
+class UnusedOut(Api):
+    name: str
+    experiences: list[ExperienceRef]
+
+
 class PendingOut(Api):
     status: Literal["running", "choose", "answer", "done", "failed"]
     choice: dict[str, Any] | None = None  # picks, options, requirements
@@ -74,6 +85,25 @@ def list_guides(_: UserId) -> list[GuideOut]:
 @router.get("/{id}")
 def get_cover_letter(id: str, user_id: UserId, db: Db) -> CoverLetterOut:
     return CoverLetterOut.model_validate(_owned(db, user_id, id))
+
+
+# Keywords the posting asks for and the user has, but the answer leaves out. Skills the user lacks are not reported.
+@router.get("/{id}/unused")
+def list_unused(id: str, user_id: UserId, db: Db) -> list[UnusedOut]:
+    cover = _owned(db, user_id, id)
+    requirements = (cover.selection or {}).get("requirements")  # missing in rows saved before it was kept
+    if not requirements or not cover.content:
+        return []
+    rows = db.execute(
+        select(ExperienceTag.name, Experience.id, Experience.title)
+        .join(Experience, ExperienceTag.experience_id == Experience.id)
+        .where(Experience.user_id == user_id)
+        .order_by(ExperienceTag.kind.desc(), ExperienceTag.name, Experience.title)
+    ).all()
+    return [
+        UnusedOut(name=name, experiences=[ExperienceRef(id=r.id, title=r.title) for r in rows if r.name == name])
+        for name in unused_tags(requirements, cover.content, [r.name for r in rows])
+    ]
 
 
 # User decisions on ungrounded sentences. Deleting removes the sentence from the text; every choice is recorded.

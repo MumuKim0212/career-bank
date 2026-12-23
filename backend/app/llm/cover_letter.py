@@ -168,7 +168,11 @@ def _save(s: State) -> State:
                 model=MODEL_NAME,
                 prompt_version=GENERATE_VERSION,
                 verification=s["verification"],
-                selection={"picked": [p["id"] for p in s["picks"]], "selected": s["selected"]},
+                selection={
+                    "picked": [p["id"] for p in s["picks"]],
+                    "selected": s["selected"],
+                    "requirements": s["requirements"],
+                },
                 follow_up=s["followUp"],
             )
         )

@@ -47,7 +47,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | answer | 질문이 없으면 통과. 있으면 `{questions}`로 중단. 답은 순서대로 문자열 목록이고 빈 답은 건너뜀이다 |
 | generate | LLM 1회(일반 텍스트) |
 | verify | 아래 "검증" |
-| save | `content, model, promptVersion, verification, selection{picked, selected}, followUp`을 저장한다 |
+| save | `content, model, promptVersion, verification, selection{picked, selected, requirements}, followUp`을 저장한다 |
 
 상태: `userId, coverId, question, charLimit, charLimitUnit, posting, requirements, candidates, picks, selected, questions, followUp, content, verification`.
 
