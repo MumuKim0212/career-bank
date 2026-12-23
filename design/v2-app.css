@@ -113,6 +113,15 @@ body {
   margin: 0;
 }
 
+.preview dl {
+  grid-template-columns: 72px minmax(0,1fr);
+}
+
+.preview dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .draft-badge {
   display: inline-block;
   margin-left: 6px;
@@ -317,4 +326,25 @@ body {
   text-align: center;
   color: var(--color-subtle);
   font-size: 12px;
+}
+
+/* Experience list actions: wrap below the search box when they do not fit */
+.v2toolbar {
+  flex-wrap: wrap;
+}
+
+.v2toolbar .v2search {
+  flex: 1 1 260px;
+}
+
+:is(body,div).v2app>main button.quiet-link,
+:is(body,div).v2app>main button.quiet-link:hover {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: inherit;
+  color: var(--color-primary-hover);
 }

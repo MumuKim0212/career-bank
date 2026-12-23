@@ -1,9 +1,17 @@
+import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { type ExperienceItem, useApi } from "../api";
-import { Loaded, PageHead } from "../ui";
+import { type ExperienceField, type ExperienceItem, api, useApi } from "../api";
+import { toMarkdown } from "../markdown";
+import { Failed, Loaded, PageHead } from "../ui";
 
 type Row = ExperienceItem & { tags: string[] };
+
+async function download() {
+  const text = toMarkdown(await api<Record<ExperienceField, string | null>[]>("/api/experiences/export"));
+  const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+  Object.assign(document.createElement("a"), { href: url, download: "experiences.md" }).click();
+}
 
 export function ExperiencesPage() {
   const tags = useApi<{ experienceId: string; name: string }[]>("/api/experiences/tags").data ?? [];
@@ -40,6 +48,7 @@ export function ExperiencesPage() {
 function ExperienceList({ rows }: { rows: Row[] }) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
+  const save = useMutation({ mutationFn: download });
 
   const counts = new Map<string, number>();
   for (const r of rows) for (const t of r.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
@@ -65,10 +74,19 @@ function ExperienceList({ rows }: { rows: Row[] }) {
         <Link className="quiet-link" to="/import">
           이력서에서 가져오기
         </Link>
+        <Link className="quiet-link" to="/experiences/import">
+          마크다운 가져오기
+        </Link>
+        {rows.length > 0 && (
+          <button type="button" className="quiet-link" disabled={save.isPending} onClick={() => save.mutate()}>
+            마크다운으로 받기
+          </button>
+        )}
         <Link className="quiet-link" to="/claims">
           수치 확인 ↗
         </Link>
       </div>
+      <Failed error={save.error} />
       {counts.size > 0 && <TagFilter counts={counts} tag={tag} onPick={setTag} />}
       {rows.length === 0 ? (
         <div className="v2empty">

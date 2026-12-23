@@ -12,6 +12,7 @@ import { ExperiencesPage } from "./pages/experiences";
 import { HomePage } from "./pages/home";
 import { ImportPage } from "./pages/import";
 import { ImportStatusPage } from "./pages/import-status";
+import { MarkdownImportPage } from "./pages/markdown-import";
 import { NewStoryPage, StoryPage } from "./pages/story";
 import { Broken, Loaded, NotFound } from "./ui";
 
@@ -82,6 +83,7 @@ export const router = createBrowserRouter([
           { path: "/account", element: <AccountPage /> },
           { path: "/consent", element: <ConsentPage /> },
           { path: "/experiences/new", element: <NewExperiencePage /> },
+          { path: "/experiences/import", element: <MarkdownImportPage /> },
         ],
       },
       {
