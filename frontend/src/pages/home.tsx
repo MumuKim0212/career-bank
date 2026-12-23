@@ -1,8 +1,12 @@
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useSearchParams } from "react-router";
 import { API, useMe } from "../api";
 import { Loaded } from "../ui";
 
+// Google refuses to sign in inside an app's own browser, and KakaoTalk opens links in one.
+const IN_KAKAOTALK = /kakaotalk/i.test(navigator.userAgent);
+
 export function HomePage() {
+  const failed = useSearchParams()[0].has("login"); // set by the API's /auth/google/callback
   return (
     <Loaded query={useMe()}>
       {(me) =>
@@ -42,6 +46,16 @@ export function HomePage() {
                 지원할 때 다시 꺼내 쓰세요.
               </h1>
               <p>내가 직접 한 일과 근거를 바탕으로 자기소개서 초안을 준비합니다.</p>
+              {failed && (
+                <p className="failed" role="alert">
+                  로그인하지 못했습니다. 다시 시도해 주세요.
+                </p>
+              )}
+              {IN_KAKAOTALK && (
+                <p className="notice">
+                  카카오톡 안에서는 Google 로그인이 막힐 수 있습니다. 이 주소를 크롬이나 사파리에서 열어 주세요.
+                </p>
+              )}
               <a className="v2primary link-button" href={`${API}/auth/google/login`}>
                 Google로 시작하기 <b>→</b>
               </a>
