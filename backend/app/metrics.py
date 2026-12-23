@@ -57,13 +57,19 @@ def summarize(rows: list[dict], selections: list[dict], best_for_ids: set[str]) 
     }
 
 
+def load(conn) -> tuple[list[dict], dict]:
+    """Per-user rows and the summary; also used by the admin page."""
+    rows = [dict(r) for r in conn.execute(PER_USER).mappings()]
+    selections = [r[0] for r in conn.execute(text("select selection from cover_letter where selection is not null"))]
+    best_for = {f"S:{r[0]}" for r in conn.execute(text('select id from story where "bestFor" is not null'))}
+    return rows, summarize(rows, selections, best_for)
+
+
 if __name__ == "__main__":
     from app.db import engine
 
     with engine.connect() as conn:
-        rows = [dict(r) for r in conn.execute(PER_USER).mappings()]
-        selections = [r[0] for r in conn.execute(text("select selection from cover_letter where selection is not null"))]
-        best_for = {f"S:{r[0]}" for r in conn.execute(text('select id from story where "bestFor" is not null'))}
+        rows, summary = load(conn)
     for r in rows:
         print(r)
-    print(summarize(rows, selections, best_for))
+    print(summary)
