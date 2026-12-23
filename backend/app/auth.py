@@ -3,12 +3,13 @@ from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DbSession
 
+from app import app_settings
 from app.config import settings
-from app.db import get_session, utcnow
-from app.models import Session, User
+from app.db import get_session, today_start, utcnow
+from app.models import AiCall, Session, User
 
 Db = Annotated[DbSession, Depends(get_session)]
 
@@ -32,10 +33,22 @@ def current_user_id(db: Db, token: Annotated[str | None, Cookie(alias=settings.s
 UserId = Annotated[str, Depends(current_user_id)]
 
 
-# For LLM features: user text goes to Google Gemini, so recorded consent is required first.
+# For every request that starts an AI step: user text goes to Google Gemini, so recorded consent is required first.
+# The limit counts today's successful calls. A step already running finishes, so a user can end up a call or two over it.
 def require_consent(user_id: UserId, db: Db) -> str:
-    if not db.scalar(select(User.llm_consent_at).where(User.id == user_id)):
+    today = (AiCall.user_id == User.id, AiCall.error.is_(None), AiCall.created_at >= today_start())
+    used = select(func.count()).where(*today).scalar_subquery()
+    row = db.execute(select(User.llm_consent_at, used.label("used")).where(User.id == user_id)).one_or_none()
+    if not row or not row.llm_consent_at:
         raise HTTPException(403, "llm consent required")
+    now = app_settings.current()
+    if not now.ai_enabled:
+        raise HTTPException(429, "지금은 AI 기능을 잠시 멈췄습니다. 저장된 내용은 그대로 있으니 나중에 이어서 해 주세요.")
+    if row.used >= now.daily_limit:
+        raise HTTPException(
+            429,
+            f"오늘 쓸 수 있는 AI 호출 {now.daily_limit}회를 모두 썼습니다. 저장된 내용은 그대로 있으니 내일 이어서 해 주세요.",
+        )
     return user_id
 
 

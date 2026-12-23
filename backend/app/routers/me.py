@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import delete, text
 
+from app import app_settings
 from app.auth import Db, UserId
 from app.db import utcnow
 from app.llm.checkpointer import SCHEMA
@@ -18,6 +19,7 @@ class Me(Api):
     image: str | None
     llm_consent: bool
     terms_accepted: bool
+    notice: str  # to every signed-in user; empty = none
 
 
 @router.get("")
@@ -28,6 +30,7 @@ def get_me(user_id: UserId, db: Db) -> Me:
     return Me(
         id=u.id, name=u.name, email=u.email, image=u.image,
         llm_consent=u.llm_consent_at is not None, terms_accepted=u.terms_accepted_at is not None,
+        notice=app_settings.current().notice,
     )  # fmt: skip
 
 

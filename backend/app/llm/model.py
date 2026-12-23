@@ -1,25 +1,27 @@
 import logging
+from datetime import datetime
 from time import monotonic
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import BaseMessage
 from langchain_core.outputs import ChatResult
 from langchain_google_genai import ChatGoogleGenerativeAI
+from pydantic import BaseModel
 from sqlalchemy import insert
 
+from app.app_settings import current_model
 from app.config import settings
-from app.db import engine
+from app.db import engine, utcnow
 from app.lib.mask import mask_contacts
 from app.llm.runner import error_message
 from app.models import AiCall
 
 log = logging.getLogger(__name__)
 
-# Single place that picks the LLM provider. To switch providers, change only this file.
-MODEL_NAME = settings.llm_model
-
 # USD per million tokens: input, output (thinking included), cached input. https://aistudio.google.com/docs/pricing, 2026-12-23
-PRICES = {"gemini-3.5-flash-lite": (0.30, 2.50, 0.03)}
+# The admin can pick these models only: without a price there is no cost to show.
+PRICES = {"gemini-3.5-flash-lite": (0.30, 2.50, 0.03), "gemini-3.8-flash": (0.75, 3.75, 0.075)}
+DOUBLE_FROM = {"gemini-3.8-flash": datetime(2027, 1, 1)}  # announced: every price of the model doubles
 
 
 # Input tokens include the cached ones, which have their own price.
@@ -29,7 +31,8 @@ def _cost(model: str, usage: dict) -> float | None:
     input_price, output_price, cached_price = PRICES[model]
     cached = (usage.get("input_token_details") or {}).get("cache_read", 0)
     fresh = usage["input_tokens"] - cached
-    return (fresh * input_price + cached * cached_price + usage["output_tokens"] * output_price) / 1_000_000
+    total = (fresh * input_price + cached * cached_price + usage["output_tokens"] * output_price) / 1_000_000
+    return total * 2 if model in DOUBLE_FROM and utcnow() >= DOUBLE_FROM[model] else total
 
 
 # Calls outside a graph (evaluation runs) have no thread_id and are not kept. A failed save must not fail the AI step.
@@ -71,14 +74,25 @@ class _MaskedGemini(ChatGoogleGenerativeAI):
         return result
 
 
-def get_model() -> BaseChatModel:
+# Single place that picks the LLM provider. To switch providers, change only this file.
+def get_model(name: str | None = None) -> BaseChatModel:
     # temperature is ignored by gemini-3.5-flash-lite (fixed sampling), so runs differ; it matters for other models.
     # max_retries=1 means one attempt: runner.py already retries from the last checkpoint.
     return _MaskedGemini(
-        model=MODEL_NAME,
+        model=name or current_model(),
         temperature=0,
         google_api_key=settings.google_api_key,
         base_url=settings.google_gemini_base_url or None,
         max_retries=1,
         timeout=60,
     )
+
+
+class _Probe(BaseModel):
+    answer: int
+
+
+# One short call with structured output, which every graph needs. Raises when the key or the model cannot do it.
+def try_model(name: str) -> None:
+    if not get_model(name).with_structured_output(_Probe).invoke("1 더하기 1을 계산해 answer에 넣으세요."):
+        raise ValueError("no structured output")

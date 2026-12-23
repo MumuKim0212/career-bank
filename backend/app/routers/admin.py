@@ -1,11 +1,15 @@
-from datetime import date, datetime, time, timedelta
-from typing import Literal
+from datetime import date, datetime, timedelta
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import Field
 from sqlalchemy import Integer, and_, case, cast, func, literal_column, or_, select
 
+from app import app_settings
 from app.auth import Db, require_admin
-from app.db import utcnow
+from app.db import KST, today_start, utcnow
+from app.llm.model import PRICES, try_model
+from app.llm.runner import error_message
 from app.metrics import load
 from app.models import AiCall, CoverLetter, ErrorLog, Experience, Source, User, Visit
 from app.schemas import Api
@@ -15,9 +19,8 @@ router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(re
 DAYS = 30
 RECENT = 200  # visits listed
 
-# Days are Korean days; the columns hold UTC.
-KST = timedelta(hours=9)
-KST_SQL = literal_column("interval '9 hours'")  # not a parameter: Postgres would not see SELECT and GROUP BY as the same
+# KST for queries. Not a parameter: Postgres would not see SELECT and GROUP BY as the same.
+KST_SQL = literal_column("interval '9 hours'")
 
 
 def _day(column):
@@ -30,7 +33,7 @@ def _days() -> list[date]:
 
 
 def _since() -> datetime:
-    return datetime.combine(_days()[0], time()) - KST
+    return today_start() - timedelta(days=DAYS - 1)
 
 
 class Usage(Api):
@@ -259,3 +262,36 @@ def list_visits(db: Db) -> Visits:
 @router.get("/quality")
 def quality(db: Db) -> dict[str, int | float | None]:
     return load(db)[1]
+
+
+class SettingsIn(Api):
+    daily_limit: Annotated[int, Field(ge=1, le=1000)]
+    ai_enabled: bool
+    notice: Annotated[str, Field(max_length=500)]
+    model: str
+
+
+class SettingsOut(SettingsIn):
+    models: list[str]
+
+
+@router.get("/settings")
+def get_settings() -> SettingsOut:
+    now, model = app_settings.current(), app_settings.current_model()
+    values = {"daily_limit": now.daily_limit, "ai_enabled": now.ai_enabled, "notice": now.notice}
+    return SettingsOut(**values, model=model, models=list(dict.fromkeys([model, *PRICES])))
+
+
+# A new model is tried first, and nothing is saved when it fails.
+@router.put("/settings", status_code=204)
+def update_settings(body: SettingsIn, db: Db) -> None:
+    values = {"daily_limit": body.daily_limit, "ai_enabled": body.ai_enabled, "notice": body.notice.strip()}
+    if body.model != app_settings.current_model():
+        if body.model not in PRICES:
+            raise HTTPException(400, "고를 수 없는 모델입니다.")
+        try:
+            try_model(body.model)
+        except Exception as e:
+            raise HTTPException(400, f"{body.model} 시험 호출에 실패해 저장하지 않았습니다. {error_message(e)}") from e
+        values["model"] = body.model
+    app_settings.save(db, **values)

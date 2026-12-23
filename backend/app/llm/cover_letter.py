@@ -8,11 +8,13 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from sqlalchemy import select, update
 
+from app.app_settings import current_model
+from app.config import settings
 from app.db import SessionLocal
 from app.lib.cover_letter import apply_claims
 from app.lib.evidence import evidence_sentence
 from app.llm.checkpointer import get_checkpointer
-from app.llm.model import MODEL_NAME, get_model
+from app.llm.model import get_model
 from app.llm.prompts import (
     GENERATE_VERSION,
     Analyzed,
@@ -42,6 +44,7 @@ class State(TypedDict, total=False):
     questions: list[str]
     followUp: list[dict]
     content: str
+    model: str  # the one that wrote content
     verification: list[dict]
 
 
@@ -161,8 +164,9 @@ def _answer(s: State) -> State:
 
 def _generate(s: State) -> State:
     unit = s.get("charLimitUnit", "with_spaces")  # missing in threads started before the unit existed
-    res = get_model().invoke(generate_prompt(s["question"], s["charLimit"], unit, s["posting"], _sources(s)))
-    return {"content": res.text.strip()}
+    model = current_model()
+    res = get_model(model).invoke(generate_prompt(s["question"], s["charLimit"], unit, s["posting"], _sources(s)))
+    return {"content": res.text.strip(), "model": model}
 
 
 def _verify(s: State) -> State:
@@ -176,7 +180,7 @@ def _save(s: State) -> State:
             .where(CoverLetter.id == s["coverId"], CoverLetter.user_id == s["userId"])
             .values(
                 content=s["content"],
-                model=MODEL_NAME,
+                model=s.get("model", settings.llm_model),  # missing in threads started before it was kept
                 prompt_version=GENERATE_VERSION,
                 verification=s["verification"],
                 selection={

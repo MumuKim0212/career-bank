@@ -35,11 +35,15 @@ def _database():
 
 @pytest.fixture
 def db(_database):
+    from app import app_settings
     from app.db import SessionLocal, engine
 
     with SessionLocal() as session:
         session.execute(text('truncate "user" cascade'))
+        session.execute(text("delete from app_setting"))
+        session.execute(text("insert into app_setting (id) values (1)"))
         session.commit()
+        app_settings.load()
         yield session
     engine.dispose()
 

@@ -15,5 +15,5 @@ COPY app ./app
 RUN useradd --no-create-home app
 USER app
 
-# One process only: the "already running" check is in memory (app/llm/runner.py).
+# One process only: the "already running" check (app/llm/runner.py) and the admin settings (app/app_settings.py) are in memory.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "9602"]

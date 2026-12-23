@@ -1,12 +1,12 @@
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 
 import pytest
 
 from app import metrics
 from app.config import settings
-from app.db import utcnow
+from app.db import KST, today_start, utcnow
 from app.models import AiCall, CoverLetter, ErrorLog, Experience, Source, User, Visit
-from app.routers.admin import KST, router
+from app.routers.admin import router
 from tests.conftest import sign_in
 
 ROUTES = [(m, r.path.replace("{id}", "x")) for r in router.routes for m in r.methods]
@@ -91,7 +91,8 @@ def test_texts_open_only_for_users_who_accepted_the_terms(client, db, admin):
 
 
 def test_days_change_at_midnight_in_korea(client, db, admin):
-    today = datetime.combine((utcnow() + KST).date(), time()) - KST
+    today = today_start()
+    assert (today + KST).time().isoformat() == "00:00:00" and timedelta() <= utcnow() - today < timedelta(days=1)
     before = today - timedelta(microseconds=1)
     for when in (today, before, before):
         db.add(call(admin, created_at=when))

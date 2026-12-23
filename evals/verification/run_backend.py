@@ -17,8 +17,9 @@ sys.path.insert(0, str(Path(__file__).parents[2] / "backend"))
 
 from langchain_core.callbacks import get_usage_metadata_callback
 
+from app.app_settings import current_model
 from app.llm import verify
-from app.llm.model import MODEL_NAME, get_model
+from app.llm.model import get_model
 
 HERE = Path(__file__).parent
 
@@ -64,7 +65,7 @@ def main(runs: int, tag: str) -> None:
                     time.sleep(5)
         used = usage.usage_metadata.values()
         stats.append({
-            "run": r, "model": MODEL_NAME, "calls": calls, "failedAttempts": failed, "seconds": round(time.monotonic() - start, 1),
+            "run": r, "model": current_model(), "calls": calls, "failedAttempts": failed, "seconds": round(time.monotonic() - start, 1),
             "inputTokens": sum(u["input_tokens"] for u in used), "outputTokens": sum(u["output_tokens"] for u in used),
         })  # fmt: skip
         (out_dir / f"run{r}.json").write_text(json.dumps(pred, indent=1), encoding="utf-8")

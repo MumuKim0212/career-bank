@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 from time import monotonic
 
 import psycopg
@@ -39,3 +39,11 @@ def get_session() -> Iterator[Session]:
 # Columns are `timestamp without time zone` holding UTC (what Drizzle wrote), so times stay naive UTC.
 def utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
+
+
+KST = timedelta(hours=9)  # days are counted in Korea
+
+
+# The last midnight in Korea, in UTC like the columns.
+def today_start() -> datetime:
+    return datetime.combine((utcnow() + KST).date(), time()) - KST

@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import delete
 
+from app import app_settings
 from app.config import settings
 from app.db import SessionLocal, utcnow
 from app.models import ErrorLog, Visit
@@ -35,6 +36,7 @@ async def _clean_up_daily() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    await asyncio.to_thread(app_settings.load)  # no start without it: the defaults would ignore a stop or a limit
     task = asyncio.create_task(_clean_up_daily())
     yield
     task.cancel()

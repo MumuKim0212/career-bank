@@ -7,7 +7,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 
 ## 공통 규칙
 
-- 모델은 한 곳에서 만든다(`LLM_MODEL`, temperature 0. 단 `gemini-3.5-flash-lite`는 이 값을 무시하므로 같은 입력도 결과가 달라질 수 있다). 버전 상수와 모델 이름을 결과와 함께 저장한다.
+- 모델은 한 곳에서 만든다(`/admin/settings`에서 고른 모델, 고르지 않았으면 `LLM_MODEL`. temperature 0. 단 `gemini-3.5-flash-lite`는 이 값을 무시하므로 같은 입력도 결과가 달라질 수 있다). 버전 상수와 모델 이름을 결과와 함께 저장한다. 모델 이름은 호출한 시점의 것을 그래프 상태(`model`)에 넣어 두고 쓴다. 답을 기다리는 동안 설정이 바뀔 수 있기 때문이다.
 - 구조화 출력 스키마는 null을 쓰지 않는다(Gemini가 거부한다). 값이 없으면 빈 문자열이나 빈 배열이다.
 - 규칙은 system 메시지, 사용자가 준 텍스트(이력서, 공고, 문항, 경험 자료, 답변)는 user 메시지에 넣는다.
 - 전화번호와 이메일은 모델에 보내기 직전에 `(전화번호)`, `(이메일)`로 바꾼다(`backend/app/llm/model.py` 한 곳). DB와 체크포인트에는 원문이 남는다. 인용 대조도 바꾼 텍스트로 한다.
@@ -19,6 +19,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 - 읽을 체크포인트가 없으면 "다시 시도"가 저장된 행(원문, 문항)으로 처음부터 시작한다. Next.js에서 진행 중이던 작업도 이렇게 이어 간다.
 - 한 스레드는 한 번에 하나만 실행한다. 실행 중이면 상태는 `running`이고, 다시 요청하면 409다. 기다리는 단계와 다른 단계의 답을 보내도 409다.
 - LLM을 부르는 모든 요청에는 로그인과 LLM 전송 동의가 필요하다. 상태 조회에는 로그인만 필요하다.
+- 같은 요청들은 관리자가 AI를 멈췄거나 오늘(한국 시간) 성공한 호출이 하루 한도에 닿으면 429와 한국어 안내를 준다(`require_consent`). 이미 시작한 단계는 끝까지 처리한다.
 
 ## 그래프 1: ingest (원문 → 경험 초안)
 
@@ -30,7 +31,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | ask | 질문이 없으면 통과. 있으면 `{questions}`로 중단. 답은 `{질문 key: 답}`이고 빈 칸만 채우며, 답한 내용은 원문 끝 `[추가 답변]`에 붙인다 |
 | save | 한 트랜잭션으로 원문 갱신, 경험, 필드 출처, 미확인 수치, 태그를 저장한다 |
 
-상태: `userId, sourceId, source, aiDrafts, aiKeywords, drafts, questions, experienceIds`.
+상태: `userId, sourceId, source, model, aiDrafts, aiKeywords, drafts, questions, experienceIds`.
 `aiDrafts`(모델 출력)와 `drafts`(답변 반영)를 따로 둔다. 출처와 수치 확인은 `aiDrafts` 기준이다. 사용자가 답한 칸은 AI 초안이 아니기 때문이다.
 
 상태 조회 결과: 중단 중이면 `questions`, 끝났으면 `experienceIds`, 둘 다 없으면 실패다.
@@ -50,7 +51,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | verify | 아래 "검증" |
 | save | `content, model, promptVersion, verification, selection{picked, selected, requirements}, followUp`을 저장한다 |
 
-상태: `userId, coverId, question, charLimit, charLimitUnit, posting, requirements, candidates, picks, selected, questions, followUp, content, verification`.
+상태: `userId, coverId, question, charLimit, charLimitUnit, posting, requirements, candidates, picks, selected, questions, followUp, content, model, verification`.
 
 - 후보(`loadCandidates`): 경험은 `E:{id}`, 스토리는 `S:{id}`. 미확인 수치는 `(미확인 수치)`로 가린다. "내가 한 일"이 빈 스토리는 뺀다. 시작할 때 한 번 읽어 상태에 넣는다.
 - 바이트 기준은 한글 2바이트로 보고, 생성 프롬프트에는 `바이트 ÷ 2`를 공백 포함 글자수로 넣는다. 실제 바이트는 화면에서 센다.

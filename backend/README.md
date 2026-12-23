@@ -16,10 +16,12 @@ uv run python -m app.metrics                          # pilot metrics for the DB
 The production Neon DB was marked with `alembic stamp 0001` on 2026-12-22. Alembic owns the schema from there.
 
 Settings come from `.env` / environment (`app/config.py`): `DATABASE_URL`, `FRONTEND_ORIGIN`, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_API_KEY`, `LLM_MODEL`, `ADMIN_EMAIL`. Local dev needs the redirect URI registered on the Google OAuth client.
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_API_KEY`, `LLM_MODEL`, `ADMIN_EMAIL`.
+The admin can change the model, the daily AI call limit, the AI switch and the notice at `/admin/settings` (table `app_setting`, `app/app_settings.py`);
+`LLM_MODEL` is the model until one is picked there. Local dev needs the redirect URI registered on the Google OAuth client.
 
 Production: `Dockerfile` and `docker-compose.prod.yml` (port 9602 on localhost, behind the host's Cloudflare Tunnel). Steps in `docs/cutover.md`.
 
 LLM flows (`app/llm`, spec in `docs/llm-spec.md`): checkpoints live in the `langgraph_py` schema, created on first use.
 `DATABASE_URL` must be a direct connection, not Neon's pooled `-pooler` host. Run a single server process: the
-"already running" check is in memory. Tests use a fake model and a local stand-in for the Gemini API, so they need no key.
+"already running" check and the admin settings are in memory. Tests use a fake model and a local stand-in for the Gemini API, so they need no key.

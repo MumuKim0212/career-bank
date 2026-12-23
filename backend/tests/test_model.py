@@ -129,3 +129,12 @@ def test_a_failed_save_does_not_fail_the_ai_step(gemini, client, db, monkeypatch
 
 def test_a_model_without_a_known_price_has_no_cost():
     assert model._cost("unknown", {"input_tokens": 1, "output_tokens": 1}) is None
+
+
+def test_a_model_is_tried_with_structured_output_and_not_recorded(gemini, db):
+    gemini["text"] = json.dumps({"answer": 2})
+    model.try_model("gemini-3.8-flash")
+    assert len(gemini["requests"]) == 1 and db.scalars(select(AiCall)).all() == []
+    gemini["status"] = 403
+    with pytest.raises(Exception, match="403"):
+        model.try_model("gemini-3.8-flash")

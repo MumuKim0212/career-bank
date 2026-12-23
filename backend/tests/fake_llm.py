@@ -37,6 +37,6 @@ def install(monkeypatch) -> FakeModel:
 
     fake = FakeModel()
     for module in (cover_letter, ingest, verify):
-        monkeypatch.setattr(module, "get_model", lambda: fake)
+        monkeypatch.setattr(module, "get_model", lambda *_: fake)
     monkeypatch.setattr(runner.time, "sleep", lambda _: None)
     return fake

@@ -6,6 +6,7 @@ from typing import Any
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     DateTime,
     Double,
     Enum,
@@ -254,3 +255,15 @@ class Visit(Base):
     created_at: Mapped[datetime] = _created_at()
     path: Mapped[str] = mapped_column(Text, nullable=False)  # ids replaced with :id
     ip: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class AppSetting(Base):
+    """One row. Read it through app/app_settings.py."""
+
+    __tablename__ = "app_setting"
+    __table_args__ = (CheckConstraint("id = 1", name="app_setting_one_row"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    daily_limit: Mapped[int] = mapped_column("dailyLimit", Integer, nullable=False, server_default="10")  # AI calls per user
+    ai_enabled: Mapped[bool] = mapped_column("aiEnabled", Boolean, nullable=False, server_default="true")
+    notice: Mapped[str] = mapped_column(Text, nullable=False, server_default="")  # empty = none
+    model: Mapped[str | None] = mapped_column(Text)  # null = LLM_MODEL
