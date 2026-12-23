@@ -524,3 +524,87 @@ body {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* Terms, privacy policy and their acceptance. keep-all: Korean breaks between words, not inside them. */
+.legal {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.legal-section {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,3fr);
+  gap: 12px 32px;
+  padding: 28px 0;
+  border-top: 1px solid var(--color-border-strong);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+:is(body,div).v2app>main.legal section>h2 {
+  margin-top: 0;
+}
+
+:is(body,div).v2app>main .legal-section>h2 {
+  margin-bottom: 0;
+}
+
+:is(body,div).v2app>main.legal .v2primary {
+  font-size: 14px;
+}
+
+.legal-section p {
+  margin: 0 0 14px;
+}
+
+.legal-section>div>:last-child {
+  margin-bottom: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 150px minmax(0,1fr);
+  gap: 14px 24px;
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.doc-links a {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.doc-links a:hover {
+  background: var(--color-selected);
+}
+
+:is(body,div).v2app>main .card>.decline {
+  margin: 14px 0 0;
+  font-size: 12px;
+}
+
+@media (max-width:760px) {
+  .legal-section,
+  .facts {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .facts {
+    gap: 2px;
+  }
+  .facts dd {
+    margin-bottom: 14px;
+  }
+}
