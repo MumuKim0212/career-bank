@@ -1,6 +1,6 @@
 # 경력 DB 서비스 (career-db) — 기획서
 
-최초 기획 기준 문서다. 기획 이후 바뀐 내용은 [proposal-changes.md](proposal-changes.md), 구현 계획은 [implementation-plan.md](implementation-plan.md), 진행 상황은 [progress.md](progress.md)에 있다.
+최초 기획 기준 문서다. 기획 이후 바뀐 내용은 [proposal-changes.md](proposal-changes.md), 구현 계획은 [implementation-plan.md](plans/implementation-plan.md), 진행 상황은 [progress.md](progress.md)에 있다.
 (원본 `docs/intent/career-db.md`는 이 문서들로 나누며 삭제했다. git 이력에서 볼 수 있다.)
 
 ## Why
