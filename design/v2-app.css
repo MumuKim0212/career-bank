@@ -513,3 +513,14 @@ body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Notice from the admin, on every page */
+.site-notice {
+  margin: 0;
+  padding: 10px max(calc((100vw - 1200px)/2),24px);
+  background: var(--color-warning-bg);
+  color: var(--color-text);
+  font-size: 13px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

@@ -8,6 +8,7 @@ import {
   AdminErrorsPage,
   AdminOverviewPage,
   AdminQualityPage,
+  AdminSettingsPage,
   AdminUsagePage,
   AdminUserPage,
   AdminUsersPage,
@@ -70,6 +71,11 @@ function Layout() {
           </div>
         )}
       </header>
+      {me?.notice && (
+        <p className="site-notice" role="status">
+          {me.notice}
+        </p>
+      )}
       <Outlet />
       <footer className="v2version">
         <Link to="/privacy">개인정보처리방침</Link>
@@ -145,6 +151,7 @@ export const router = createBrowserRouter([
       { path: "/admin/errors", element: <AdminErrorsPage /> },
       { path: "/admin/visits", element: <AdminVisitsPage /> },
       { path: "/admin/quality", element: <AdminQualityPage /> },
+      { path: "/admin/settings", element: <AdminSettingsPage /> },
       { path: "*", element: <NotFound /> },
     ],
   },

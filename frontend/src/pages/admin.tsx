@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Link, NavLink, useParams } from "react-router";
-import { useApi } from "../api";
+import { api, useAction, useApi } from "../api";
 import { type Bar, DayBars, ItemBars, Table } from "../charts";
-import { Loaded, PageHead } from "../ui";
+import { Failed, Field, Loaded, PageHead, submit } from "../ui";
 
 type Usage = {
   name: string;
@@ -41,6 +41,7 @@ type AdminError = {
   createdAt: string;
   unresolved: boolean;
 };
+type Settings = { dailyLimit: number; aiEnabled: boolean; notice: string; model: string; models: string[] };
 type Visits = {
   days: { name: string; visitors: number }[];
   recent: { id: string; email: string | null; path: string; ip: string; createdAt: string }[];
@@ -77,6 +78,7 @@ const tabs = [
   ["/admin/errors", "오류"],
   ["/admin/visits", "접속 기록"],
   ["/admin/quality", "품질 지표"],
+  ["/admin/settings", "설정"],
 ] as const;
 
 const number = (n: number) => n.toLocaleString("ko-KR");
@@ -345,6 +347,70 @@ export function AdminQualityPage() {
             })}
           />
         </>
+      )}
+    </Admin>
+  );
+}
+
+export function AdminSettingsPage() {
+  const save = useAction((body: Omit<Settings, "models">) => api("/api/admin/settings", "PUT", body));
+  return (
+    <Admin<Settings> path="settings" title="설정" about="저장하면 바로 적용됩니다. 처리 중인 AI 작업은 끝까지 진행됩니다.">
+      {(s) => (
+        <form
+          className="narrow"
+          onSubmit={submit((form) =>
+            save.mutate({
+              dailyLimit: Number(form.get("dailyLimit")),
+              aiEnabled: form.has("aiEnabled"),
+              notice: String(form.get("notice")),
+              model: String(form.get("model")),
+            }),
+          )}
+        >
+          <p>
+            <label>
+              <input type="checkbox" name="aiEnabled" defaultChecked={s.aiEnabled} /> AI 기능 켜기
+            </label>
+          </p>
+          <Field
+            label="하루 AI 호출 한도"
+            hint="사용자 한 명이 하루에 쓸 수 있는 횟수입니다. 자소서 1건에 4~6회, 가져오기에 1회를 씁니다."
+            name="dailyLimit"
+            type="number"
+            min={1}
+            max={1000}
+            required
+            defaultValue={s.dailyLimit}
+          />
+          <Field
+            label="공지"
+            hint="로그인한 사용자의 모든 화면 위쪽에 나옵니다. 비우면 사라집니다."
+            name="notice"
+            rows={3}
+            maxLength={500}
+            defaultValue={s.notice}
+          />
+          <label className="field">
+            모델
+            <small>
+              바꾸면 시험 호출을 한 번 하고, 실패하면 아무것도 저장하지 않습니다. 프롬프트와 검증기는 gemini-3.5-flash-lite로만
+              평가했습니다.
+            </small>
+            <select name="model" defaultValue={s.model}>
+              {s.models.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+          <div className="form-actions">
+            <button type="submit" disabled={save.isPending}>
+              저장
+            </button>
+            {save.isSuccess && <span role="status">저장했습니다.</span>}
+          </div>
+          <Failed error={save.error} detail />
+        </form>
       )}
     </Admin>
   );

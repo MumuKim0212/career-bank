@@ -54,12 +54,14 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
   );
 }
 
-// `detail` shows the server's own message (written for the user) instead of the general one.
+// `detail` shows the server's own message (written for the user) instead of the general one. A 429 (AI stopped or the
+// daily limit reached) always does: trying again shortly would not help.
 export function Failed({ error, detail = false }: { error: Error | null; detail?: boolean }) {
   if (!error) return null;
+  const own = error instanceof ApiError && (error.status === 429 || (detail && error.status < 500)) && error.message;
   return (
     <p className="failed" role="alert">
-      {detail && error instanceof ApiError && error.status < 500 ? error.message : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요."}
+      {own || "처리하지 못했습니다. 잠시 후 다시 시도해 주세요."}
     </p>
   );
 }
