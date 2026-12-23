@@ -59,13 +59,15 @@ function Layout() {
   );
 }
 
-function RequireUser({ consent = false }: { consent?: boolean }) {
+// `early` pages load data of their own: they render while /api/me is loading, so the requests run side by side.
+// The API refuses a signed-out visitor either way.
+function RequireUser({ consent = false, early = false }: { consent?: boolean; early?: boolean }) {
   const me = useMe();
-  return (
-    <Loaded query={me}>
-      {(user) => (!user ? <Navigate to="/" replace /> : consent && !user.llmConsent ? <Navigate to="/consent" replace /> : <Outlet />)}
-    </Loaded>
-  );
+  const user = me.data;
+  if (user === undefined && !(early && me.isPending)) return <Loaded query={me}>{() => null}</Loaded>;
+  if (user === null) return <Navigate to="/" replace />;
+  if (consent && user && !user.llmConsent) return <Navigate to="/consent" replace />;
+  return <Outlet />;
 }
 
 export const router = createBrowserRouter([
@@ -79,9 +81,14 @@ export const router = createBrowserRouter([
         children: [
           { path: "/account", element: <AccountPage /> },
           { path: "/consent", element: <ConsentPage /> },
+          { path: "/experiences/new", element: <NewExperiencePage /> },
+        ],
+      },
+      {
+        element: <RequireUser early />,
+        children: [
           { path: "/claims", element: <ClaimsPage /> },
           { path: "/experiences", element: <ExperiencesPage /> },
-          { path: "/experiences/new", element: <NewExperiencePage /> },
           { path: "/experiences/:id", element: <ExperiencePage /> },
           { path: "/experiences/:id/stories/new", element: <NewStoryPage /> },
           { path: "/stories/:id", element: <StoryPage /> },
@@ -91,10 +98,11 @@ export const router = createBrowserRouter([
       },
       {
         element: <RequireUser consent />, // user text goes to Google Gemini
-        children: [
-          { path: "/import", element: <ImportPage /> },
-          { path: "/cover-letters", element: <CoverLettersPage /> },
-        ],
+        children: [{ path: "/import", element: <ImportPage /> }],
+      },
+      {
+        element: <RequireUser consent early />,
+        children: [{ path: "/cover-letters", element: <CoverLettersPage /> }],
       },
       { path: "/admin/errors", element: <AdminErrorsPage /> }, // outside RequireUser: signed-out visitors get "not found" too
       { path: "*", element: <NotFound /> },
