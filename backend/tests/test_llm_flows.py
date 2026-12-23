@@ -104,11 +104,13 @@ def test_import_left_over_from_the_nextjs_app(client, db, user, llm):
 
 
 def cover_setup(db, uid):
-    exp = Experience(user_id=uid, title="주문 API 개선", role="백엔드", actions="인덱스를 추가했다", results="40% 빨라졌다")
+    exp = Experience(
+        user_id=uid, title="주문 API 개선", project="주문 2기", role="백엔드", actions="인덱스를 추가했다", results="40% 빨라졌다"
+    )
     db.add(exp)
     db.flush()
-    db.add(NumericClaim(experience_id=exp.id, field="results", claim="40%"))
-    done = Story(user_id=uid, experience_id=exp.id, angle="협업", actions="리뷰를 도입했다", best_for="협업 문항")
+    db.add_all(NumericClaim(experience_id=exp.id, field=f, claim=c) for f, c in (("results", "40%"), ("project", "2")))
+    done = Story(user_id=uid, experience_id=exp.id, angle="협업", actions="리뷰로 40% 빨라졌다", best_for="협업 문항")
     db.add_all([done, Story(user_id=uid, experience_id=exp.id, angle="초안")])
     db.commit()
     return exp
@@ -134,7 +136,8 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     ]
     assert [o["label"] for o in pending["choice"]["options"]] == ["주문 API 개선", "주문 API 개선 — 협업"]  # no draft story
     candidates = llm.calls[-1][1][1][1]
-    assert "(미확인 수치) 빨라졌다" in candidates and "40%" not in candidates
+    assert "결과: (미확인 수치) 빨라졌다" in candidates and "한 일: 리뷰로 (미확인 수치) 빨라졌다" in candidates
+    assert "프로젝트: 주문 (미확인 수치)기" in candidates and "40%" not in candidates and "2기" not in candidates
 
     # Answers cannot be posted while the thread waits for a choice.
     assert client.post(f"{url}/answers", json={"answers": ["x"]}).status_code == 409
@@ -163,7 +166,7 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     ]
     generate = next(p for k, p in llm.calls if k == "text")[1][1]
     assert "[A:answers]\n질문: 왜 인덱스였나요?\n답: 조회가 많아서" in generate and "어려움은?" not in generate
-    assert "리뷰를 도입했다" not in generate  # the story was not selected
+    assert "리뷰로" not in generate  # the story was not selected
     row = db.scalar(select(CoverLetter))
     assert row.prompt_version == "cover-generate-v6"
     assert (cover["charLimitUnit"], "[글자수]\n공백 포함 500자 이내\n" in generate) == ("with_spaces", True)
@@ -223,11 +226,34 @@ def test_guides_need_a_login_and_are_not_read_as_an_id(client, db):
     assert len(guides) == 6 and set(guides[0]) == {"type", "asks", "flow", "tip", "avoid"}
 
 
-def test_no_candidates_makes_no_llm_call(client, db, user, llm):
+def test_a_letter_started_without_experiences_can_use_ones_added_later(client, db, user, llm):
     res = client.post("/api/cover-letters", json={"question": "q", "charLimit": 500, "posting": "공고"})
-    pending = client.get(f"/api/cover-letters/{res.json()['id']}/pending").json()
+    url = f"/api/cover-letters/{res.json()['id']}"
+    pending = client.get(f"{url}/pending").json()
     assert pending["status"] == "choose" and pending["choice"]["options"] == []
     assert llm.calls == []
+
+    exp = cover_setup(db, user)
+    db.add_all(FieldProvenance(experience_id=exp.id, field=f, model="m", prompt_version="v") for f in ("role", "results"))
+    db.commit()
+    options = client.get(f"{url}/pending").json()["choice"]["options"]
+    assert [(o["label"], o["drafts"]) for o in options] == [("주문 API 개선", 2), ("주문 API 개선 — 협업", 0)]
+    assert client.post(f"{url}/choose", json={"ids": ["E:deleted"]}).status_code == 409
+    llm.queue("FollowUps", {"questions": []})
+    llm.queue("text", "많이 배웠습니다.")
+    llm.queue("Verified", {"results": []})
+    assert client.post(f"{url}/choose", json={"ids": [f"E:{exp.id}"]}).status_code == 204
+    assert client.get(url).json()["content"] == "많이 배웠습니다."
+    assert "인덱스를 추가했다" in next(p for k, p in llm.calls if k == "text")[1][1]
+
+
+def test_a_deleted_experience_is_not_offered(client, db, user, llm):
+    exp = cover_setup(db, user)
+    llm.queue("Recommended", {"picks": [{"id": f"E:{exp.id}", "reason": "x", "requirements": []}]})
+    url = f"/api/cover-letters/{client.post('/api/cover-letters', json={'question': 'q', 'charLimit': 500}).json()['id']}"
+    client.delete(f"/api/experiences/{exp.id}")
+    choice = client.get(f"{url}/pending").json()["choice"]
+    assert (choice["picks"], choice["options"]) == ([], [])
 
 
 def test_llm_endpoints_need_consent_and_ownership(client, db, llm):

@@ -69,13 +69,13 @@ def load_candidates(user_id: str) -> list[Item]:
 
     out: list[Item] = []
     for e in exps:
-
-        def masked(field: str, e: Experience = e) -> str | None:
-            text = getattr(e, field)
+        # A story is written from the experience's text, so a number of any of its fields may be in it.
+        def masked(field: str, story: Story | None = None, e: Experience = e) -> str | None:
+            text = getattr(story or e, field)
             mine = [
                 {"claim": c.claim, "status": c.status, "exact_value": c.exact_value}
                 for c in claims
-                if c.experience_id == e.id and c.field == field
+                if c.experience_id == e.id and (story or c.field == field)
             ]
             return text and apply_claims(text, mine)
 
@@ -83,21 +83,22 @@ def load_candidates(user_id: str) -> list[Item]:
         period = f"{e.start_month or ''}~{e.end_month or ''}" if e.start_month or e.end_month else None
         header = (
             _line("제목", masked("title"))
-            + _line("프로젝트", e.project)
-            + _line("소속", e.organization)
+            + _line("프로젝트", masked("project"))
+            + _line("소속", masked("organization"))
             + _line("기간", period)
             + _line("역할", masked("role"))
         )
         body = _line("문제·배경", masked("situation")) + _line("한 일", masked("actions")) + _line("결과", masked("results"))
         facts = _facts(masked("situation"), masked("actions"), masked("results"))
-        out.append({"id": f"E:{e.id}", "label": e.title, "text": header + body + _line("키워드", keywords), "facts": facts})
+        out.append({"id": f"E:{e.id}", "text": header + body + _line("키워드", keywords), "facts": facts})
         for s in stories:
             if s.experience_id != e.id:
                 continue
-            body = _line("문제·배경", s.situation) + _line("한 일", s.actions) + _line("결과", s.results)
+            situation, actions, results = masked("situation", s), masked("actions", s), masked("results", s)
+            body = _line("문제·배경", situation) + _line("한 일", actions) + _line("결과", results)
             text = header + _line("어필 방향", s.angle) + body + _line("맞는 문항", s.best_for)
-            facts = _facts(s.situation, s.actions, s.results)
-            out.append({"id": f"S:{s.id}", "label": f"{e.title} — {s.angle}", "text": text, "facts": facts})
+            facts = _facts(situation, actions, results)
+            out.append({"id": f"S:{s.id}", "text": text, "facts": facts})
     return out
 
 
@@ -108,7 +109,7 @@ def _sources(s: State) -> list[Item]:
     if not answered:
         return selected
     text = "\n".join(f"질문: {f['question']}\n답: {f['answer']}" for f in answered)
-    return [*selected, {"id": "A:answers", "label": "추가 답변", "text": text}]
+    return [*selected, {"id": "A:answers", "text": text}]
 
 
 def _analyze(s: State) -> State:
@@ -142,16 +143,16 @@ def _recommend(s: State) -> State:
 
 
 def _choose(s: State) -> State:
-    options = [{"id": c["id"], "label": c["label"]} for c in s["candidates"]]
-    ids = interrupt({"picks": s["picks"], "options": options, "requirements": s["requirements"]})
-    known = {c["id"] for c in s["candidates"]}
-    return {"selected": [i for i in ids if i in known]}
+    return {"selected": interrupt({"picks": s["picks"], "requirements": s["requirements"]})}
 
 
 # LLM call and interrupt are separate nodes: a resumed node reruns from the top.
+# The candidates are read again: the user may have added or fixed experiences since the letter was started.
 def _ask(s: State) -> State:
-    out = get_model().with_structured_output(FollowUps).invoke(follow_up_prompt(s["question"], _sources(s)))
-    return {"questions": [q.strip() for q in out.questions if q.strip()][:3]}
+    candidates = load_candidates(s["userId"])
+    sources = _sources({**s, "candidates": candidates})
+    out = get_model().with_structured_output(FollowUps).invoke(follow_up_prompt(s["question"], sources))
+    return {"candidates": candidates, "questions": [q.strip() for q in out.questions if q.strip()][:3]}
 
 
 def _answer(s: State) -> State:
@@ -233,7 +234,7 @@ def resume_cover(user_id: str, cover_id: str, value: list[str]) -> None:
     _graph().invoke(Command(resume=value), _config(user_id, cover_id))
 
 
-# The pending interrupt, if any: {"picks", "options", "requirements"} or {"questions"}.
+# The pending interrupt, if any: {"picks", "requirements"} or {"questions"}.
 def cover_pending(user_id: str, cover_id: str) -> dict | None:
     snap = _graph().get_state(_config(user_id, cover_id))
     return snap.interrupts[0].value if snap.interrupts else None

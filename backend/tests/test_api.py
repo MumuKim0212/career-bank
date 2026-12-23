@@ -185,6 +185,7 @@ def test_cover_letter_decisions_and_completion(client, db):
     assert again["verification"][1]["decision"] == "delete"  # a recorded decision is final
 
     assert client.put(f"{url}/completed", json={"done": True}).json()["completedAt"] is not None
+    assert client.get("/api/cover-letters").json()[0]["completedAt"] is not None
     assert client.put(f"{url}/completed", json={"done": False}).json()["completedAt"] is None
     assert [c["id"] for c in client.get("/api/cover-letters").json()] == [cover.id]
 

@@ -19,7 +19,7 @@ GENERATE_VERSION = "cover-generate-v6"
 VERIFY_VERSION = "verify-v3"
 
 Messages = list[tuple[str, str]]
-Item = dict[str, str]  # {"id", "text"}; candidates also carry "label" and "facts"
+Item = dict[str, str]  # {"id", "text"}; candidates also carry "facts"
 
 
 # --- ingest
