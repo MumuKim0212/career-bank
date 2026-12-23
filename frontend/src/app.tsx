@@ -4,7 +4,15 @@ import { version } from "../package.json";
 import { api, useAction, useMe } from "./api";
 import { AcceptPage } from "./pages/accept";
 import { AccountPage } from "./pages/account";
-import { AdminErrorsPage } from "./pages/admin-errors";
+import {
+  AdminErrorsPage,
+  AdminOverviewPage,
+  AdminQualityPage,
+  AdminUsagePage,
+  AdminUserPage,
+  AdminUsersPage,
+  AdminVisitsPage,
+} from "./pages/admin";
 import { ClaimsPage } from "./pages/claims";
 import { ConsentPage } from "./pages/consent";
 import { CoverLetterPage } from "./pages/cover-letter";
@@ -129,7 +137,14 @@ export const router = createBrowserRouter([
         element: <RequireUser consent early />,
         children: [{ path: "/cover-letters", element: <CoverLettersPage /> }],
       },
-      { path: "/admin/errors", element: <AdminErrorsPage /> }, // outside RequireUser: signed-out visitors get "not found" too
+      // Outside RequireUser: signed-out visitors get "not found" too.
+      { path: "/admin", element: <AdminOverviewPage /> },
+      { path: "/admin/users", element: <AdminUsersPage /> },
+      { path: "/admin/users/:id", element: <AdminUserPage /> },
+      { path: "/admin/usage", element: <AdminUsagePage /> },
+      { path: "/admin/errors", element: <AdminErrorsPage /> },
+      { path: "/admin/visits", element: <AdminVisitsPage /> },
+      { path: "/admin/quality", element: <AdminQualityPage /> },
       { path: "*", element: <NotFound /> },
     ],
   },

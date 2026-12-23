@@ -364,3 +364,152 @@ body {
   line-height: inherit;
   color: var(--color-primary-hover);
 }
+
+/* Admin pages: tabs, charts and tables */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+:is(body,div).v2app>main .admin-tabs a {
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+}
+
+:is(body,div).v2app>main .admin-tabs a.is-active {
+  border-color: var(--color-primary);
+  color: var(--color-primary-hover);
+  font-weight: 700;
+}
+
+.admin-summary {
+  flex-wrap: wrap;
+  gap: 14px 0;
+}
+
+@media (max-width:760px) {
+  .admin-summary {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .admin-summary div {
+    padding: 0;
+    border: 0;
+  }
+}
+
+.day-bars {
+  display: flex;
+  gap: 2px;
+  height: 120px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.day-bars span {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.day-bars span:hover {
+  background: var(--color-tint);
+}
+
+.day-bars i {
+  flex: 1;
+  background: var(--color-primary);
+  border-radius: 4px 4px 0 0;
+}
+
+.day-range {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.day-values summary,
+.user-texts summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.day-values summary {
+  font-size: 12px;
+  color: var(--color-primary-hover);
+}
+
+.day-values summary:focus-visible,
+.user-texts summary:focus-visible,
+.table-scroll:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.item-bars div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+
+.item-bars b {
+  overflow-wrap: anywhere;
+}
+
+.item-bars i {
+  display: block;
+  height: 8px;
+  margin: 6px 0;
+  background: var(--color-primary);
+  border-radius: 0 4px 4px 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 9px 16px 9px 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table-scroll th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.table-scroll .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.user-texts details {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.user-texts small {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.user-texts details p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
