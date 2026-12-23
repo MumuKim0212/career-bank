@@ -11,6 +11,7 @@ from sqlalchemy import delete
 from app import app_settings
 from app.config import settings
 from app.db import SessionLocal, utcnow
+from app.llm.checkpointer import get_checkpointer
 from app.models import ErrorLog, Visit
 from app.routers import admin, auth, claims, cover_letters, experiences, imports, me, stories, visits
 
@@ -37,6 +38,7 @@ async def _clean_up_daily() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await asyncio.to_thread(app_settings.load)  # no start without it: the defaults would ignore a stop or a limit
+    await asyncio.to_thread(get_checkpointer)  # in a request, creating its tables would wait for that request's transaction
     task = asyncio.create_task(_clean_up_daily())
     yield
     task.cancel()

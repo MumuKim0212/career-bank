@@ -23,14 +23,18 @@ def _database():
             if not admin.execute("select 1 from pg_database where datname = %s", (TEST_DB,)).fetchone():
                 admin.execute(f'create database "{TEST_DB}"')
     except psycopg.OperationalError:
+        if "CI" in os.environ:  # there a skip would look like a pass
+            raise
         pytest.skip("local Postgres is not running (docker compose -f docker-compose.dev.yml up -d)")
 
     from alembic.config import Config
 
     from alembic import command
+    from app.llm.checkpointer import get_checkpointer
 
     command.downgrade(Config("alembic.ini"), "base")
     command.upgrade(Config("alembic.ini"), "head")  # also proves the baseline migration runs on an empty DB
+    get_checkpointer()  # as the server does when it starts
 
 
 @pytest.fixture

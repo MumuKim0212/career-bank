@@ -8,7 +8,7 @@ docker compose -f docker-compose.dev.yml up -d        # local scratch Postgres o
 cp .env.example .env
 uv run alembic upgrade head                           # empty DB only
 uv run uvicorn app.main:app --reload
-uv run pytest                                         # API tests need the scratch Postgres
+uv run pytest                                         # API tests need the scratch Postgres; GitHub runs them when a push changes backend/
 uv run python ../evals/verification/run_backend.py 3 <tag>   # verifier evaluation, needs GOOGLE_API_KEY
 uv run python -m app.metrics                          # pilot metrics for the DB in DATABASE_URL
 ```
@@ -22,6 +22,6 @@ The admin can change the model, the daily AI call limit, the AI switch and the n
 
 Production: `Dockerfile` and `docker-compose.prod.yml` (port 9602 on localhost, behind the host's Cloudflare Tunnel). Steps in `docs/cutover.md`.
 
-LLM flows (`app/llm`, spec in `docs/llm-spec.md`): checkpoints live in the `langgraph_py` schema, created on first use.
+LLM flows (`app/llm`, spec in `docs/llm-spec.md`): checkpoints live in the `langgraph_py` schema, created when the server starts.
 `DATABASE_URL` must be a direct connection, not Neon's pooled `-pooler` host. Run a single server process: the
 "already running" check and the admin settings are in memory. Tests use a fake model and a local stand-in for the Gemini API, so they need no key.

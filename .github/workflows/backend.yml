@@ -1,0 +1,32 @@
+# The frontend needs no job: "npm run build", which Cloudflare runs before every deploy, checks it.
+name: backend
+on:
+  push:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres: # same as backend/docker-compose.dev.yml
+        image: postgres:17
+        env:
+          POSTGRES_USER: career
+          POSTGRES_PASSWORD: career
+          POSTGRES_DB: career_dev
+        ports: ["54330:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13" # as in backend/Dockerfile
+      - run: uv run --locked ruff check .
+      - run: uv run --locked pytest -q
