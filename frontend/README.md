@@ -5,7 +5,7 @@ React SPA (Vite, TypeScript, React Router, TanStack Query). It talks to `backend
 ```
 npm install
 npm run dev      # http://localhost:5173, expects the backend on http://localhost:8000
-npm run build    # typecheck + dist/
+npm run build    # typecheck, lint and tests, then dist/ (Cloudflare runs this, so a failure stops the deploy)
 npm run lint
 npm test
 ```
