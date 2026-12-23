@@ -5,21 +5,28 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from sqlalchemy import select
 
 from app.llm import model, runner
 from app.llm.prompts import Decomposed, Verified, decompose_prompt, verify_prompt
+from app.models import AiCall, Source
+from tests.conftest import sign_in
 
 
 @pytest.fixture
 def gemini(monkeypatch):
-    state = {"status": 200, "text": "{}", "requests": []}
+    state = {"status": 200, "text": "{}", "usage": {}, "requests": []}
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             state["requests"].append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
             part = {"content": {"role": "model", "parts": [{"text": state["text"]}]}, "finishReason": "STOP"}
             ok = state["status"] == 200
-            body = {"candidates": [part]} if ok else {"error": {"code": state["status"], "message": "no", "status": "X"}}
+            body = (
+                {"candidates": [part], "usageMetadata": state["usage"]}
+                if ok
+                else {"error": {"code": state["status"], "message": "no", "status": "X"}}
+            )
             data = json.dumps(body).encode()
             self.send_response(state["status"])
             self.send_header("Content-Type", "application/json")
@@ -78,3 +85,47 @@ def test_only_transient_api_errors_are_retried(gemini, status, calls):
     with pytest.raises(Exception, match=str(status)):
         runner.run_with_retry(call, call)
     assert len(gemini["requests"]) == calls
+
+
+USAGE = {"promptTokenCount": 1000, "cachedContentTokenCount": 400, "candidatesTokenCount": 150, "thoughtsTokenCount": 50}
+
+
+def run_import(client, db) -> str:
+    uid = sign_in(client, db)
+    client.post("/api/me/consent")
+    client.post("/api/imports", json={"content": "홍길동의 이력"})
+    return uid
+
+
+def test_a_call_inside_a_graph_is_recorded(gemini, client, db):
+    gemini |= {"text": json.dumps({"experiences": []}), "usage": {**USAGE, "totalTokenCount": 1200}}
+    uid = run_import(client, db)
+    row = db.scalars(select(AiCall)).one()
+    assert (row.user_id, row.step, row.model, row.error) == (uid, "decompose", "gemini-3.5-flash-lite", None)
+    assert (row.input_tokens, row.output_tokens, row.estimated) == (1000, 200, True)
+    assert row.cost_usd == pytest.approx((600 * 0.30 + 400 * 0.03 + 200 * 2.50) / 1_000_000)
+
+
+def test_failed_calls_are_recorded_without_the_users_text(gemini, client, db):
+    gemini["status"] = 429
+    run_import(client, db)
+    rows = db.scalars(select(AiCall)).all()
+    assert len(rows) == 3 and all("429" in r.error and "홍길동" not in r.error for r in rows)
+    assert {(r.input_tokens, r.cost_usd) for r in rows} == {(None, None)}
+
+
+def test_a_call_outside_a_graph_is_not_recorded(gemini, db):
+    model.get_model().invoke("hi")
+    assert db.scalars(select(AiCall)).all() == []
+
+
+def test_a_failed_save_does_not_fail_the_ai_step(gemini, client, db, monkeypatch):
+    monkeypatch.setattr(model, "insert", lambda _: 1 / 0)
+    gemini["text"] = json.dumps({"experiences": []})
+    run_import(client, db)
+    assert len(gemini["requests"]) == 1 and db.scalar(select(Source.last_error)) is None
+    assert db.scalars(select(AiCall)).all() == []
+
+
+def test_a_model_without_a_known_price_has_no_cost():
+    assert model._cost("unknown", {"input_tokens": 1, "output_tokens": 1}) is None

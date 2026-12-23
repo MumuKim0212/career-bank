@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import (
     Boolean,
     DateTime,
+    Double,
     Enum,
     ForeignKey,
     Integer,
@@ -48,6 +49,7 @@ class User(Base):
     email_verified: Mapped[datetime | None] = mapped_column("emailVerified", DateTime)
     image: Mapped[str | None] = mapped_column(Text)
     llm_consent_at: Mapped[datetime | None] = mapped_column("llmConsentAt", DateTime)  # null = no consent
+    terms_accepted_at: Mapped[datetime | None] = mapped_column("termsAcceptedAt", DateTime)  # null = not accepted
 
 
 class Account(Base):
@@ -213,3 +215,42 @@ class CoverLetter(Base):
     follow_up: Mapped[Any | None] = mapped_column("followUp", JSONB)
     last_error: Mapped[str | None] = mapped_column("lastError", Text)
     created_at: Mapped[datetime] = _created_at()
+
+
+# Records for the admin page
+class AiCall(Base):
+    """One attempt at a model call, failed ones included (then `error` is set and the tokens are null)."""
+
+    __tablename__ = "ai_call"
+    id: Mapped[str] = _id()
+    user_id: Mapped[str] = _owner()
+    created_at: Mapped[datetime] = _created_at()
+    step: Mapped[str] = mapped_column(Text, nullable=False)  # LangGraph node
+    model: Mapped[str] = mapped_column(Text, nullable=False)
+    input_tokens: Mapped[int | None] = mapped_column("inputTokens", Integer)
+    output_tokens: Mapped[int | None] = mapped_column("outputTokens", Integer)
+    ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    cost_usd: Mapped[float | None] = mapped_column("costUsd", Double)  # null = failed, or no price known for the model
+    estimated: Mapped[bool] = mapped_column(Boolean, nullable=False)  # through a gateway, which may bill differently
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class ErrorLog(Base):
+    """Every failed step. Source and CoverLetter keep only their last failure."""
+
+    __tablename__ = "error_log"
+    id: Mapped[str] = _id()
+    user_id: Mapped[str] = _owner()
+    created_at: Mapped[datetime] = _created_at()
+    kind: Mapped[str] = mapped_column(Text, nullable=False)  # import | cover_letter
+    target_id: Mapped[str] = mapped_column("targetId", Text, nullable=False)
+    error: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class Visit(Base):
+    __tablename__ = "visit"
+    id: Mapped[str] = _id()
+    user_id: Mapped[str] = _owner()
+    created_at: Mapped[datetime] = _created_at()
+    path: Mapped[str] = mapped_column(Text, nullable=False)  # ids replaced with :id
+    ip: Mapped[str] = mapped_column(Text, nullable=False)

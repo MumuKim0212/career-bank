@@ -20,6 +20,13 @@ def test_me_and_consent(client, db):
     assert client.get("/api/me").json()["llmConsent"] is True
 
 
+def test_accepting_the_terms(client, db):
+    sign_in(client, db)
+    assert client.get("/api/me").json()["termsAccepted"] is False
+    assert client.post("/api/me/terms").status_code == 204
+    assert client.get("/api/me").json()["termsAccepted"] is True
+
+
 def test_expired_session_is_rejected(client, db):
     sign_in(client, db)
     row = db.scalar(select(Session))

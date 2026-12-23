@@ -17,6 +17,7 @@ class Me(Api):
     email: str | None
     image: str | None
     llm_consent: bool
+    terms_accepted: bool
 
 
 @router.get("")
@@ -24,12 +25,21 @@ def get_me(user_id: UserId, db: Db) -> Me:
     u = db.get(User, user_id)
     if not u:
         raise HTTPException(401, "not signed in")
-    return Me(id=u.id, name=u.name, email=u.email, image=u.image, llm_consent=u.llm_consent_at is not None)
+    return Me(
+        id=u.id, name=u.name, email=u.email, image=u.image,
+        llm_consent=u.llm_consent_at is not None, terms_accepted=u.terms_accepted_at is not None,
+    )  # fmt: skip
 
 
 @router.post("/consent", status_code=204)
 def consent(user_id: UserId, db: Db) -> None:
     db.get(User, user_id).llm_consent_at = utcnow()  # type: ignore[union-attr]
+    db.commit()
+
+
+@router.post("/terms", status_code=204)
+def accept_terms(user_id: UserId, db: Db) -> None:
+    db.get(User, user_id).terms_accepted_at = utcnow()  # type: ignore[union-attr]
     db.commit()
 
 

@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     google_gemini_base_url: str = ""  # gateway address; empty = Google directly
     llm_model: str = "gemini-3.5-flash-lite"
 
-    admin_email: str = ""  # the one account that may open /admin/errors; empty = nobody
+    admin_email: str = ""  # the one account that may open /admin/errors; empty = nobody. Public: the privacy policy shows it
 
     session_cookie: str = "career_session"
     session_days: int = 30

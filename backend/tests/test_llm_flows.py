@@ -5,7 +5,7 @@ from langchain_core.exceptions import OutputParserException
 from sqlalchemy import select, text
 
 from app.llm import runner
-from app.models import CoverLetter, Experience, ExperienceTag, FieldProvenance, NumericClaim, Source, Story, User
+from app.models import CoverLetter, ErrorLog, Experience, ExperienceTag, FieldProvenance, NumericClaim, Source, Story, User
 from tests.conftest import sign_in
 from tests.fake_llm import install
 
@@ -77,12 +77,15 @@ def test_import_failure_is_kept_on_the_row_and_retry_recovers(client, db, user, 
     assert client.get(url).json()["status"] == "done"
     db.expire_all()
     assert db.scalar(select(Source.last_error)) is None
+    log = db.scalars(select(ErrorLog)).one()  # the history outlives the retry
+    assert (log.user_id, log.kind, log.target_id, log.error) == (user, "import", url.rsplit("/", 1)[1], "quota")
 
 
 def test_last_error_does_not_keep_model_output(client, db, user, llm):
     llm.queue("Decomposed", *[OutputParserException("Failed to parse from completion {홍길동의 이력}")] * 3)
     start(client)
     assert db.scalar(select(Source.last_error)) == "OutputParserException"
+    assert db.scalar(select(ErrorLog.error)) == "OutputParserException"
 
 
 def test_import_left_over_from_the_nextjs_app(client, db, user, llm):

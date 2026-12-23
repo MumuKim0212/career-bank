@@ -1,11 +1,46 @@
+import asyncio
+import logging
+from contextlib import asynccontextmanager
+from datetime import timedelta
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import delete
 
 from app.config import settings
-from app.routers import admin, auth, claims, cover_letters, experiences, imports, me, stories
+from app.db import SessionLocal, utcnow
+from app.models import ErrorLog, Visit
+from app.routers import admin, auth, claims, cover_letters, experiences, imports, me, stories, visits
 
-app = FastAPI(title="career-db")
+log = logging.getLogger(__name__)
+
+KEEP = timedelta(days=90)  # the privacy policy (frontend/src/pages/legal.tsx) states this period
+
+
+def delete_old_records() -> None:
+    with SessionLocal.begin() as db:
+        for model in (Visit, ErrorLog):
+            db.execute(delete(model).where(model.created_at < utcnow() - KEEP))
+
+
+async def _clean_up_daily() -> None:
+    while True:
+        try:
+            await asyncio.to_thread(delete_old_records)
+        except Exception:
+            log.exception("old records not deleted")
+        await asyncio.sleep(24 * 60 * 60)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(_clean_up_daily())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="career-db", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware, allow_origins=[settings.frontend_origin], allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
@@ -26,5 +61,11 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for r in (auth, me, experiences, stories, claims, imports, cover_letters, admin):
+# The privacy policy names the admin as its contact. Public, like the policy.
+@app.get("/api/contact")
+def contact() -> dict[str, str]:
+    return {"email": settings.admin_email}
+
+
+for r in (auth, me, experiences, stories, claims, imports, cover_letters, admin, visits):
     app.include_router(r.router)

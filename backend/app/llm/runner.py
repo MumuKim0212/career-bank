@@ -9,7 +9,7 @@ from fastapi import BackgroundTasks, HTTPException
 from sqlalchemy import update
 
 from app.db import SessionLocal
-from app.models import CoverLetter, Source
+from app.models import CoverLetter, ErrorLog, Source
 
 log = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ def _retryable(e: BaseException) -> bool:
 
 
 # Only provider errors keep their message: parser and database errors quote the user's text.
-def _message(e: Exception) -> str:
+def error_message(e: Exception) -> str:
     return str(e)[:500] if _status(e) else type(e).__name__
 
 
@@ -77,9 +77,12 @@ def _run_step(model: type[Source] | type[CoverLetter], id: str, thread: str, fir
         try:
             run_with_retry(first, again)
         except Exception as e:  # noqa: BLE001 - logged above, kept on the row
-            error = _message(e)
+            error = error_message(e)
         with SessionLocal() as db:
             db.execute(update(model).where(model.id == id).values(last_error=error))
+            if error:
+                kind = "import" if model is Source else "cover_letter"
+                db.add(ErrorLog(user_id=thread.split(":")[0], kind=kind, target_id=id, error=error))
             db.commit()
     finally:
         with _lock:
