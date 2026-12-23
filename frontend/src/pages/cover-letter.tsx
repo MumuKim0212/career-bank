@@ -99,6 +99,7 @@ function Choose({ choice, path }: { choice: NonNullable<CoverPending["choice"]>;
                     <input type="checkbox" checked={selected.has(o.id)} onChange={() => toggle(o.id)} />
                     <span>
                       <b>{o.label}</b>
+                      {o.drafts > 0 && <small>확인하지 않은 AI 초안 {o.drafts}칸</small>}
                       {pick && <small>추천 이유 · {pick.reason}</small>}
                       {pick?.evidence && <small>관련 문장 · “{pick.evidence}”</small>}
                       {!!pick?.requirements?.length && <small>연결 역량 · {pick.requirements.join(" · ")}</small>}
@@ -174,6 +175,7 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
           {cover.charLimitUnit !== "with_spaces" && ` · 공백 포함 ${count.with_spaces}자`}
           {cover.charLimitUnit !== "without_spaces" && ` · 공백 제외 ${count.without_spaces}자`}
         </p>
+        <Copy key={content} text={content} />
       </article>
       {over > 0 && (
         <p className="notice" role="alert">
@@ -184,7 +186,10 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
       {missing > 0 && (
         <p className="notice">
           {missing}
-          {unit.suffix} 부족합니다. 근거가 없는 내용은 채우지 않았습니다. <Link to="/cover-letters">경험을 더 선택해 다시 만들거나</Link>{" "}
+          {unit.suffix} 부족합니다. 근거가 없는 내용은 채우지 않았습니다.{" "}
+          <Link to="/cover-letters" state={cover}>
+            경험을 더 선택해 다시 만들거나
+          </Link>{" "}
           <Link to="/experiences">경험에 내용을 보충해</Link> 주세요.
         </p>
       )}
@@ -196,16 +201,38 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
             ? "실제 지원에 쓸 문항으로 완성 표시했습니다."
             : "실제 지원에 쓸 답변이 됐으면 완성으로 표시해 주세요."}
         </p>
-        <button
-          type="button"
-          className={undecided || cover.completedAt ? "secondary" : ""}
-          disabled={complete.isPending}
-          onClick={() => complete.mutate()}
-        >
-          {cover.completedAt ? "완성 표시 취소" : "이 문항 완성"}
-        </button>
+        <div className="form-actions">
+          <button
+            type="button"
+            className={undecided || cover.completedAt ? "secondary" : ""}
+            disabled={complete.isPending}
+            onClick={() => complete.mutate()}
+          >
+            {cover.completedAt ? "완성 표시 취소" : "이 문항 완성"}
+          </button>
+          <Link className="quiet-link" to="/cover-letters" state={cover}>
+            같은 문항 다시 쓰기
+          </Link>
+        </div>
         <Failed error={complete.error} />
       </div>
+    </div>
+  );
+}
+
+function Copy({ text }: { text: string }) {
+  const [status, setStatus] = useState("");
+  const copy = () =>
+    navigator.clipboard.writeText(text).then(
+      () => setStatus("복사했습니다."),
+      () => setStatus("복사하지 못했습니다. 답변을 직접 선택해 복사해 주세요."),
+    );
+  return (
+    <div className="form-actions">
+      <button type="button" className="secondary" onClick={copy}>
+        답변 복사
+      </button>
+      <span role="status">{status}</span>
     </div>
   );
 }

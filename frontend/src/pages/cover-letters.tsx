@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { type CoverLetter, type Guide, api, useAction, useApi } from "../api";
+import { Link, useLocation, useNavigate } from "react-router";
+import { type CoverLetter, type ExperienceItem, type Guide, api, useAction, useApi } from "../api";
 import { type CharLimitUnit, UNITS } from "../count";
 import { Failed, Field, PageHead, Steps, submit } from "../ui";
 
@@ -8,10 +8,12 @@ export const STEPS = ["문항 입력", "경험 선택", "초안 확인"];
 
 export function CoverLettersPage() {
   const navigate = useNavigate();
-  const [unit, setUnit] = useState<CharLimitUnit>("with_spaces");
+  const again: CoverLetter | null = useLocation().state; // the letter whose question is written again
+  const [unit, setUnit] = useState<CharLimitUnit>(again?.charLimitUnit ?? "with_spaces");
   const { min, max, suffix } = UNITS[unit];
   const past = useApi<CoverLetter[]>("/api/cover-letters").data;
   const guides = useApi<Guide[]>("/api/cover-letters/guides").data;
+  const noExperience = useApi<ExperienceItem[]>("/api/experiences").data?.length === 0;
   const start = useAction(
     (form: FormData) =>
       api<{ id: string }>("/api/cover-letters", "POST", {
@@ -28,7 +30,13 @@ export function CoverLettersPage() {
       <Steps labels={STEPS} current={0} />
       <div className="two-col">
         <form className="card" onSubmit={submit(start.mutate)}>
-          <Field label="문항" name="question" rows={4} maxLength={2000} required />
+          {noExperience && (
+            <p className="notice">
+              저장된 경험이 없습니다. <Link to="/import">경력을 가져오거나</Link> <Link to="/experiences/new">경험을 추가한</Link> 뒤
+              시작해 주세요.
+            </p>
+          )}
+          <Field label="문항" name="question" defaultValue={again?.question} rows={4} maxLength={2000} required />
           {guides && (
             <div className="guides">
               <b>문항 유형별 작성 요령</b>
@@ -57,7 +65,7 @@ export function CoverLettersPage() {
               type="number"
               min={min}
               max={max}
-              defaultValue={1000}
+              defaultValue={again?.charLimit ?? 1000}
               required
             />
             <label className="field">
@@ -76,11 +84,12 @@ export function CoverLettersPage() {
             label="채용 공고(선택)"
             hint="넣으면 요구 역량을 뽑아 경험 추천에 반영합니다."
             name="posting"
+            defaultValue={again?.posting ?? ""}
             rows={7}
             maxLength={20_000}
           />
           <div className="form-actions">
-            <button type="submit" disabled={start.isPending}>
+            <button type="submit" disabled={start.isPending || noExperience}>
               경험 추천받기
             </button>
           </div>

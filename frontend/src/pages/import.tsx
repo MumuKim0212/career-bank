@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { api, useAction } from "../api";
+import { Link, useNavigate } from "react-router";
+import { type UnfinishedImport, api, useAction, useApi } from "../api";
 import { Failed, Field, PageHead, submit } from "../ui";
+
+const STATUS = { running: "처리 중", questions: "추가 질문에 답할 차례", failed: "실패, 다시 시도할 수 있음" };
 
 // Step 1: optional file -> extracted text. Step 2: the user reviews and edits the text, then starts the decomposition.
 export function ImportPage() {
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
+  const unfinished = useApi<UnfinishedImport[]>("/api/imports").data ?? [];
   const extract = useAction(async (form: FormData) => {
     const res = await api<{ text: string; fileName: string }>("/api/imports/extract", "POST", form);
     setText(res.text);
@@ -21,6 +24,19 @@ export function ImportPage() {
     <main>
       <PageHead title="경력 가져오기">이력서나 경력 설명을 경험 단위로 나눠 초안을 만듭니다.</PageHead>
       <div className="narrow">
+        {unfinished.length > 0 && (
+          <section className="card">
+            <h2>끝나지 않은 가져오기</h2>
+            <ul className="plain-list">
+              {unfinished.map((i) => (
+                <li key={i.id}>
+                  <Link to={`/import/${i.id}`}>{i.name}</Link>
+                  <small>{STATUS[i.status]}</small>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <p className="notice">
           입력한 내용은 경험 정리를 위해 Google Gemini API로 전송됩니다. 주민등록번호, 연락처, 주소, 사진 설명 같은 민감정보는
           올리기 전에 지우거나, 아래 텍스트에서 지운 뒤 진행하세요.

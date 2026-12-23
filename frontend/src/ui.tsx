@@ -54,8 +54,8 @@ export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; child
   );
 }
 
-// `detail` shows the server's own message (written for the user) instead of the general one. A 429 (AI stopped or the
-// daily limit reached) always does: trying again shortly would not help.
+// `detail` shows the server's own message (written for the user) instead of the general one. A 429 (AI stopped, the daily
+// limit reached or too many steps at once) always does: it says when to try again.
 export function Failed({ error, detail = false }: { error: Error | null; detail?: boolean }) {
   if (!error) return null;
   const own = error instanceof ApiError && (error.status === 429 || (detail && error.status < 500)) && error.message;

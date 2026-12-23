@@ -87,7 +87,7 @@ export function PrivacyPage() {
       </Section>
       <Section title="내 권리">
         <p>
-          저장된 내용은 서비스에서 직접 보고 고칠 수 있습니다. <Link to="/account">마이페이지</Link>의 &ldquo;계정과 데이터 전체
+          경험과 스토리는 서비스에서 직접 보고 고칠 수 있습니다. <Link to="/account">마이페이지</Link>의 &ldquo;계정과 데이터 전체
           삭제&rdquo;로 모든 정보를 지울 수 있습니다. 열람, 정정, 삭제, 처리 정지는 아래 연락처로도 요청할 수 있습니다.
         </p>
       </Section>

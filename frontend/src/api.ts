@@ -93,6 +93,7 @@ export type Claim = {
   exactValue: string | null;
 };
 
+export type UnfinishedImport = { id: string; name: string; status: "running" | "questions" | "failed" };
 export type ImportState = {
   status: "running" | "questions" | "done" | "failed";
   questions: { key: string; field: string; text: string }[];
@@ -106,6 +107,7 @@ export type CoverLetter = {
   content: string | null;
   charLimit: number;
   charLimitUnit: CharLimitUnit;
+  posting: string | null;
   completedAt: string | null;
   verification:
     | {
@@ -123,7 +125,7 @@ export type CoverPending = {
   status: "running" | "choose" | "answer" | "done" | "failed";
   choice: {
     picks: { id: string; reason: string; requirements?: string[]; evidence?: string | null }[];
-    options: { id: string; label: string }[];
+    options: { id: string; label: string; drafts: number }[];
     requirements?: string[];
   } | null;
   questions: string[];
