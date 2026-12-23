@@ -20,6 +20,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 - 한 스레드는 한 번에 하나만 실행한다. 실행 중이면 상태는 `running`이고, 다시 요청하면 409다. 기다리는 단계와 다른 단계의 답을 보내도 409다.
 - LLM을 부르는 모든 요청에는 로그인과 LLM 전송 동의가 필요하다. 상태 조회에는 로그인만 필요하다.
 - 같은 요청들은 관리자가 AI를 멈췄거나 오늘(한국 시간) 성공한 호출이 하루 한도에 닿으면 429와 한국어 안내를 준다(`require_consent`). 이미 시작한 단계는 끝까지 처리한다.
+- 한 사용자가 한 번에 실행하는 단계는 3개까지다(`runner.py`의 `MAX_RUNNING`). 넘으면 429와 한국어 안내를 주고 새 행을 저장하지 않는다.
 
 ## 그래프 1: ingest (원문 → 경험 초안)
 
@@ -44,8 +45,8 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 |---|---|
 | analyze | 공고가 있고 후보가 있을 때만 LLM 1회. 요구사항 최대 8개 |
 | recommend | 후보가 있을 때만 LLM 1회. 최대 3개. id는 `[]`·접두어 누락을 허용해 맞추고, 모르는 id와 목록에 없는 요구사항은 버린다. 문항·요구사항·이유와 가장 많이 겹치는 경험 문장을 코드로 골라 `evidence`에 넣는다(없으면 null) |
-| choose | `{picks, options, requirements}`로 중단. 답은 후보 id 목록이고 모르는 id는 버린다 |
-| ask | LLM 1회. 질문 최대 3개 |
+| choose | `{picks, requirements}`로 중단. 답은 후보 id 목록이다 |
+| ask | 후보를 다시 읽는다. LLM 1회. 질문 최대 3개 |
 | answer | 질문이 없으면 통과. 있으면 `{questions}`로 중단. 답은 순서대로 문자열 목록이고 빈 답은 건너뜀이다 |
 | generate | LLM 1회(일반 텍스트) |
 | verify | 아래 "검증" |
@@ -53,7 +54,8 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 
 상태: `userId, coverId, question, charLimit, charLimitUnit, posting, requirements, candidates, picks, selected, questions, followUp, content, model, verification`.
 
-- 후보(`loadCandidates`): 경험은 `E:{id}`, 스토리는 `S:{id}`. 미확인 수치는 `(미확인 수치)`로 가린다. "내가 한 일"이 빈 스토리는 뺀다. 시작할 때 한 번 읽어 상태에 넣는다.
+- 후보(`loadCandidates`): 경험은 `E:{id}`, 스토리는 `S:{id}`. 미확인 수치는 `(미확인 수치)`로 가린다. 스토리에는 그 경험의 수치를 모두 적용한다. "내가 한 일"이 빈 스토리는 뺀다. 추천은 시작할 때 읽은 후보로 하고, 고른 뒤 `ask`에서 다시 읽어 그 사이에 추가하거나 고친 경험을 반영한다.
+- 고를 수 있는 목록(`options`: `{id, label, drafts}`)은 상태에 넣지 않고 상태를 조회할 때 DB에서 만든다. `drafts`는 확인하지 않은 AI 초안 칸 수다. 답에서 지금 없는 id는 버리고, 남는 것이 없으면 409다.
 - 바이트 기준은 한글 2바이트로 보고, 생성 프롬프트에는 `바이트 ÷ 2`를 공백 포함 글자수로 넣는다. 실제 바이트는 화면에서 센다.
 - 생성과 검증이 쓰는 자료는 고른 후보와 답변(`A:answers`)뿐이다.
 - 상태 조회 결과: `content`가 있으면 완료, 아니면 중단 값(`picks` 또는 `questions`), 둘 다 없으면 실패다.
@@ -87,8 +89,9 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 
 | 요청 | 본문 | 응답 |
 |---|---|---|
-| `POST /api/imports/extract` | 파일(5MB 이하 PDF·DOCX·TXT·MD) | `{text, fileName}`, 저장하지 않음. 동의 불필요 |
+| `POST /api/imports/extract` | 파일(5MB 이하 PDF·DOCX·TXT·MD, DOCX는 압축을 풀어 10MB 이하) | `{text, fileName}`, 저장하지 않음. 동의 불필요 |
 | `POST /api/imports` | `{content, fileName}` (1~50,000자) | 201 `{id}` |
+| `GET /api/imports` | | 끝나지 않은 가져오기 `{id, name, status}` 목록. 경험이 없는 최근 5건 가운데 `done`이 아닌 것 |
 | `GET /api/imports/{id}` | | `{status: "running"\|"questions"\|"done"\|"failed", questions, experiences}` |
 | `POST /api/imports/{id}/answers` | `{answers: {key: 답}}` | 204 |
 | `POST /api/imports/{id}/retry` | | 204 |

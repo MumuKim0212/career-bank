@@ -1,7 +1,7 @@
 # 경력 DB 서비스 (career-db) — 기획서
 
 지금 기준의 기획서다. 최초 기획에서 바뀐 것은 본문에 반영하고, 이유는 아래 "기획에서 바뀐 것"에 적었다(2026-12-23에 `proposal-changes.md`를 합침). 구현 계획은 [implementation-plan.md](plans/implementation-plan.md), 진행 상황은 [progress.md](progress.md)에 있다.
-(최초 기획서와 변경 기록의 원문은 git 이력에서 볼 수 있다: `git show 85295b1:docs/proposal.md`, `git show 85295b1:docs/proposal-changes.md`)
+(최초 기획서와 변경 기록의 원문은 git 이력에서 볼 수 있다: `git show 06bba20:docs/proposal.md`, `git show 06bba20:docs/proposal-changes.md`)
 
 ## Why
 
