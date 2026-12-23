@@ -156,8 +156,9 @@ def start_cover_letter(body: CoverLetterIn, user_id: ConsentedUserId, db: Db, ta
         char_limit=body.char_limit, char_limit_unit=body.char_limit_unit,
     )  # fmt: skip
     db.add(row)
-    db.commit()
+    db.flush()
     _run(tasks, user_id, row)
+    db.commit()  # after start_step: a refused start saves nothing
     return Created(id=row.id)
 
 

@@ -33,8 +33,11 @@ def current_user_id(db: Db, token: Annotated[str | None, Cookie(alias=settings.s
 UserId = Annotated[str, Depends(current_user_id)]
 
 
+_KEEP = "저장된 내용은 그대로 있습니다. 이 화면에 입력하던 내용은 저장되지 않았으니 복사해 두고"
+
+
 # For every request that starts an AI step: user text goes to Google Gemini, so recorded consent is required first.
-# The limit counts today's successful calls. A step already running finishes, so a user can end up a call or two over it.
+# The limit counts today's successful calls. Steps already running finish, so a user can end up a few calls over it.
 def require_consent(user_id: UserId, db: Db) -> str:
     today = (AiCall.user_id == User.id, AiCall.error.is_(None), AiCall.created_at >= today_start())
     used = select(func.count()).where(*today).scalar_subquery()
@@ -43,12 +46,9 @@ def require_consent(user_id: UserId, db: Db) -> str:
         raise HTTPException(403, "llm consent required")
     now = app_settings.current()
     if not now.ai_enabled:
-        raise HTTPException(429, "지금은 AI 기능을 잠시 멈췄습니다. 저장된 내용은 그대로 있으니 나중에 이어서 해 주세요.")
+        raise HTTPException(429, f"지금은 AI 기능을 잠시 멈췄습니다. {_KEEP} 나중에 이어서 해 주세요.")
     if row.used >= now.daily_limit:
-        raise HTTPException(
-            429,
-            f"오늘 쓸 수 있는 AI 호출 {now.daily_limit}회를 모두 썼습니다. 저장된 내용은 그대로 있으니 내일 이어서 해 주세요.",
-        )
+        raise HTTPException(429, f"오늘 쓸 수 있는 AI 호출 {now.daily_limit}회를 모두 썼습니다. {_KEEP} 내일 이어서 해 주세요.")
     return user_id
 
 

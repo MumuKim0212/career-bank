@@ -103,6 +103,22 @@ def test_import_left_over_from_the_nextjs_app(client, db, user, llm):
     assert client.get(f"/api/imports/{stuck.id}").json() == {"status": "done", "questions": [], "experiences": []}
 
 
+def test_unfinished_imports_are_listed_until_they_are_done(client, db, user, llm):
+    llm.queue("Decomposed", {"experiences": [draft(**{**FULL, "role": ""}, results="빨라졌다")]}, *[RuntimeError("down")] * 3)
+    llm.queue("Decomposed", {"experiences": []})
+    waiting, failed, _empty = start(client), start(client), start(client)
+
+    def listed():
+        return [(f"/api/imports/{i['id']}", i["name"], i["status"]) for i in client.get("/api/imports").json()]
+
+    assert listed() == [(failed, "cv.pdf", "failed"), (waiting, "cv.pdf", "questions")]  # done without experiences: not listed
+    client.post(f"{waiting}/answers", json={"answers": {"0:role": ""}})
+    assert [i[0] for i in listed()] == [failed]
+    client.cookies.clear()
+    sign_in(client, db, "b@example.com")
+    assert listed() == []
+
+
 def cover_setup(db, uid):
     exp = Experience(
         user_id=uid, title="주문 API 개선", project="주문 2기", role="백엔드", actions="인덱스를 추가했다", results="40% 빨라졌다"
@@ -277,6 +293,23 @@ def test_llm_endpoints_need_consent_and_ownership(client, db, llm):
 @pytest.mark.parametrize("body", [{"content": "  "}, {"content": "x" * 50_001}])
 def test_import_input_limits(client, user, body):
     assert client.post("/api/imports", json=body).status_code == 422
+
+
+def test_one_user_runs_three_steps_at_once(client, db, user, llm):
+    threads = {f"{user}:ingest:1", f"{user}:ingest:2", f"{user}:cover:3"}
+    runner._running.update(threads)
+    try:
+        for path, body in ("imports", {"content": "이력"}), ("cover-letters", {"question": "q", "charLimit": 500}):
+            res = client.post(f"/api/{path}", json=body)
+            assert res.status_code == 429 and "3개" in res.json()["detail"]
+        assert not db.scalars(select(Source)).all() and not db.scalars(select(CoverLetter)).all()  # nothing saved
+        client.cookies.clear()
+        sign_in(client, db, "b@example.com")
+        client.post("/api/me/consent")
+        llm.queue("Decomposed", {"experiences": []})
+        start(client)  # another user is not held up
+    finally:
+        runner._running.difference_update(threads)
 
 
 def test_running_thread_is_reported_and_cannot_be_started_again(client, db, user, llm):

@@ -14,6 +14,7 @@ from app.models import CoverLetter, ErrorLog, Source
 log = logging.getLogger(__name__)
 
 ATTEMPTS = 3
+MAX_RUNNING = 3  # per user: every step holds a worker thread, and the daily limit does not see calls still running
 
 # shortcut: in-process registry, enough for one server process; move it to Postgres before running several.
 _running: set[str] = set()
@@ -66,6 +67,11 @@ def start_step(
     with _lock:
         if thread in _running:
             raise HTTPException(409, "already running")
+        user = thread.split(":")[0] + ":"
+        if sum(t.startswith(user) for t in _running) >= MAX_RUNNING:
+            raise HTTPException(
+                429, f"AI 작업은 한 번에 {MAX_RUNNING}개까지 할 수 있습니다. 진행 중인 작업이 끝난 뒤 다시 시도해 주세요."
+            )
         _running.add(thread)
     tasks.add_task(_run_step, model, id, thread, first, again)
 
