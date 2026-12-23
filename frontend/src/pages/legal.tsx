@@ -19,7 +19,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// accept.tsx summarizes this page and the terms: change both together.
 // The retention period is applied in backend/app/main.py (KEEP).
 export function PrivacyPage() {
   return (
@@ -73,8 +72,8 @@ export function PrivacyPage() {
           </dd>
         </dl>
         <p>
-          AI 전송은 AI 기능 사용에 동의한 뒤에만 시작합니다. 동의하지 않아도 경험을 직접 정리할 수 있습니다. 나머지 전송은
-          서비스에 꼭 필요하므로, 원하지 않으면 약관을 수락하지 않거나 계정을 삭제해 주세요.
+          AI 전송은 경력 가져오기와 자소서 작성을 실행할 때만 합니다. 이 기능을 쓰지 않아도 경험을 직접 정리할 수 있습니다. 위
+          회사로 보내는 것을 원하지 않으면 약관에 동의하지 않거나 계정을 삭제해 주세요.
         </p>
       </Section>
       <Section title="쿠키">
@@ -124,6 +123,12 @@ export function TermsPage() {
         <p>
           입력한 글과 만들어진 답변은 이용자의 것입니다. 운영자는 서비스를 제공하고 문제를 확인하는 데에만 씁니다. 다른 사람의
           개인정보나 회사 기밀은 넣지 마세요.
+        </p>
+      </Section>
+      <Section title="AI 처리">
+        <p>
+          약관에 동의하면 경력 가져오기와 자소서 작성을 쓸 때 입력한 글을 Google의 AI로 보내는 데에도 동의하는 것입니다. 보내는
+          내용과 받는 곳은 <Link to="/privacy">개인정보처리방침</Link>에 있습니다.
         </p>
       </Section>
       <Section title="AI가 만든 결과">

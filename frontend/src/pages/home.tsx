@@ -47,7 +47,7 @@ export function HomePage() {
               </a>
             </div>
             <div className="home-trust">
-              경험은 내 계정에 저장됩니다 <i /> AI 처리는 동의 후에만 시작됩니다 <i /> <Link to="/terms">이용약관</Link>{" "}
+              경험은 내 계정에 저장됩니다 <i /> AI 처리는 직접 실행할 때만 시작됩니다 <i /> <Link to="/terms">이용약관</Link>{" "}
               <i /> <Link to="/privacy">개인정보처리방침</Link>
             </div>
           </main>
