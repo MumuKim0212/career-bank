@@ -66,12 +66,14 @@ function Detail({ exp }: { exp: Experience }) {
           <Tags exp={exp} />
         </aside>
       </div>
-      <div className="danger-zone">
-        <span>경험을 삭제하면 스토리와 키워드도 함께 지워집니다. 되돌릴 수 없습니다.</span>
-        <button type="button" className="danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
+      <form className="danger-zone" onSubmit={submit(() => remove.mutate())}>
+        <label>
+          <input type="checkbox" required /> 스토리와 키워드도 함께 지워지고 되돌릴 수 없는 것을 확인했습니다
+        </label>
+        <button type="submit" className="danger" disabled={remove.isPending}>
           경험 삭제
         </button>
-      </div>
+      </form>
       <Failed error={remove.error} />
     </main>
   );

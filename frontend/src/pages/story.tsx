@@ -18,7 +18,8 @@ export function NewStoryPage() {
           <PageHead title="새 스토리" back={[`/experiences/${id}`, exp.title]}>
             경험의 내용으로 채워 두었습니다. 어필 방향에 맞게 고쳐 주세요.
           </PageHead>
-          <form className="card narrow" onSubmit={submit(create.mutate)}>
+          {/* The key refills the form when the experience was changed after the cached copy, so old numbers do not come back. */}
+          <form className="card narrow" key={exp.updatedAt} onSubmit={submit(create.mutate)}>
             <Fields values={{ situation: exp.situation, actions: exp.actions, results: exp.results }} />
             <div className="form-actions">
               <button type="submit" disabled={create.isPending}>
@@ -61,12 +62,14 @@ function Detail({ story }: { story: Story }) {
         </div>
         <Failed error={save.error} />
       </form>
-      <div className="danger-zone narrow">
-        <span>스토리만 지워지고 경험은 남습니다. 되돌릴 수 없습니다.</span>
-        <button type="button" className="danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
+      <form className="danger-zone narrow" onSubmit={submit(() => remove.mutate())}>
+        <label>
+          <input type="checkbox" required /> 경험은 남고 이 스토리만 지워지며, 되돌릴 수 없는 것을 확인했습니다
+        </label>
+        <button type="submit" className="danger" disabled={remove.isPending}>
           스토리 삭제
         </button>
-      </div>
+      </form>
       <Failed error={remove.error} />
     </main>
   );

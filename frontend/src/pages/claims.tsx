@@ -87,7 +87,7 @@ function ClaimCard({ claim: c }: { claim: Claim }) {
         <span>확인할 수치</span>
         <strong>{c.claim}</strong>
       </div>
-      <blockquote>{c.sentence ? <>&ldquo;{c.sentence}&rdquo;</> : "수치가 포함된 원문 문장을 찾지 못했습니다."}</blockquote>
+      <blockquote>{c.sentence ? <>&ldquo;{c.sentence}&rdquo;</> : "경험 글에는 이제 없는 수치입니다. 스토리에 남아 있을 수 있습니다."}</blockquote>
       <fieldset>
         <legend>이 수치를 어떻게 사용할까요?</legend>
         <div className="claim-review-choices">
@@ -107,7 +107,7 @@ function ClaimCard({ claim: c }: { claim: Claim }) {
       </fieldset>
       {decision === "exact_value" && (
         <label className="claim-review-exact">
-          원문에 맞는 정확한 값
+          원문에 맞는 정확한 값. 저장하면 경험과 스토리에 있는 이 수치도 바뀝니다.
           <input
             name={`v:${c.id}`}
             defaultValue={c.exactValue ?? ""}
