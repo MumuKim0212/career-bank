@@ -116,9 +116,6 @@ class Experience(Base):
     updated_at: Mapped[datetime] = _updated_at()
 
 
-EXPERIENCE_FIELDS = ("title", "organization", "project", "startMonth", "endMonth", "role", "situation", "actions", "results")
-
-
 class FieldProvenance(Base):
     """Only fields the AI wrote or changed. confirmedAt null = draft awaiting user confirmation."""
 

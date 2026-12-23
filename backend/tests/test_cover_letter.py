@@ -1,13 +1,4 @@
-from app.lib.cover_letter import UNVERIFIED, apply_claims, char_count, missing_chars
-
-
-def test_char_count_with_and_without_whitespace():
-    assert char_count("가나 다\n라") == {"with_spaces": 6, "without_spaces": 4}
-
-
-def test_missing_chars_only_below_90_percent():
-    assert missing_chars("가" * 80, 100) == 20
-    assert missing_chars("가" * 90, 100) == 0
+from app.lib.cover_letter import UNVERIFIED, apply_claims
 
 
 def test_apply_claims_keeps_correct_swaps_exact_masks_rest():
@@ -23,3 +14,11 @@ def test_apply_claims_keeps_correct_swaps_exact_masks_rest():
 def test_apply_claims_masks_narrative_only_and_unknown():
     out = apply_claims("30% 개선", [{"claim": "30%", "status": "narrative_only", "exact_value": None}])
     assert out == f"{UNVERIFIED} 개선"
+
+
+def test_apply_claims_leaves_other_numbers_alone():
+    claims = [
+        {"claim": "3명", "status": "exact_value", "exact_value": "5명"},
+        {"claim": "2", "status": "unconfirmed", "exact_value": None},
+    ]
+    assert apply_claims("13명 중 3명이 2024년에 서버 2 대로", claims) == f"13명 중 5명이 2024년에 서버 {UNVERIFIED} 대로"

@@ -6,9 +6,10 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.auth import Db, UserId
 from app.db import utcnow
+from app.lib.numbers import unsupported_numbers
 from app.lib.provenance import plan_provenance
 from app.lib.tech_dictionary import normalize_tags
-from app.models import Experience, ExperienceTag, FieldProvenance, NumericClaim
+from app.models import Experience, ExperienceTag, FieldProvenance, NumericClaim, Story
 from app.schemas import Api, ExperienceIn, ExperiencesIn, ExperienceUpdate, TagsUpdate
 
 router = APIRouter(prefix="/api/experiences", tags=["experiences"])
@@ -159,14 +160,26 @@ def update_experience(id: str, body: ExperienceUpdate, user_id: UserId, db: Db) 
         setattr(exp, attr, after[api])
     exp.updated_at = utcnow()
     in_experience = FieldProvenance.experience_id == id
-    db.execute(delete(FieldProvenance).where(in_experience, FieldProvenance.field.in_(plan["drop"])))
-    # An edited field is user input now; its numbers no longer need confirmation.
-    db.execute(delete(NumericClaim).where(NumericClaim.experience_id == id, NumericClaim.field.in_(plan["drop"])))
-    db.execute(
-        update(FieldProvenance).where(in_experience, FieldProvenance.field.in_(plan["confirm"])).values(confirmed_at=utcnow())
-    )
+    if plan["drop"]:
+        db.execute(delete(FieldProvenance).where(in_experience, FieldProvenance.field.in_(plan["drop"])))
+    _drop_removed_claims(db, id, after)
+    if plan["confirm"]:
+        confirmed = in_experience, FieldProvenance.field.in_(plan["confirm"])
+        db.execute(update(FieldProvenance).where(*confirmed).values(confirmed_at=utcnow()))
     db.commit()
     return _out(db, exp)
+
+
+# A number the user took out needs no confirmation. One that is still in the field, or in a story, does.
+def _drop_removed_claims(db: Db, id: str, after: dict[str, str | None]) -> None:
+    claims = db.scalars(select(NumericClaim).where(NumericClaim.experience_id == id)).all()
+    if not claims:
+        return
+    stories = db.scalars(select(Story).where(Story.experience_id == id)).all()
+    copies = [text or "" for s in stories for text in (s.situation, s.actions, s.results)]
+    for c in claims:
+        if unsupported_numbers(c.claim, [after[c.field] or "", *copies]):
+            db.delete(c)
 
 
 @router.delete("/{id}", status_code=204)
@@ -180,17 +193,9 @@ def delete_experience(id: str, user_id: UserId, db: Db) -> None:
 def update_tags(id: str, body: TagsUpdate, user_id: UserId, db: Db) -> ExperienceOut:
     exp = _owned(db, user_id, id)
     here = ExperienceTag.experience_id == id
-    names = list(db.scalars(select(ExperienceTag.name).where(here)))
-    important = set(body.important)
-    db.execute(
-        update(ExperienceTag).where(here, ExperienceTag.name.in_([n for n in names if n in important])).values(important=True)
-    )
-    db.execute(
-        update(ExperienceTag)
-        .where(here, ExperienceTag.name.in_([n for n in names if n not in important]))
-        .values(important=False)
-    )
-    db.execute(delete(ExperienceTag).where(here, ExperienceTag.name.in_(body.remove)))
+    db.execute(update(ExperienceTag).where(here).values(important=ExperienceTag.name.in_(body.important)))
+    if body.remove:
+        db.execute(delete(ExperienceTag).where(here, ExperienceTag.name.in_(body.remove)))
     add = normalize_tags(body.add.split(","))
     if add:
         db.execute(insert(ExperienceTag).values([{"experience_id": id, **t} for t in add]).on_conflict_do_nothing())

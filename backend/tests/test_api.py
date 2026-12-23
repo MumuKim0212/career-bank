@@ -1,5 +1,6 @@
 from sqlalchemy import select, text
 
+from app.config import settings
 from app.models import Experience, FieldProvenance, NumericClaim, User
 from tests.conftest import sign_in
 
@@ -77,9 +78,17 @@ def test_editing_an_ai_field_drops_its_provenance_and_claims_and_confirm_keeps_t
     assert list(prov) == ["results"] and prov["results"] is not None  # role edited -> dropped, results confirmed
     assert db.scalar(select(NumericClaim)) is not None  # results was not edited
 
-    client.put(f"/api/experiences/{exp['id']}", json={"title": exp["title"], "role": "백엔드 개발", "results": "지연 절반"})
-    db.expire_all()
-    assert db.scalar(select(NumericClaim)) is None  # results edited -> its claims are gone
+    def save(results):
+        client.put(f"/api/experiences/{exp['id']}", json={"title": exp["title"], "role": "백엔드 개발", "results": results})
+        db.expire_all()
+        return [c["sentence"] for c in client.get("/api/claims").json()]
+
+    # Rewording does not confirm a number, and "130%" is another one. The claim goes once its number is gone.
+    assert save("지연 130% 증가. 지연을 30% 줄임") == ["지연을 30% 줄임"]
+    story = client.post(f"/api/experiences/{exp['id']}/stories", json={"angle": "협업", "results": "30% 줄임"}).json()
+    assert save("지연 절반") == [""]  # still in a story
+    client.delete(f"/api/stories/{story['id']}")
+    assert save("지연 130%") == []
 
 
 def test_tags(client, db):
@@ -110,22 +119,34 @@ def test_stories(client, db):
 
 def test_claims(client, db):
     sign_in(client, db)
-    exp = make_experience(client)
-    db.add_all([NumericClaim(experience_id=exp["id"], field="results", claim=c) for c in ("30%", "5명", "3배")])
+    exp = make_experience(client, actions="30% 목표", results="28%에서 30%로, 130명 중 5명이 3배")
+    story = client.post(f"/api/experiences/{exp['id']}/stories", json={"angle": "성과", "actions": "30%로 개선"}).json()
+    db.add_all([NumericClaim(experience_id=exp["id"], field="results", claim=c) for c in ("28%", "30%", "5명", "3배")])
     db.commit()
     ids = {c["claim"]: c["id"] for c in client.get("/api/claims").json()}
-    res = client.put(
-        "/api/claims",
-        json=[
-            {"id": ids["30%"], "status": "exact_value", "exactValue": "28%"},
-            {"id": ids["5명"], "status": "correct", "exactValue": "ignored"},
-            {"id": ids["3배"], "status": "exact_value"},  # no value -> skipped
-        ],
-    )
-    assert res.status_code == 204
+    answers = [
+        {"id": ids["28%"], "status": "exact_value", "exactValue": "25%"},
+        {"id": ids["30%"], "status": "exact_value", "exactValue": "28%"},
+        {"id": ids["5명"], "status": "correct", "exactValue": "ignored"},
+        {"id": ids["3배"], "status": "exact_value"},  # no value -> skipped
+    ]
+    mine = client.cookies.get(settings.session_cookie)
+    client.cookies.clear()
+    sign_in(client, db, "b@example.com")
+    assert client.put("/api/claims", json=answers).status_code == 204  # someone else's claims: nothing changes
+    client.cookies.clear()
+    client.cookies.set(settings.session_cookie, mine)
+    assert {c["status"] for c in client.get("/api/claims").json()} == {"unconfirmed"}
+
+    assert client.put("/api/claims", json=answers).status_code == 204
     got = {c["claim"]: (c["status"], c["exactValue"]) for c in client.get("/api/claims").json()}
-    assert got == {"30%": ("exact_value", "28%"), "5명": ("correct", None), "3배": ("unconfirmed", None)}
-    assert client.put("/api/claims", json=[{"id": ids["30%"], "status": "bogus"}]).status_code == 422
+    assert got == {"5명": ("correct", None), "3배": ("unconfirmed", None)}
+    # Exact values are in the text now. Other fields keep their number: only the claim's own field had it unconfirmed.
+    after = client.get(f"/api/experiences/{exp['id']}").json()
+    assert (after["actions"], after["results"]) == ("30% 목표", "25%에서 28%로, 130명 중 5명이 3배")
+    assert after["updatedAt"] != exp["updatedAt"]
+    assert client.get(f"/api/stories/{story['id']}").json()["actions"] == "28%로 개선"
+    assert client.put("/api/claims", json=[{"id": ids["5명"], "status": "bogus"}]).status_code == 422
 
 
 def test_cover_letter_decisions_and_completion(client, db):
