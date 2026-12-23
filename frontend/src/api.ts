@@ -118,6 +118,7 @@ export type CoverLetter = {
     | null;
 };
 export type Guide = Record<"type" | "asks" | "flow" | "tip" | "avoid", string>;
+export type Unused = { name: string; experiences: { id: string; title: string }[] };
 export type CoverPending = {
   status: "running" | "choose" | "answer" | "done" | "failed";
   choice: {

@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { Link, useParams } from "react-router";
-import { type CoverLetter, type CoverPending, type Decision, api, useAction, useApi } from "../api";
+import { type CoverLetter, type CoverPending, type Decision, type Unused, api, useAction, useApi } from "../api";
 import { UNITS, charCount, missingChars } from "../count";
 import { Failed, Field, Loaded, Steps, Waiting, submit } from "../ui";
 import { STEPS } from "./cover-letters";
@@ -181,6 +181,7 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
         </p>
       )}
       <Flagged cover={cover} path={path} />
+      <UnusedKeywords path={path} />
       <div className="card">
         <p>
           {cover.completedAt
@@ -198,6 +199,29 @@ function Result({ cover, content, path }: { cover: CoverLetter; content: string;
         <Failed error={complete.error} />
       </div>
     </div>
+  );
+}
+
+function UnusedKeywords({ path }: { path: string }) {
+  const unused = useApi<Unused[]>(`${path}/unused`).data ?? [];
+  if (unused.length === 0) return null;
+  return (
+    <section className="card">
+      <h2>답변에 안 쓴 역량</h2>
+      <p>공고가 찾는 역량이고 내 경험에도 있지만, 답변에는 나오지 않습니다.</p>
+      <ul className="plain-list">
+        {unused.map((u) => (
+          <li key={u.name}>
+            <b>{u.name}</b>
+            {u.experiences.map((e) => (
+              <Link key={e.id} to={`/experiences/${e.id}`}>
+                {e.title}
+              </Link>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
