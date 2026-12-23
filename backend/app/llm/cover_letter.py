@@ -10,6 +10,7 @@ from sqlalchemy import select, update
 
 from app.db import SessionLocal
 from app.lib.cover_letter import apply_claims
+from app.lib.evidence import evidence_sentence
 from app.llm.checkpointer import get_checkpointer
 from app.llm.model import MODEL_NAME, get_model
 from app.llm.prompts import (
@@ -42,6 +43,11 @@ class State(TypedDict, total=False):
     followUp: list[dict]
     content: str
     verification: list[dict]
+
+
+# The text a recommendation may quote: what happened, without the header or keywords.
+def _facts(*fields: str | None) -> str:
+    return "\n".join(f for f in fields if f)
 
 
 def _line(label: str, v: str | None) -> str:
@@ -80,13 +86,15 @@ def load_candidates(user_id: str) -> list[Item]:
             + _line("역할", masked("role"))
         )
         body = _line("문제·배경", masked("situation")) + _line("한 일", masked("actions")) + _line("결과", masked("results"))
-        out.append({"id": f"E:{e.id}", "label": e.title, "text": header + body + _line("키워드", keywords)})
+        facts = _facts(masked("situation"), masked("actions"), masked("results"))
+        out.append({"id": f"E:{e.id}", "label": e.title, "text": header + body + _line("키워드", keywords), "facts": facts})
         for s in stories:
             if s.experience_id != e.id:
                 continue
             body = _line("문제·배경", s.situation) + _line("한 일", s.actions) + _line("결과", s.results)
             text = header + _line("어필 방향", s.angle) + body + _line("맞는 문항", s.best_for)
-            out.append({"id": f"S:{s.id}", "label": f"{e.title} — {s.angle}", "text": text})
+            facts = _facts(s.situation, s.actions, s.results)
+            out.append({"id": f"S:{s.id}", "label": f"{e.title} — {s.angle}", "text": text, "facts": facts})
     return out
 
 
@@ -123,8 +131,11 @@ def _recommend(s: State) -> State:
         {"id": id, "reason": p.reason, "requirements": [r for r in p.requirements if r in s["requirements"]]}
         for p in out.picks
         if (id := resolve(p.id))
-    ]
-    return {"picks": picks[:3]}
+    ][:3]
+    facts = {c["id"]: c.get("facts", "") for c in s["candidates"]}  # missing in threads started before it was kept
+    for p in picks:
+        p["evidence"] = evidence_sentence(facts[p["id"]], [s["question"], *p["requirements"], p["reason"]])
+    return {"picks": picks}
 
 
 def _choose(s: State) -> State:

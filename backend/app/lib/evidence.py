@@ -1,4 +1,4 @@
-"""Finds the sentence of an experience that is closest to the question and the job requirements. No LLM."""
+"""Finds the sentence of an experience that is closest to a recommendation. No LLM."""
 
 import re
 

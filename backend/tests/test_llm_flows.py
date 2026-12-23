@@ -118,7 +118,7 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     exp = cover_setup(db, user)
     llm.queue("Analyzed", {"requirements": [" DB 튜닝 ", ""]})
     picks = [
-        {"id": f"[{exp.id}]", "reason": "성능을 개선함", "requirements": ["DB 튜닝", "없는 요구"]},
+        {"id": f"[{exp.id}]", "reason": "인덱스로 개선함", "requirements": ["DB 튜닝", "없는 요구"]},
         {"id": "E:unknown", "reason": "x", "requirements": []},
     ]
     llm.queue("Recommended", {"picks": picks})
@@ -126,7 +126,9 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     url = f"/api/cover-letters/{res.json()['id']}"
     pending = client.get(f"{url}/pending").json()
     assert pending["status"] == "choose"
-    assert pending["choice"]["picks"] == [{"id": f"E:{exp.id}", "reason": "성능을 개선함", "requirements": ["DB 튜닝"]}]
+    assert pending["choice"]["picks"] == [
+        {"id": f"E:{exp.id}", "reason": "인덱스로 개선함", "requirements": ["DB 튜닝"], "evidence": "인덱스를 추가했다"}
+    ]
     assert [o["label"] for o in pending["choice"]["options"]] == ["주문 API 개선", "주문 API 개선 — 협업"]  # no draft story
     candidates = llm.calls[-1][1][1][1]
     assert "(미확인 수치) 빨라졌다" in candidates and "40%" not in candidates
