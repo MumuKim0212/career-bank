@@ -591,6 +591,16 @@ body {
   background: var(--color-selected);
 }
 
+:is(body,div).v2app>main .ai-consent p {
+  margin: 4px 0 0 22px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.ai-consent {
+  margin-top: 18px;
+}
+
 :is(body,div).v2app>main .card>.decline {
   margin: 14px 0 0;
   font-size: 12px;
