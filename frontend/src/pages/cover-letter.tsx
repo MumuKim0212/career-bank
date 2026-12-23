@@ -209,7 +209,7 @@ function UnusedKeywords({ path }: { path: string }) {
     <section className="card">
       <h2>답변에 안 쓴 역량</h2>
       <p>공고가 찾는 역량이고 내 경험에도 있지만, 답변에는 나오지 않습니다.</p>
-      <ul className="plain-list">
+      <ul className="plain-list unused">
         {unused.map((u) => (
           <li key={u.name}>
             <b>{u.name}</b>
