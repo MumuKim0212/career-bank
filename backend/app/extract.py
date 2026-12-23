@@ -3,6 +3,7 @@
 import io
 import logging
 import threading
+import zipfile
 
 import mammoth
 import pypdfium2
@@ -12,6 +13,7 @@ from app.schemas import MAX_SOURCE
 log = logging.getLogger(__name__)
 
 MAX_FILE = 5 * 1024 * 1024
+MAX_UNZIPPED = 10 * 1024 * 1024
 
 _pdfium = threading.Lock()  # PDFium is not thread-safe
 
@@ -25,6 +27,17 @@ def _pdf(data: bytes) -> str:
         return "\n".join(page.get_textpage().get_text_bounded() for page in doc)
 
 
+# mammoth holds the document in about 65 times the memory of its XML, so an upload of a few KB could fill the server's.
+# Every entry counts, as any name can hold the document. Entities would unfold only later, while the XML is parsed.
+def _docx(data: bytes) -> str:
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        entries = z.infolist()
+        too_big = sum(e.file_size for e in entries) > MAX_UNZIPPED
+        if too_big or any(b"<!ENTITY" in z.read(e).replace(b"\0", b"") for e in entries):  # without NUL: UTF-16
+            raise ExtractError("문서가 너무 큽니다. 필요한 내용을 복사해 붙여 넣어 주세요.")
+    return mammoth.extract_raw_text(io.BytesIO(data)).value
+
+
 def extract_text(name: str, data: bytes) -> str:
     if not data:
         raise ExtractError("파일을 선택하세요.")
@@ -35,7 +48,7 @@ def extract_text(name: str, data: bytes) -> str:
         if ext == "pdf":
             text = _pdf(data)
         elif ext == "docx":
-            text = mammoth.extract_raw_text(io.BytesIO(data)).value
+            text = _docx(data)
         elif ext in ("txt", "md"):
             text = data.decode("utf-8-sig", errors="replace")
         else:
