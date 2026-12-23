@@ -122,7 +122,7 @@ export type Unused = { name: string; experiences: { id: string; title: string }[
 export type CoverPending = {
   status: "running" | "choose" | "answer" | "done" | "failed";
   choice: {
-    picks: { id: string; reason: string; requirements?: string[] }[];
+    picks: { id: string; reason: string; requirements?: string[]; evidence?: string | null }[];
     options: { id: string; label: string }[];
     requirements?: string[];
   } | null;

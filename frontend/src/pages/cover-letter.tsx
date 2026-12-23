@@ -100,6 +100,7 @@ function Choose({ choice, path }: { choice: NonNullable<CoverPending["choice"]>;
                     <span>
                       <b>{o.label}</b>
                       {pick && <small>추천 이유 · {pick.reason}</small>}
+                      {pick?.evidence && <small>관련 문장 · “{pick.evidence}”</small>}
                       {!!pick?.requirements?.length && <small>연결 역량 · {pick.requirements.join(" · ")}</small>}
                     </span>
                   </label>
