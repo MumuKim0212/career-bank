@@ -1,15 +1,94 @@
-# career-db
+# career-bank
 
-내 경력을 경험 단위로 정리해 두고, 자소서 문항마다 근거가 있는 답변 초안으로 다시 쓰는 서비스.
+내 경력을 경험 단위로 정리해 두고, 자소서 문항마다 **원문 근거가 확인되는** 답변 초안을 만드는 서비스입니다. 화면에 보이는 서비스 이름은 career-db입니다.
 
-- 기획서: [docs/proposal.md](docs/proposal.md)
-- 구현 계획: [docs/plans/implementation-plan.md](docs/plans/implementation-plan.md)
-- 진행 상황: [docs/progress.md](docs/progress.md)
-- 전환 절차: [docs/cutover.md](docs/cutover.md)
-- 디자인 시스템: [DESIGN.md](DESIGN.md)
+## 풀려는 문제
+
+- 취업 준비 때마다 경력을 다시 떠올리고, 비슷한 경험을 문항에 맞춰 매번 고쳐 쓰게 됩니다.
+- AI에게 맡기면 하지 않은 일이 추측으로 끼어듭니다. 수치 변조, 역할 부풀림, 없는 결과가 대표적입니다.
+
+## 동작
+
+경력은 이력서(PDF, DOCX, TXT)나 직접 쓴 글에서 AI가 경험 단위로 나눕니다(분해 → 추가 질문 → 저장). 자소서는 아래 LangGraph 그래프로 씁니다.
+
+```mermaid
+flowchart LR
+  A[공고 분석] --> B[경험 추천] --> C([경험 선택]) --> D[추가 질문] --> E([질문 답변]) --> F[답변 생성] --> G[문장 검증] --> H[저장]
+```
+
+둥근 칸에서는 실행을 멈추고(`interrupt`) 사용자를 기다립니다. 단계마다 상태를 PostgreSQL 체크포인트에 저장해, 실패하면 그 단계부터 다시 실행합니다(총 3회까지).
+
+### 문장 검증
+
+```mermaid
+flowchart LR
+  S[생성한 답변] --> V[LLM: 사실 주장마다<br/>원문 구절 인용]
+  V -->|주장이 있음| C{코드: 인용이<br/>원문에 있는가}
+  V -->|주장이 비어 있음| R{LLM: 빠진 사실이<br/>있는가}
+  C -->|있음| OK[근거 있음]
+  C -->|없음| NG[근거 없음 표시]
+  R -->|없음| OK
+  R -->|있음| NG
+```
+
+근거 없음으로 표시한 문장은 사용자가 삭제, 근거 추가, 유지 중에서 고릅니다.
+
+## 설계 판단
+
+- **인용 대조는 코드로 합니다.** 모델이 근거가 있다고 답해도 인용문이 원문에 없으면 근거 없음입니다.
+- **숫자와 기술명 대조만으로는 부족합니다.** 코드 검사만으로는(손으로 판정) 지어낸 문장 37개 중 12개만 잡혔고, 역할 부풀림과 없는 결과는 하나도 잡지 못했습니다.
+- **AI가 원문에 없이 만든 수치는 사용자가 확인하기 전까지 자소서 생성에 쓰지 않습니다.**
+- **빈 주장을 그대로 통과시키지 않습니다.** 모델이 근거를 못 찾은 문장의 주장을 비워 두는 실패가 있어, 2차 분류를 더했습니다.
+
+## 검증 성능
+
+가상 경력으로 만든 문장을 서비스와 같은 경로로 10회 검증한 결과입니다(`gemini-3.5-flash-lite`, 2026-12-23). 데이터와 회차별 결과는 [evals/verification](evals/verification/README.md)에 있습니다.
+
+| 평가셋 | 지어낸 문장 탐지 (최소 / 중앙 / 최대) | 사실 문장 오탐 (최소 / 중앙 / 최대) |
+|---|---|---|
+| 73문장 | 35 / 35 / 35 (37개 중) | 0 / 2 / 4 (36개 중) |
+| 추가 32문장 (교차 날조, 추천 이유 날조) | 17 / 20 / 20 (20개 중) | 0 / 3 / 4 (12개 중) |
+
+**한계**
+
+- 가상 데이터로만 측정했고, 원문과 지어낸 문장을 같은 사람이 썼습니다. 실제 사용자 검증은 아직입니다.
+- 파생 계산을 과장한 문장 1개와 팀 성과를 본인 성과로 쓴 문장 1개는 10회 모두 놓쳤습니다.
+- 서버 한 프로세스를 전제로 합니다(실행 중 여부를 메모리에 둡니다).
+
+## 개인정보와 보호 장치
+
+- 모델에 보내기 전에 국내 형식의 전화번호와 이메일을 가립니다. 이름과 주소는 그대로 전송되며, 처리방침에 밝힙니다.
+- 모든 조회와 수정은 로그인한 사용자의 데이터로 제한합니다. 관리자는 문제 확인을 위해 이력서와 자소서 본문을 볼 수 있습니다.
+- 계정을 삭제하면 LangGraph 체크포인트까지 지웁니다.
+- 사용자별 하루 AI 호출 한도와 동시 실행 제한이 있고, 압축을 풀면 지나치게 커지는 DOCX는 거절합니다.
+
+## 구성
+
+| 영역 | 기술 |
+|---|---|
+| 백엔드 | Python, FastAPI, LangGraph, SQLAlchemy, Alembic |
+| 프런트 | React, TypeScript, Vite |
+| 모델 | Gemini |
+| 데이터 | PostgreSQL (Neon) |
+| 배포 | Cloudflare Workers(프런트), 미니PC Docker + Cloudflare Tunnel(백엔드) |
+
+```
+backend/            API, LLM 그래프(app/llm), 테스트
+frontend/           React SPA
+design/             공용 스타일 (기준은 DESIGN.md)
+evals/verification/ 문장 검증 평가셋, 실행기, 결과
+docs/               기획서, LLM 명세, 지연 시간 측정
+```
 
 ## 실행
 
-백엔드는 [backend/README.md](backend/README.md), 프론트는 [frontend/README.md](frontend/README.md)를 본다. 이전 Next.js 앱은 `legacy/nextjs` 브랜치에 있다.
+[backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md)를 봅니다. Gemini API 키와 Google OAuth 클라이언트가 필요합니다.
 
-검증 평가셋은 [evals/verification/README.md](evals/verification/README.md)를 본다.
+## 문서
+
+- [기획서](docs/proposal.md): 문제, 범위, 검증 방식을 정한 근거
+- [LLM 흐름 명세](docs/llm-spec.md)
+- [응답 지연 측정과 개선](docs/records/latency.md)
+- [디자인 시스템](DESIGN.md)
+
+이전 Next.js 버전은 `legacy/nextjs` 브랜치에 있습니다.

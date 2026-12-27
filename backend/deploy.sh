@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Update and restart the backend on the mini PC: ./deploy.sh
-# Existing DB: run `alembic stamp 0001` once first (docs/cutover.md, step 5).
+# Existing DB: run `alembic stamp 0001` once first.
 set -euo pipefail
 cd "$(dirname "$0")"
 

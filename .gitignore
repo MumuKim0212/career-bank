@@ -45,3 +45,9 @@ next-env.d.ts
 
 # local test samples (personal resumes etc.)
 docs/samples/
+
+# working notes, kept on this PC only
+/docs/progress.md
+/docs/cutover.md
+/docs/plans/
+/docs/records/evidence-review.md

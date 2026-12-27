@@ -81,8 +81,6 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 | 검증 | `verify-v3` | `backend/app/llm/prompts.py` | 문장별 주장 |
 | 빈 주장 분류 | (verify-v3에 포함) | `backend/app/llm/prompts.py` | 문장별 사실 여부 |
 
-전후 비교 결과는 [progress.md](progress.md)의 "프롬프트 비교 결과"에 있다.
-
 ## API (LLM 흐름)
 
 모든 응답은 camelCase JSON이다. LLM을 부르는 요청은 바로 응답하고 처리는 뒤에서 이어진다. 화면은 상태가 `running`이 아닐 때까지 조회한다(재시도까지 겹치면 Cloudflare의 응답 대기 제한을 넘을 수 있다).
