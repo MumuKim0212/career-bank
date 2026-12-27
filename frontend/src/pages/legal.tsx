@@ -109,7 +109,7 @@ export function TermsPage() {
       <PageHead title="이용약관">시행일 {EFFECTIVE}</PageHead>
       <Section title="서비스">
         <p>
-          career-db는 경력을 정리하고 자기소개서 초안을 만드는 도구입니다. 개인이 무료로 시험 운영하며, 기능이 바뀌거나 서비스가
+          career-bank는 경력을 정리하고 자기소개서 초안을 만드는 도구입니다. 개인이 무료로 시험 운영하며, 기능이 바뀌거나 서비스가
           중단될 수 있습니다. 중단할 때는 데이터를 옮길 수 있도록 미리 알립니다.
         </p>
       </Section>

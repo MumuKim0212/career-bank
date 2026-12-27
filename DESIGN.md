@@ -1,4 +1,4 @@
-# Design — career-db
+# Design — career-bank
 
 잠긴 디자인 시스템입니다. 화면은 이 문서를 따르고, 바꿀 때는 이 문서부터 고칩니다.
 색, 폰트, 모션, 레이아웃 값은 [design/tokens.css](design/tokens.css)가 기준이며 이 문서에 값을 복사하지 않습니다.
@@ -31,7 +31,7 @@
 ## Typography
 - 본문 13~15px, 섹션 제목 18px, 페이지 제목 28~30px, 홈 제목 38px(모바일 30px).
 - **글자 최소 크기 12px.** 한글은 11px 이하에서 읽기 어렵다.
-- 영어 대문자 eyebrow(`CAREER DB`, `MY PAGE` 같은 위 라벨)와 `01 ·` 번호 라벨은 쓰지 않는다. 한국어 UI에는 한국어 제목과 한 줄 설명으로 충분하다.
+- 영어 대문자 eyebrow(`CAREER BANK`, `MY PAGE` 같은 위 라벨)와 `01 ·` 번호 라벨은 쓰지 않는다. 한국어 UI에는 한국어 제목과 한 줄 설명으로 충분하다.
 - 제목은 이탤릭을 쓰지 않는다. 강조는 굵기와 색으로 한다.
 
 ## Components

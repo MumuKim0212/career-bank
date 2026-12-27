@@ -1,6 +1,6 @@
 # Production on the mini PC. The port is open on localhost only: the host's cloudflared (/etc/cloudflared/config.yml) forwards to it.
 # Settings come from .env next to this file (see .env.example).
-name: career-db
+name: career-bank
 
 services:
   api:

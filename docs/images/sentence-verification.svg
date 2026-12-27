@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 308" width="784" height="308" role="img" aria-labelledby="sentence-verification-title sentence-verification-desc" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<title id="sentence-verification-title">문장 검증 흐름</title>
+<desc id="sentence-verification-desc">LLM이 사실 주장마다 원문 구절을 인용하면 코드가 원문과 대조하고, 주장이 비어 있는 문장은 LLM이 빠진 사실이 있는지 다시 판정한다.</desc>
+<defs><marker id="sentence-verification-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5f675f"/></marker></defs>
+<rect width="784" height="308" fill="#f5f7f3"/>
+<path d="M112,152 L140,152" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#sentence-verification-arrow)"/>
+<path d="M220,120 L220,64 Q220,56 228,56 L336,56" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#sentence-verification-arrow)"/>
+<path d="M220,184 L220,240 Q220,248 228,248 L336,248" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#sentence-verification-arrow)"/>
+<path d="M528,56 L716,56 Q724,56 724,64 L724,128" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#sentence-verification-arrow)"/>
+<path d="M528,248 L716,248 Q724,248 724,240 L724,176" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#sentence-verification-arrow)"/>
+<path d="M432,104 L432,132 Q432,140 440,140 L552,140" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#sentence-verification-arrow)"/>
+<path d="M432,200 L432,172 Q432,164 440,164 L552,164" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#sentence-verification-arrow)"/>
+<rect x="244" y="32" width="64" height="16" rx="2" fill="#f5f7f3"/><text x="276" y="44" font-size="12" font-weight="500" fill="#5d675e" text-anchor="middle">주장 있음</text>
+<rect x="244" y="224" width="64" height="16" rx="2" fill="#f5f7f3"/><text x="276" y="236" font-size="12" font-weight="500" fill="#5d675e" text-anchor="middle">주장 없음</text>
+<rect x="608" y="32" width="32" height="16" rx="2" fill="#f5f7f3"/><text x="624" y="44" font-size="12" font-weight="500" fill="#5d675e" text-anchor="middle">있음</text>
+<rect x="608" y="224" width="32" height="16" rx="2" fill="#f5f7f3"/><text x="624" y="236" font-size="12" font-weight="500" fill="#5d675e" text-anchor="middle">없음</text>
+<rect x="476" y="116" width="32" height="16" rx="2" fill="#f5f7f3"/><text x="492" y="128" font-size="12" font-weight="500" fill="#5d675e" text-anchor="middle">없음</text>
+<rect x="476" y="172" width="32" height="16" rx="2" fill="#f5f7f3"/><text x="492" y="184" font-size="12" font-weight="500" fill="#5d675e" text-anchor="middle">있음</text>
+<rect x="8" y="128" width="104" height="48" rx="24" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="60" y="157" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">생성한 답변</text>
+<rect x="140" y="120" width="160" height="64" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="220" y="148" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">주장과 인용 추출</text><text x="220" y="168" font-size="12" font-weight="400" fill="#5d675e" text-anchor="middle">LLM · 원문 구절 인용</text>
+<polygon points="432,8 528,56 432,104 336,56" fill="#edf3ed" stroke="#3d7254" stroke-width="1.2"/><text x="432" y="48" font-size="12" font-weight="500" fill="#3d7254" text-anchor="middle">코드</text><text x="432" y="70" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">인용이 원문에 있는가</text>
+<polygon points="432,200 528,248 432,296 336,248" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="432" y="240" font-size="12" font-weight="500" fill="#5d675e" text-anchor="middle">LLM</text><text x="432" y="262" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">빠진 사실이 있는가</text>
+<rect x="552" y="124" width="120" height="56" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="612" y="157" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">근거 없음 표시</text>
+<rect x="696" y="128" width="76" height="48" rx="24" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="734" y="157" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">근거 있음</text>
+</svg>

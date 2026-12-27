@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" role="img" aria-labelledby="cover-letter-flow-title cover-letter-flow-desc" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<title id="cover-letter-flow-title">자소서 작성 흐름</title>
+<desc id="cover-letter-flow-desc">공고 분석, 경험 추천, 경험 선택, 추가 질문, 질문 답변, 답변 생성, 문장 검증, 저장의 순서로 진행하며 경험 선택과 질문 답변에서 사용자를 기다린다.</desc>
+<defs><marker id="cover-letter-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5f675f"/></marker></defs>
+<rect width="720" height="176" fill="#f5f7f3"/>
+<path d="M156,40 L196,40" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#cover-letter-flow-arrow)"/>
+<path d="M340,40 L380,40" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#cover-letter-flow-arrow)"/>
+<path d="M524,40 L564,40" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#cover-letter-flow-arrow)"/>
+<path d="M156,136 L196,136" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#cover-letter-flow-arrow)"/>
+<path d="M340,136 L380,136" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#cover-letter-flow-arrow)"/>
+<path d="M524,136 L564,136" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#cover-letter-flow-arrow)"/>
+<path d="M636,68 L636,80 Q636,88 628,88 L92,88 Q84,88 84,96 L84,108" fill="none" stroke="#5f675f" stroke-width="1.2" marker-end="url(#cover-letter-flow-arrow)"/>
+<rect x="12" y="12" width="144" height="56" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="84" y="45" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">공고 분석</text>
+<rect x="196" y="12" width="144" height="56" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="268" y="45" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">경험 추천</text>
+<rect x="380" y="12" width="144" height="56" rx="6" fill="#edf3ed" stroke="#3d7254" stroke-width="1.2"/><text x="452" y="36" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">경험 선택</text><text x="452" y="56" font-size="12" font-weight="400" fill="#3d7254" text-anchor="middle">사용자 대기</text>
+<rect x="564" y="12" width="144" height="56" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="636" y="45" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">추가 질문</text>
+<rect x="12" y="108" width="144" height="56" rx="6" fill="#edf3ed" stroke="#3d7254" stroke-width="1.2"/><text x="84" y="132" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">질문 답변</text><text x="84" y="152" font-size="12" font-weight="400" fill="#3d7254" text-anchor="middle">사용자 대기</text>
+<rect x="196" y="108" width="144" height="56" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="268" y="141" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">답변 생성</text>
+<rect x="380" y="108" width="144" height="56" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="452" y="141" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">문장 검증</text>
+<rect x="564" y="108" width="144" height="56" rx="6" fill="#ffffff" stroke="#202721" stroke-width="1.2"/><text x="636" y="141" font-size="14" font-weight="600" fill="#202721" text-anchor="middle">저장</text>
+</svg>
