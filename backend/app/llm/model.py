@@ -44,7 +44,6 @@ def _record(metadata: dict, model: str, started: float, usage: dict | None = Non
         "step": metadata["langgraph_node"],
         "model": model,
         "ms": round((monotonic() - started) * 1000),
-        "estimated": bool(settings.google_gemini_base_url),
         "error": error,
     }
     if usage:
@@ -82,7 +81,6 @@ def get_model(name: str | None = None) -> BaseChatModel:
         model=name or current_model(),
         temperature=0,
         google_api_key=settings.google_api_key,
-        base_url=settings.google_gemini_base_url or None,
         max_retries=1,
         timeout=60,
     )

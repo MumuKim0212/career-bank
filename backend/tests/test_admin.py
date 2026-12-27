@@ -30,7 +30,7 @@ def add_user(db, email="b@example.com", **fields) -> str:
 
 def call(uid, **fields):
     usage = {"input_tokens": 1000, "output_tokens": 100, "cost_usd": 0.001}
-    return AiCall(**{"user_id": uid, "step": "generate", "model": "m", "ms": 200, "estimated": False, **usage, **fields})
+    return AiCall(**{"user_id": uid, "step": "generate", "model": "m", "ms": 200, **usage, **fields})
 
 
 def test_error_history_shows_what_is_still_failing_without_the_texts(client, db, admin):
@@ -109,15 +109,15 @@ def test_days_change_at_midnight_in_korea(client, db, admin):
 
 def test_usage_by_step_and_user(client, db, admin):
     failed = {"error": "429", "input_tokens": None, "output_tokens": None, "cost_usd": None}
-    db.add_all([call(admin), call(admin, ms=400, **failed), call(add_user(db), step="verify", estimated=True)])
+    db.add_all([call(admin), call(admin, ms=400, **failed), call(add_user(db), step="verify")])
     db.commit()
     body = client.get("/api/admin/usage").json()
     generate, verify = body["steps"]
     expected = {"calls": 2, "failed": 1, "inputTokens": 1000, "outputTokens": 100, "avgMs": 300, "costUsd": 0.001}
-    assert generate == {"name": "generate", "estimated": False, **expected}
-    assert (verify["name"], verify["estimated"]) == ("verify", True)
+    assert generate == {"name": "generate", **expected}
+    assert verify["name"] == "verify"
     assert [u["name"] for u in body["users"]] == ["admin@example.com", "b@example.com"]
-    assert (body["days"][-1]["calls"], body["days"][-1]["estimated"]) == (3, True)
+    assert body["days"][-1]["calls"] == 3
 
     db.add(call(admin, cost_usd=None))  # a model without a known price: the sum would be too low
     db.commit()

@@ -15,7 +15,6 @@ class Settings(BaseSettings):
     google_redirect_uri: str = "http://localhost:8000/auth/google/callback"
 
     google_api_key: str = ""  # Gemini
-    google_gemini_base_url: str = ""  # gateway address; empty = Google directly
     llm_model: str = "gemini-3.5-flash-lite"
 
     admin_email: str = ""  # the one account that may open /admin; empty = nobody. Public: the privacy policy shows it

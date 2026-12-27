@@ -229,7 +229,6 @@ class AiCall(Base):
     output_tokens: Mapped[int | None] = mapped_column("outputTokens", Integer)
     ms: Mapped[int] = mapped_column(Integer, nullable=False)
     cost_usd: Mapped[float | None] = mapped_column("costUsd", Double)  # null = failed, or no price known for the model
-    estimated: Mapped[bool] = mapped_column(Boolean, nullable=False)  # through a gateway, which may bill differently
     error: Mapped[str | None] = mapped_column(Text)
 
 

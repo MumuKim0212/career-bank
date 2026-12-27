@@ -15,7 +15,7 @@ ID = "0b8f7a52-6c1e-4d7b-9a53-1f2e3d4c5b6a"
 def add_all_records(db, uid, **fields):
     db.add_all(
         [
-            AiCall(user_id=uid, step="generate", model="m", ms=1, estimated=False, **fields),
+            AiCall(user_id=uid, step="generate", model="m", ms=1, **fields),
             ErrorLog(user_id=uid, kind="import", target_id="s", error="TimeoutError", **fields),
             Visit(user_id=uid, path="/", ip="203.0.113.7", **fields),
         ]

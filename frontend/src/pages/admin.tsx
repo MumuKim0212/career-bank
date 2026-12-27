@@ -12,7 +12,6 @@ type Usage = {
   outputTokens: number;
   avgMs: number;
   costUsd: number | null;
-  estimated: boolean;
 };
 type Overview = {
   users: number;
@@ -84,11 +83,9 @@ const tabs = [
 const number = (n: number) => n.toLocaleString("ko-KR");
 // The API counts days in Korea, so times are shown there too.
 const when = (utc: string) => new Date(`${utc}Z`).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
-const cost = (u: Pick<Usage, "costUsd" | "estimated">) =>
-  u.costUsd === null ? "단가를 모르는 모델 포함" : `$${u.costUsd.toFixed(4)}${u.estimated ? " (추정)" : ""}`;
+const cost = (u: Pick<Usage, "costUsd">) => (u.costUsd === null ? "단가를 모르는 모델 포함" : `$${u.costUsd.toFixed(4)}`);
 const total = (days: Usage[]) => ({
   costUsd: days.some((d) => d.costUsd === null) ? null : days.reduce((sum, d) => sum + d.costUsd!, 0),
-  estimated: days.some((d) => d.estimated),
 });
 
 const callDays = (days: Usage[]) => (

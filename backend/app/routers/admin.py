@@ -44,7 +44,6 @@ class Usage(Api):
     output_tokens: int = 0
     avg_ms: int = 0
     cost_usd: float | None = 0  # null = a call was made with a model whose price is not known
-    estimated: bool = False  # at least one call went through a gateway
 
 
 def _usage(db: Db, key) -> dict[str, dict]:
@@ -59,7 +58,6 @@ def _usage(db: Db, key) -> dict[str, dict]:
             func.coalesce(func.sum(AiCall.output_tokens), 0).label("output_tokens"),
             cast(func.avg(AiCall.ms), Integer).label("avg_ms"),
             case((unpriced, None), else_=func.coalesce(func.sum(AiCall.cost_usd), 0)).label("cost_usd"),
-            func.bool_or(AiCall.estimated).label("estimated"),
         )
         .join(User, AiCall.user_id == User.id)
         .where(AiCall.created_at >= _since())

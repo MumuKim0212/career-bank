@@ -2,6 +2,7 @@
 
 import json
 import threading
+from functools import partial
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -40,7 +41,8 @@ def gemini(monkeypatch):
     server = HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.setattr(model.settings, "google_api_key", "test")
-    monkeypatch.setattr(model.settings, "google_gemini_base_url", f"http://127.0.0.1:{server.server_port}")
+    stand_in = partial(model._MaskedGemini, base_url=f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setattr(model, "_MaskedGemini", stand_in)
     monkeypatch.setattr(runner.time, "sleep", lambda _: None)
     yield state
     server.shutdown()
@@ -102,7 +104,7 @@ def test_a_call_inside_a_graph_is_recorded(gemini, client, db):
     uid = run_import(client, db)
     row = db.scalars(select(AiCall)).one()
     assert (row.user_id, row.step, row.model, row.error) == (uid, "decompose", "gemini-3.5-flash-lite", None)
-    assert (row.input_tokens, row.output_tokens, row.estimated) == (1000, 200, True)
+    assert (row.input_tokens, row.output_tokens) == (1000, 200)
     assert row.cost_usd == pytest.approx((600 * 0.30 + 400 * 0.03 + 200 * 2.50) / 1_000_000)
 
 
