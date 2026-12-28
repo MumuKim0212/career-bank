@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { type Claim, api, useAction, useApi } from "../api";
-import { Failed, Loaded, submit } from "../ui";
+import { Failed, Field, Loaded, Mark, Marked, PageHead, submit } from "../ui";
 
 const choices = [
   ["correct", "맞는 수치"],
@@ -19,29 +19,23 @@ export function ClaimsPage() {
       {(rows) => {
         const pending = rows.filter((c) => c.status === "unconfirmed").length;
         return (
-          <main className="claims-page">
-            <header className="claims-page-head">
-              <div>
-                <h1>수치 확인</h1>
-                <p>원문에 같은 표기가 없는 수치를 확인하세요. 확인 전인 수치는 자기소개서 생성에 사용되지 않습니다.</p>
-              </div>
-              {rows.length > 0 && <span className="claims-count">{pending ? `${pending}개 확인 필요` : "모두 확인했어요"}</span>}
-            </header>
+          <main>
+            <PageHead title="수치 확인">
+              원문에 같은 표기가 없는 수치를 확인하세요. 확인 전인 수치는 자기소개서 생성에 사용되지 않습니다.
+            </PageHead>
             {rows.length === 0 ? (
-              <section className="claims-empty">
-                <span className="claims-empty-mark">✓</span>
-                <h2>지금 확인할 수치가 없습니다</h2>
-                <p>
-                  AI 초안에 원문으로 확인되지 않은 수치가 생기면 이곳에서 검토할 수 있어요. 확인 전인 수치는 자소서에 반영되지
-                  않습니다.
-                </p>
-                <Link to="/experiences">
-                  경험 목록 보기 <span aria-hidden="true">↗</span>
-                </Link>
-              </section>
+              <div className="empty">
+                <h2>지금 확인할 수치가 없습니다.</h2>
+                <p>AI 초안에 원문으로 확인되지 않은 수치가 생기면 이곳에서 검토할 수 있습니다.</p>
+                <div className="actions">
+                  <Link className="button secondary" to="/experiences">
+                    경험 목록 보기
+                  </Link>
+                </div>
+              </div>
             ) : (
               <form
-                className="claims-review-form"
+                className="claims"
                 onSubmit={submit((form) =>
                   save.mutate(
                     rows.flatMap(({ id }) => {
@@ -51,13 +45,16 @@ export function ClaimsPage() {
                   ),
                 )}
               >
-                <div className="claims-review-list">
+                <div className="review">
+                  <header>
+                    <h2>{pending ? `${pending}개 확인 필요` : "모두 확인했습니다"}</h2>
+                  </header>
                   {rows.map((c) => (
-                    <ClaimCard key={c.id} claim={c} />
+                    <ClaimRow key={c.id} claim={c} />
                   ))}
                 </div>
                 <Failed error={save.error} />
-                <footer className="claims-review-footer">
+                <footer className="claims-foot">
                   <span role="status">{save.isSuccess ? "저장했습니다." : "저장하지 않은 선택은 적용되지 않습니다."}</span>
                   <button type="submit" disabled={save.isPending}>
                     검토 결과 저장
@@ -72,43 +69,42 @@ export function ClaimsPage() {
   );
 }
 
-function ClaimCard({ claim: c }: { claim: Claim }) {
+function ClaimRow({ claim: c }: { claim: Claim }) {
   const [decision, setDecision] = useState(c.status);
+  const open = c.status === "unconfirmed";
   return (
-    <article className="claim-review-card">
-      <header className="claim-review-head">
-        <div>
-          <span className="claim-review-label">검토할 경험</span>
-          <h2>{c.experienceTitle}</h2>
-        </div>
-        <span className="claim-review-status">{c.status === "unconfirmed" ? "확인 필요" : "검토 내용 있음"}</span>
-      </header>
-      <div className="claim-review-value">
-        <span>확인할 수치</span>
-        <strong>{c.claim}</strong>
-      </div>
-      <blockquote>{c.sentence ? <>&ldquo;{c.sentence}&rdquo;</> : "경험 글에는 이제 없는 수치입니다. 스토리에 남아 있을 수 있습니다."}</blockquote>
-      <fieldset>
-        <legend>이 수치를 어떻게 사용할까요?</legend>
-        <div className="claim-review-choices">
-          {choices.map(([value, label]) => (
-            <label className="claim-review-choice" key={value}>
-              <input
-                type="radio"
-                name={`s:${c.id}`}
-                value={value}
-                checked={decision === value}
-                onChange={() => setDecision(value)}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {decision === "exact_value" && (
-        <label className="claim-review-exact">
-          원문에 맞는 정확한 값. 저장하면 경험과 스토리에 있는 이 수치도 바뀝니다.
-          <input
+    <article className={open ? "claim is-bad" : "claim"}>
+      <Mark kind={open ? "bad" : "done"} label={open ? "확인 필요" : "검토함"} />
+      <div>
+        <blockquote>
+          {c.sentence ? (
+            <Marked text={c.sentence} numbers={[c.claim]} />
+          ) : (
+            "경험 글에는 이제 없는 수치입니다. 스토리에 남아 있을 수 있습니다."
+          )}
+        </blockquote>
+        <Link to={`/experiences/${c.experienceId}`}>{c.experienceTitle}</Link>
+        <fieldset>
+          <legend>{c.claim}, 이 수치를 어떻게 쓸까요?</legend>
+          <div className="choices">
+            {choices.map(([value, label]) => (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name={`s:${c.id}`}
+                  value={value}
+                  checked={decision === value}
+                  onChange={() => setDecision(value)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {decision === "exact_value" && (
+          <Field
+            label="원문에 맞는 정확한 값"
+            hint="저장하면 경험과 스토리에 있는 이 수치도 바뀝니다."
             name={`v:${c.id}`}
             defaultValue={c.exactValue ?? ""}
             placeholder="예: 76% 또는 1.8초 → 420ms"
@@ -116,8 +112,8 @@ function ClaimCard({ claim: c }: { claim: Claim }) {
             pattern=".*\S.*"
             required
           />
-        </label>
-      )}
+        )}
+      </div>
     </article>
   );
 }

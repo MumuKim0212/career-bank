@@ -22,7 +22,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 // The retention period is applied in backend/app/main.py (KEEP).
 export function PrivacyPage() {
   return (
-    <main className="legal">
+    <main>
       <PageHead title="개인정보처리방침">시행일 {EFFECTIVE}</PageHead>
       <Section title="수집하는 정보">
         <dl className="facts">
@@ -105,7 +105,7 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <main className="legal">
+    <main>
       <PageHead title="이용약관">시행일 {EFFECTIVE}</PageHead>
       <Section title="서비스">
         <p>

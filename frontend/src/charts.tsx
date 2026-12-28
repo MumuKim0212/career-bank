@@ -37,7 +37,7 @@ export function ItemBars({ title, items, max, empty }: { title: string; items: B
     <section className="card">
       <h2>{title}</h2>
       {items.length === 0 && <p>{empty}</p>}
-      <ul className="plain-list item-bars">
+      <ul className="item-bars">
         {items.map((i) => (
           <li key={i.name}>
             <div>

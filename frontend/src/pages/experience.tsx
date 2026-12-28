@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from "react-router";
 import { type Experience, type ExperienceField, type Story, api, useAction, useApi } from "../api";
-import { Failed, Field, Loaded, PageHead, submit } from "../ui";
+import { Failed, Field, Icon, Loaded, PageHead, submit } from "../ui";
 
 const FIELDS = ["title", "organization", "project", "startMonth", "endMonth", "role", "situation", "actions", "results"] as const;
 const read = (form: FormData) => ({ ...Object.fromEntries(FIELDS.map((f) => [f, form.get(f)])), confirm: form.getAll("confirm") });
@@ -16,7 +16,7 @@ export function NewExperiencePage() {
       <PageHead title="새 경험" back={["/experiences", "경험 목록"]}>
         제목만 있어도 저장할 수 있습니다. 나머지는 나중에 채워도 됩니다.
       </PageHead>
-      <form className="card narrow" onSubmit={submit(create.mutate)}>
+      <form className="narrow" onSubmit={submit(create.mutate)}>
         <ExperienceFields />
         <div className="form-actions">
           <button type="submit" disabled={create.isPending}>
@@ -46,12 +46,12 @@ function Detail({ exp }: { exp: Experience }) {
 
   return (
     <main>
-      <PageHead title={exp.title} back={["/experiences", "경험 목록"]}>
+      <PageHead title={exp.title} back={[`/experiences?id=${exp.id}`, "경험 목록"]}>
         {drafts.size > 0 ? `AI 초안 ${drafts.size}칸을 확인하거나 고쳐 주세요.` : "직접 한 일이 드러나게 적을수록 자소서에 쓰기 좋습니다."}
       </PageHead>
       <div className="two-col">
         {/* The key resets the fields to what the server stored after each save. */}
-        <form className="card" key={exp.updatedAt} onSubmit={submit(save.mutate)}>
+        <form key={exp.updatedAt} onSubmit={submit(save.mutate)}>
           <ExperienceFields values={exp} drafts={drafts} />
           <div className="form-actions">
             <button type="submit" disabled={save.isPending}>
@@ -61,7 +61,7 @@ function Detail({ exp }: { exp: Experience }) {
           </div>
           <Failed error={save.error} />
         </form>
-        <aside>
+        <aside className="side">
           <Stories experienceId={exp.id} />
           <Tags exp={exp} />
         </aside>
@@ -123,10 +123,10 @@ function ExperienceFields({ values, drafts = new Set() }: { values?: Experience;
 function Stories({ experienceId }: { experienceId: string }) {
   const stories = useApi<Story[]>(`/api/experiences/${experienceId}/stories`).data;
   return (
-    <section className="card">
+    <section>
       <h2>스토리</h2>
       {stories?.length === 0 && <p>같은 경험을 문제 해결, 협업처럼 다른 방향으로 정리해 둘 수 있습니다.</p>}
-      <ul className="plain-list">
+      <ul className="links">
         {stories?.map((s) => (
           <li key={s.id}>
             <Link to={`/stories/${s.id}`}>{s.angle}</Link>
@@ -134,7 +134,9 @@ function Stories({ experienceId }: { experienceId: string }) {
           </li>
         ))}
       </ul>
-      <Link to={`/experiences/${experienceId}/stories/new`}>+ 새 스토리</Link>
+      <Link className="button secondary" to={`/experiences/${experienceId}/stories/new`}>
+        <Icon name="plus" />새 스토리
+      </Link>
     </section>
   );
 }
@@ -148,12 +150,12 @@ function Tags({ exp }: { exp: Experience }) {
     }),
   );
   return (
-    <form className="card" key={JSON.stringify(exp.tags)} onSubmit={submit(save.mutate)}>
+    <form key={JSON.stringify(exp.tags)} onSubmit={submit(save.mutate)}>
       <h2>키워드</h2>
-      <ul className="plain-list">
+      <ul className="keywords">
         {exp.tags.map((t) => (
           <li key={t.name}>
-            <span className="tag-name">
+            <span>
               {t.name}
               <small>
                 {t.kind === "tech" ? "기술" : "자유"}

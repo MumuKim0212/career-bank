@@ -1,14 +1,15 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { api, useAction } from "../api";
 import { Failed, PageHead } from "../ui";
 
 export function ConsentPage() {
   const navigate = useNavigate();
+  const from = useLocation().state?.from ?? "/";
   const consent = useAction(() => api("/api/me/consent", "POST"));
   return (
     <main>
       <PageHead title="AI 기능 사용 동의">경력 가져오기와 자소서 작성은 동의한 뒤에 쓸 수 있습니다.</PageHead>
-      <section className="card narrow">
+      <section className="narrow prose">
         <h2>전송하는 내용</h2>
         <p>
           경력 가져오기와 자소서 생성·검증은 입력한 이력서, 경험, 스토리, 문항, 공고 텍스트를 Google Gemini API로 전송해
@@ -22,11 +23,13 @@ export function ConsentPage() {
           <button
             type="button"
             disabled={consent.isPending}
-            onClick={() => consent.mutate(undefined, { onSuccess: () => navigate("/") })}
+            onClick={() => consent.mutate(undefined, { onSuccess: () => navigate(from) })}
           >
             동의하고 계속
           </button>
-          <Link to="/">동의하지 않음</Link>
+          <Link className="quiet" to="/">
+            동의하지 않음
+          </Link>
         </div>
         <Failed error={consent.error} />
       </section>

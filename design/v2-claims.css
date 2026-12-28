@@ -1,366 +1,65 @@
-.v2account {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 13px;
+/* Numbers to confirm: the same rows as the answer, one per number */
+.claims {
+  max-width: 860px;
 }
 
-.v2account-name {
-  color: var(--color-text);
-  font-weight: 700;
-}
-
-.v2account a {
-  color: var(--color-text-secondary);
-  text-decoration: none;
-}
-
-.v2account a:hover {
-  color: var(--color-primary-hover);
-}
-
-.v2account form {
-  margin: 0;
-}
-
-.v2account button {
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 7px;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  cursor: pointer;
-  transition: background-color .15s,border-color .15s;
-}
-
-.v2account button:hover {
-  background: var(--color-tint);
-  border-color: var(--color-border-strong);
-  color: var(--color-primary-hover);
-}
-
-.v2account a:focus-visible,
-.v2account button:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-:is(body,div).v2app>main a.v2primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  border-radius: 7px;
-}
-
-:is(body,div).v2app>main a.v2primary:hover {
-  background: var(--color-primary-hover);
-  color: var(--color-on-primary);
-}
-
-:is(body,div).v2app>main .v2pagehead {
-  align-items: center;
-}
-
-.link-button {
-  flex: none;
-}
-
-:is(body,div).v2app>main.claims-page {
-  max-width: 920px;
-}
-
-.claims-page-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin: 0 0 25px;
-}
-
-.claims-page-head h1 {
-  font-size: 30px;
-  line-height: 1.2;
-  letter-spacing: -1px;
-  margin: 0 0 7px;
-}
-
-.claims-page-head p {
-  max-width: 650px;
-  color: var(--color-muted);
-  font-size: 13px;
-  margin: 0;
-}
-
-.claims-count {
-  flex: none;
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
-  border-radius: 999px;
-  padding: 7px 11px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.claims-review-list {
+.claim {
   display: grid;
-  gap: 13px;
-}
-
-:is(body,div).v2app>main.claims-page .claim-review-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 20px 22px;
-}
-
-.claim-review-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: 20px minmax(0, 1fr);
   gap: 12px;
+  align-items: start;
+  padding: 20px 24px 24px 20px;
 }
 
-:is(body,div).v2app>main.claims-page .claim-review-head h2 {
-  font-size: 14px;
-  letter-spacing: 0;
-  margin: 3px 0 0;
-}
-
-.claim-review-label {
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
-.claim-review-status {
-  flex: none;
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
-  font-size: 12px;
-}
-
-.claim-review-value {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-top: 17px;
-}
-
-.claim-review-value span {
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
-.claim-review-value strong {
-  font-size: 25px;
-  letter-spacing: -.6px;
-  color: var(--color-text);
-}
-
-:is(body,div).v2app>main.claims-page .claim-review-card blockquote {
-  margin: 8px 0 18px;
-  padding: 5px 12px;
-  border-left: 2px solid var(--color-border-strong);
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-:is(body,div).v2app>main.claims-page .claim-review-card fieldset {
-  margin: 0;
-  padding: 13px 0 0;
-  border: 0;
+.claim + .claim {
   border-top: 1px solid var(--color-border);
-  border-radius: 0;
-  background: transparent;
 }
 
-:is(body,div).v2app>main.claims-page .claim-review-card legend {
-  padding: 8px 0 0;
-  font-size: 12px;
-  font-weight: 700;
+.claim.is-bad {
+  background: var(--color-warning-bg);
 }
 
-.claim-review-choices {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 8px;
-  margin-top: 10px;
+.claim.is-bad + .claim {
+  border-top-color: var(--color-warning-line);
 }
 
-:is(body,div).v2app>main.claims-page .claim-review-choice {
-  position: relative;
-  display: block;
-  margin: 0;
-  cursor: pointer;
+.claim > .mark {
+  margin-top: 4px;
 }
 
-.claim-review-choice input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
+.claim blockquote {
+  font-size: 17px;
+  line-height: 1.65;
 }
 
-.claim-review-choice span {
-  display: grid;
-  place-items: center;
-  min-height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  text-align: center;
+.claim a {
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.claim-review-choice input:checked+span {
-  border-color: var(--color-primary);
-  background: var(--color-tint);
-  color: var(--color-primary-hover);
-  font-weight: 700;
+.claim :is(fieldset, .field) {
+  margin: 16px 0 0;
 }
 
-.claim-review-choice input:focus-visible+span {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-:is(body,div).v2app>main.claims-page .claim-review-exact {
-  display: grid;
-  gap: 6px;
-  margin-top: 15px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-
-:is(body,div).v2app>main.claims-page .claim-review-exact input {
-  display: block;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
-  padding: 10px;
-  font: 12px/1.5 var(--font-body);
-}
-
-.claims-review-footer {
+/* The save button stays in reach of a long list. */
+.claims-foot {
   position: sticky;
   bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-top: 18px;
+  gap: 16px;
   padding: 12px 0;
   background: var(--color-background);
-  border-top: 1px solid var(--color-border);
   color: var(--color-muted);
-  font-size: 12px;
-}
-
-.claims-review-footer button {
-  min-height: 42px;
-  padding: 0 17px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.claims-review-footer button:hover {
-  background: var(--color-primary-hover);
-}
-
-.claims-empty {
-  max-width: 620px;
-  margin: 48px auto;
-  padding: 34px 30px;
-  text-align: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-}
-
-.claims-empty-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: var(--color-tint);
-  color: var(--color-primary);
-  font-size: 18px;
-}
-
-:is(body,div).v2app>main.claims-page .claims-empty h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-}
-
-.claims-empty p {
-  max-width: 470px;
-  margin: 0 auto 17px;
-  color: var(--color-muted);
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.claims-empty a {
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
 }
 
 @media (max-width:760px) {
-  :is(body,div).v2app>main.claims-page {
-    margin-top: 28px;
+  .claim {
+    padding-inline: 16px;
   }
-  .claims-page-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .claims-page-head h1 {
-    font-size: 27px;
-  }
-  .claims-count {
-    align-self: flex-start;
-  }
-  .claim-review-choices {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-  :is(body,div).v2app>main.claims-page .claim-review-card {
-    padding: 16px;
-  }
-  .claims-review-footer {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .claims-review-footer button {
-    width: 100%;
-  }
-  .claims-empty {
-    margin: 26px auto;
-    padding: 27px 19px;
+  /* Four choices: two rows of two */
+  .claim .choices label {
+    flex-basis: 40%;
   }
 }

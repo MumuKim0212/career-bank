@@ -112,14 +112,14 @@ const errorDays = (days: Overview["days"]) => (
 
 // Not linked from the menu. The API answers 404 to everyone but the admin, so others see "not found".
 // The tabs come with the data: drawn earlier, they would tell others that an admin page exists.
-function Admin<T>(props: { path: string; title: ReactNode; about: string; children: (data: T) => ReactNode }) {
+function Admin<T>(props: { path: string; title: string; about: string; children: (data: T) => ReactNode }) {
   return (
     <Loaded query={useApi<T>(`/api/admin/${props.path}`)}>
       {(data) => (
         <main>
           <nav className="admin-tabs" aria-label="관리자 메뉴">
             {tabs.map(([to, label]) => (
-              <NavLink key={to} to={to} end={to === "/admin"} className={({ isActive }) => (isActive ? "is-active" : "")}>
+              <NavLink key={to} to={to} end={to === "/admin"}>
                 {label}
               </NavLink>
             ))}
@@ -134,7 +134,7 @@ function Admin<T>(props: { path: string; title: ReactNode; about: string; childr
 
 function Summary({ items }: { items: [label: string, value: string][] }) {
   return (
-    <div className="library-summary admin-summary">
+    <div className="stats">
       {items.map(([label, value]) => (
         <div key={label}>
           <b>{value}</b>
@@ -203,7 +203,7 @@ export function AdminUserPage() {
       {(user) => (
         <>
           <p>{user.email}</p>
-          <section className="card user-texts">
+          <section className="card folds">
             <h2>이력서 원문</h2>
             {user.sources.length === 0 && <p>가져온 이력서가 없습니다.</p>}
             {user.sources.map((s) => (
@@ -276,9 +276,9 @@ export function AdminErrorsPage() {
           {errors.length > 0 && (
             <section className="card">
               <h2>이력</h2>
-              <ul className="plain-list">
+              <ul className="errors">
                 {errors.map((e) => (
-                  <li key={e.id + e.createdAt} className="admin-error">
+                  <li key={e.id + e.createdAt}>
                     {e.error}
                     <small>
                       {KINDS[e.kind]} · {e.email} · {when(e.createdAt)} · {e.unresolved ? "아직 실패 상태" : "해결됨"} · {e.id}

@@ -1,41 +1,45 @@
 /* Source of truth for color, type, motion and layout. Rules live in /DESIGN.md. */
 :root {
-  /* Brand */
-  --color-primary: #3d7254;
-  --color-primary-hover: #315f45;
-  --color-on-primary: #ffffff;
-  --color-focus: #245b3b;
+  /* Green: found in my record, the main action, where I am */
+  --color-primary: oklch(49% .118 158);
+  --color-primary-hover: oklch(41% .1 158);
+  --color-on-primary: oklch(100% .001 165);
+  --color-focus: oklch(49% .118 158);
+  --color-tint: oklch(96% .028 158);
+  --color-mark: oklch(90% .075 158);
+
+  /* Amber: not in my record, or waiting for me */
+  --color-warning: oklch(49% .11 62);
+  --color-warning-bg: oklch(97.4% .024 82);
+  --color-warning-mark: oklch(90.5% .085 82);
+  --color-warning-line: oklch(86% .08 80);
+
+  /* Red: deletions that cannot be undone, and failures */
+  --color-danger: oklch(47% .13 28);
 
   /* Surfaces */
-  --color-background: #f5f7f3;
-  --color-surface: #ffffff;
-  --color-selected: #f5f8f4;
-  --color-tint: #edf3ed;
-  --color-fill: #f0f2ee;
+  --color-background: oklch(99.2% .003 165);
+  --color-surface: oklch(100% .001 165);
+  --color-fill: oklch(96.9% .007 165);
 
   /* Text */
-  --color-text: #202721;
-  --color-text-secondary: #5d675e;
-  --color-muted: #5f675f;
-  --color-subtle: #6a716a;
+  --color-text: oklch(23% .02 168);
+  --color-text-secondary: oklch(42% .02 168);
+  --color-muted: oklch(51% .018 168);
 
   /* Lines */
-  --color-border: #e3e8e2;
-  --color-border-strong: #d5ddd4;
+  --color-border: oklch(91.5% .009 165);
+  --color-border-strong: oklch(83% .014 165);
 
-  /* Status */
-  --color-danger: #8b5141;
-  --color-warning: #896b46;
-  --color-warning-bg: #f7f2e9;
-
-  /* Type: --font-dm-* are set in v2-app.css. DM fonts have no Hangul, so it falls through. */
-  --font-body: var(--font-dm-sans), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  /* Type */
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 150ms;
 
   /* Layout */
-  --content-width: 1100px;
+  --rail-width: 236px;
+  --content-width: 1216px;
 }

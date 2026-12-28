@@ -1,6 +1,6 @@
 import { Link, Navigate, useLocation } from "react-router";
 import { api, useAction, useMe } from "../api";
-import { Failed, PageHead } from "../ui";
+import { Failed, Icon, PageHead } from "../ui";
 
 // Accepting refreshes `me`, which leads back to the page the visitor came for.
 export function AcceptPage() {
@@ -13,23 +13,23 @@ export function AcceptPage() {
   });
   if (me?.termsAccepted) return <Navigate to={from} replace />;
   return (
-    <main className="legal accept">
+    <main className="accept">
       <PageHead title="이용약관 동의" />
-      <section className="card">
-        <div className="doc-links">
-          <Link to="/terms">
-            이용약관 <span aria-hidden="true">→</span>
-          </Link>
-          <Link to="/privacy">
-            개인정보처리방침 <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <p className="ai-note">AI 기능을 쓸 때 입력한 글을 Google로 보내는 데에도 동의합니다.</p>
-        <button type="button" className="v2primary" disabled={accept.isPending} onClick={() => accept.mutate()}>
-          동의하고 계속 <b aria-hidden="true">→</b>
-        </button>
-        <Failed error={accept.error} />
-      </section>
+      <div className="doc-links">
+        <Link to="/terms">
+          이용약관
+          <Icon name="right" />
+        </Link>
+        <Link to="/privacy">
+          개인정보처리방침
+          <Icon name="right" />
+        </Link>
+      </div>
+      <p>AI 기능을 쓸 때 입력한 글을 Google로 보내는 데에도 동의합니다.</p>
+      <button type="button" disabled={accept.isPending} onClick={() => accept.mutate()}>
+        동의하고 계속
+      </button>
+      <Failed error={accept.error} />
     </main>
   );
 }

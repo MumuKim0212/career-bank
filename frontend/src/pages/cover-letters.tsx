@@ -26,10 +26,11 @@ export function CoverLettersPage() {
   );
   return (
     <main>
-      <PageHead title="자소서">문항에 맞는 경험을 추천받고, 고른 경험을 근거로 초안을 씁니다.</PageHead>
-      <Steps labels={STEPS} current={0} />
+      <PageHead title="자소서" action={<Steps labels={STEPS} current={0} />}>
+        문항에 맞는 경험을 추천받고, 고른 경험을 근거로 초안을 씁니다.
+      </PageHead>
       <div className="two-col">
-        <form className="card" onSubmit={submit(start.mutate)}>
+        <form onSubmit={submit(start.mutate)}>
           {noExperience && (
             <p className="notice">
               저장된 경험이 없습니다. <Link to="/import">경력을 가져오거나</Link> <Link to="/experiences/new">경험을 추가한</Link> 뒤
@@ -38,7 +39,7 @@ export function CoverLettersPage() {
           )}
           <Field label="문항" name="question" defaultValue={again?.question} rows={4} maxLength={2000} required />
           {guides && (
-            <div className="guides">
+            <div className="folds">
               <b>문항 유형별 작성 요령</b>
               {guides.map((g) => (
                 <details key={g.type} name="guide">
@@ -95,18 +96,22 @@ export function CoverLettersPage() {
           </div>
           <Failed error={start.error} />
         </form>
-        <section className="card">
-          <h2>지난 문항</h2>
-          {past?.length === 0 && <p>아직 작성한 문항이 없습니다.</p>}
-          <ul className="plain-list">
-            {past?.map((c) => (
-              <li key={c.id}>
-                <Link to={`/cover-letters/${c.id}`}>{c.question.length > 60 ? `${c.question.slice(0, 60)}…` : c.question}</Link>
-                {(c.completedAt || !c.content) && <small>{c.completedAt ? "완성" : "작성 전"}</small>}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <aside className="side">
+          <section>
+            <h2>지난 문항</h2>
+            {past?.length === 0 && <p>아직 작성한 문항이 없습니다.</p>}
+            <ul className="links">
+              {past?.map((c) => (
+                <li key={c.id}>
+                  <Link className="clamp" to={`/cover-letters/${c.id}`}>
+                    {c.question}
+                  </Link>
+                  {(c.completedAt || !c.content) && <small>{c.completedAt ? "완성" : "작성 전"}</small>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
       </div>
     </main>
   );

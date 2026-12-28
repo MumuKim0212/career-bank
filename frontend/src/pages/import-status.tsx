@@ -23,7 +23,7 @@ export function ImportStatusPage() {
           return (
             <main>
               <PageHead title="몇 가지만 더 알려 주세요">모르거나 없으면 비워 두세요. 빈 칸은 그대로 둡니다.</PageHead>
-              <form className="card narrow" onSubmit={submit((form) => answer.mutate(Object.fromEntries(form)))}>
+              <form className="narrow" onSubmit={submit((form) => answer.mutate(Object.fromEntries(form)))}>
                 {questions.map((q) =>
                   q.field === "startMonth" ? (
                     <Field key={q.key} label={q.text} name={q.key} type="month" pattern="\d{4}-\d{2}" placeholder="2024-03" />
@@ -58,7 +58,7 @@ export function ImportStatusPage() {
               {experiences.length ? "AI가 만든 칸은 초안입니다. 각 경험에서 확인하거나 고쳐 주세요." : "추출된 경험이 없습니다."}
             </PageHead>
             {experiences.length > 0 && (
-              <ul className="narrow">
+              <ul className="links">
                 {experiences.map((e) => (
                   <li key={e.id}>
                     <Link to={`/experiences/${e.id}`}>{e.title}</Link>

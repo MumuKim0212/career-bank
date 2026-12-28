@@ -4,6 +4,8 @@ import type { CharLimitUnit } from "./count";
 // Empty in production: the Worker (worker.js) forwards /api and /auth on the page's own address.
 export const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "");
 
+export const LOGIN = `${API}/auth/google/login`;
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -87,6 +89,7 @@ export type Story = StoryFields & { id: string; experienceId: string; updatedAt:
 
 export type Claim = {
   id: string;
+  experienceId: string;
   experienceTitle: string;
   claim: string;
   sentence: string;
@@ -114,11 +117,12 @@ export type CoverLetter = {
     | {
         text: string;
         grounded: boolean;
-        claims: { text: string; quote: string; supported: boolean }[];
+        claims: { text: string; source: string; quote: string; supported: boolean }[];
         decision?: Decision;
         evidence?: string;
       }[]
     | null;
+  selection: { selected?: string[] } | null; // the sources of the answer: "E:<experience>" and "S:<story>"
 };
 export type Guide = Record<"type" | "asks" | "flow" | "tip" | "avoid", string>;
 export type Unused = { name: string; experiences: { id: string; title: string }[] };

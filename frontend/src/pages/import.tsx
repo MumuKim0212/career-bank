@@ -25,9 +25,9 @@ export function ImportPage() {
       <PageHead title="경력 가져오기">이력서나 경력 설명을 경험 단위로 나눠 초안을 만듭니다.</PageHead>
       <div className="narrow">
         {unfinished.length > 0 && (
-          <section className="card">
+          <section>
             <h2>끝나지 않은 가져오기</h2>
-            <ul className="plain-list">
+            <ul className="links">
               {unfinished.map((i) => (
                 <li key={i.id}>
                   <Link to={`/import/${i.id}`}>{i.name}</Link>
@@ -41,7 +41,7 @@ export function ImportPage() {
           입력한 내용은 경험 정리를 위해 Google Gemini API로 전송됩니다. 주민등록번호, 연락처, 주소, 사진 설명 같은 민감정보는
           올리기 전에 지우거나, 아래 텍스트에서 지운 뒤 진행하세요.
         </p>
-        <form className="card" onSubmit={submit(extract.mutate)}>
+        <form onSubmit={submit(extract.mutate)}>
           <h2>파일에서 텍스트 추출</h2>
           <Field
             label="이력서 파일"
@@ -56,7 +56,7 @@ export function ImportPage() {
           </button>
           <Failed error={extract.error} detail />
         </form>
-        <form className="card" onSubmit={submit(() => start.mutate())}>
+        <form onSubmit={submit(() => start.mutate())}>
           <h2>{fileName ? "추출한 텍스트 확인" : "또는 직접 입력"}</h2>
           <Field
             label={fileName || "경력 내용"}

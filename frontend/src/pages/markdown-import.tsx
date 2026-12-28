@@ -24,7 +24,7 @@ export function MarkdownImportPage() {
         제목마다 경험 1건으로 저장합니다. AI를 쓰지 않고, 적힌 내용을 그대로 옮깁니다.
       </PageHead>
       <div className="narrow">
-        <div className="card">
+        <div>
           <Field
             label="마크다운 파일"
             hint="경험은 '## 제목', 칸은 '### 결과'처럼 적습니다. 칸 이름이 없는 글은 문제·배경에 들어갑니다."
@@ -40,11 +40,11 @@ export function MarkdownImportPage() {
           </p>
         )}
         {items.length > 0 && (
-          <section className="card">
+          <section>
             <h2>경험 {items.length}건</h2>
             <p>모두 새 경험으로 추가합니다. 이미 있는 경험과 겹쳐도 합치지 않습니다.</p>
             {file?.skipped && <p className="notice">첫 제목 앞의 글은 가져오지 않습니다: {file.skipped.slice(0, 100)}</p>}
-            <div className="guides preview">
+            <div className="folds">
               {items.map((e, i) => (
                 <details key={i}>
                   <summary>{e.title || "(제목 없음)"}</summary>

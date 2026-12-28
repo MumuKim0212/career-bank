@@ -1,126 +1,441 @@
-:is(body,div).v2app>main.home-page {
-  padding-top: 40px;
+/* Landing page for visitors who are signed out */
+.land {
+  padding-block: 0;
 }
 
-.home-intro {
-  padding: 14px 0 29px;
+.button.is-large {
+  min-height: 56px;
+  padding: 0 32px;
+  border-radius: 8px;
+  font-size: 18px;
 }
 
-.home-intro h1 {
-  font-size: 38px;
-  line-height: 1.2;
-  letter-spacing: -1.4px;
-  margin: 0 0 12px;
+.land h2 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.32;
+  letter-spacing: -.04em;
 }
 
-.home-intro p {
-  font-size: 13px;
-  color: var(--color-muted);
-  margin: 0;
+.land > section + section {
+  padding-top: 136px;
 }
 
-:is(body,div).v2app>main .home-intro form {
-  margin: 20px 0 0;
-}
-
-.home-intro form button {
-  min-width: 190px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.home-trust {
-  border-top: 1px solid var(--color-border);
-  padding: 15px 0;
-  color: var(--color-muted);
-  font-size: 12px;
-}
-
-.home-trust i {
-  display: inline-block;
-  height: 12px;
-  border-left: 1px solid var(--color-border-strong);
-  vertical-align: middle;
-  margin: 0 10px;
-}
-
-.home-actions {
-  border-top: 1px solid var(--color-border);
-  margin: 15px 0 40px;
-}
-
-:is(body,div).v2app>main .home-actions>a {
+.land-hero {
   display: grid;
-  grid-template-columns: 200px minmax(0,1fr) 20px;
-  align-items: baseline;
-  gap: 14px;
-  padding: 20px 8px;
-  border-bottom: 1px solid var(--color-border);
-  text-decoration: none;
-  color: var(--color-text);
-  transition: background-color var(--dur-fast) var(--ease-out);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px 56px;
+  align-items: end;
+  padding: 64px 0 56px;
 }
 
-.home-actions>a:hover {
-  background: var(--color-selected);
+.land-hero h1 {
+  font-size: clamp(38px, 5.3vw, 76px);
+  line-height: 1.17;
+  letter-spacing: -.05em;
 }
 
-.home-actions>a:after {
-  content: "→";
-  color: var(--color-muted);
+.land-hero p {
+  max-width: 27em;
+  margin-bottom: 28px;
+  color: var(--color-text-secondary);
+  font-size: 18px;
+  line-height: 1.7;
 }
 
-.home-actions b {
+.land-hero .failed,
+.land-hero .notice {
+  margin: 0 0 20px;
   font-size: 16px;
 }
 
-.home-actions span {
-  font-size: 13px;
-  color: var(--color-muted);
+.land-hero .failed {
+  color: var(--color-danger);
 }
 
-.account-delete {
-  max-width: 540px;
+/* My record on the left, the answer on the right */
+.land > .land-diff {
+  padding-top: 0;
 }
 
-:is(body,div).v2app>main .account-delete h2 {
-  font-size: 15px;
-  margin: 0 0 8px;
+.land-diff table {
+  width: 100%;
+  table-layout: fixed;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  border-spacing: 0;
+  background: var(--color-surface);
+  overflow: clip;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.65;
 }
 
-.account-delete p {
-  font-size: 12px;
+.land-diff th {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--color-border-strong);
+  background: var(--color-fill);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.land-diff th:first-child {
+  width: 43%;
+}
+
+.land-diff th:nth-child(2) {
+  width: 58px;
+}
+
+.land-diff td {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.land-diff tr:last-child td {
+  border-bottom: 0;
+}
+
+.land-diff td:first-child {
   color: var(--color-text-secondary);
 }
 
-:is(body,div).v2app>main .account-delete button {
-  display: block;
-  margin-top: 10px;
-  background: var(--color-danger);
+/* The rule through the middle column ties a sentence to its record. The row without a record has no rule. */
+.land-diff td:nth-child(2) {
+  padding: 20px 0 0;
+  border-inline: 1px solid var(--color-border);
+  background: linear-gradient(var(--color-mark), var(--color-mark)) 0 29px / 100% 2px no-repeat var(--color-background);
 }
 
-.home-page>form {
-  max-width: 500px;
+.land-diff .mark {
+  margin: 0 auto;
+  box-shadow: 0 0 0 5px var(--color-background);
+}
+
+.land-diff .is-missing td {
+  border-bottom-color: var(--color-warning-line);
+  background: var(--color-warning-bg);
+  font-weight: 600;
+}
+
+.land-diff .is-missing td:first-child {
+  background: repeating-linear-gradient(135deg, var(--color-border) 0 1px, transparent 1px 7px) var(--color-fill);
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.land-diff .is-missing td:first-child span {
+  margin-left: -8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--color-fill);
+}
+
+.land-diff .is-missing td:nth-child(2) {
+  border-inline-color: var(--color-warning-line);
+  background: var(--color-warning-mark);
+}
+
+.land-diff .is-missing .mark {
+  box-shadow: none;
+}
+
+.land-diff > p {
+  margin-top: 16px;
+  color: var(--color-muted);
+  font-size: 16px;
+}
+
+.land-catch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px;
+  align-items: end;
+}
+
+.land-catch dl {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.land-catch dl > div {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 4px 24px;
+  align-items: baseline;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.land-catch dt {
+  color: var(--color-muted);
+  font-size: 17px;
+}
+
+.land-catch dd {
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.5;
+  letter-spacing: -.035em;
+}
+
+.land :is(del, ins) {
+  padding: 2px 8px;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.land del {
+  background: var(--color-tint);
+  color: var(--color-primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+.land ins {
+  background: var(--color-warning-mark);
+  text-decoration: none;
+}
+
+.land-key {
+  display: flex;
+  gap: 8px;
+}
+
+.land-test {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 32px 88px;
+}
+
+.land-test p {
+  margin-top: 20px;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.land-test p + p {
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.land-test dl {
+  display: grid;
+  gap: 44px;
+  padding-top: 8px;
+}
+
+.land-test dt {
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+.land-test dt b {
+  color: var(--color-primary);
+}
+
+.land-test div + div dt b {
+  color: var(--color-warning);
+}
+
+.land-test dd {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+}
+
+/* One cell per tested sentence */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(37, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cells i {
+  aspect-ratio: 3 / 5;
+  border-radius: 4px;
+  background: var(--color-primary);
+}
+
+.cells .is-off {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--color-muted);
+}
+
+.cells.is-true i {
+  background: var(--color-border-strong);
+}
+
+.cells.is-true .is-off {
+  background: var(--color-warning);
+  box-shadow: none;
+}
+
+.land-how {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 56px 88px;
+}
+
+.land-how ol {
+  margin-top: 32px;
+  border-top: 1px solid var(--color-border-strong);
+  counter-reset: step;
+}
+
+.land-how ol li {
+  position: relative;
+  padding: 20px 0 20px 32px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  line-height: 1.7;
+  counter-increment: step;
+}
+
+.land-how ol li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: var(--color-primary);
+  font: 600 17px/32px var(--font-mono);
+}
+
+.land-how ol strong {
+  display: block;
+  color: var(--color-text);
+  font-size: 19px;
+}
+
+.land-privacy {
+  align-self: start;
+  padding: 32px;
+  border-radius: 12px;
+  background: var(--color-fill);
+}
+
+.land-privacy h2 {
+  font-size: 21px;
+}
+
+.land-privacy ul {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 20px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.land-privacy a {
+  font-weight: 600;
+}
+
+.land > .land-close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 136px;
+  padding: 56px 0;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+@media (max-width:1100px) {
+  .land-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .land-hero h1 {
+    font-size: clamp(34px, 10.2vw, 64px);
+  }
 }
 
 @media (max-width:760px) {
-  :is(body,div).v2app>main.home-page {
-    padding-top: 25px;
+  .land > section + section {
+    padding-top: 88px;
   }
-  .home-intro h1 {
-    font-size: 30px;
+  .land-hero {
+    padding: 32px 0 40px;
   }
-  :is(body,div).v2app>main .home-actions>a {
-    grid-template-columns: minmax(0,1fr) 20px;
-    gap: 4px 14px;
+  .land-hero p {
+    font-size: 17px;
   }
-  .home-actions>a:after {
+  .land .button {
+    width: 100%;
+  }
+
+  /* The answer above its record, in the heading row too: it tells which line is which. */
+  .land-diff :is(table, thead, tbody) {
+    display: block;
+  }
+  .land-diff tr {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .land-diff tr > :nth-child(n) {
+    width: auto;
+    padding: 12px 16px 16px;
+  }
+  .land-diff tr > :nth-child(3) {
+    order: 1;
+    padding-bottom: 4px;
+    border-bottom: 0;
+  }
+  .land-diff tr > :nth-child(2) {
+    grid-row: 1 / 3;
+    padding: 16px 0 0;
+    border-left: 0;
+  }
+  .land-diff td:nth-child(2) {
+    background: var(--color-background);
+  }
+  .land-diff tr > :first-child {
     grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
+    order: 2;
+    padding-top: 0;
+    font-size: 15px;
+    font-weight: 400;
   }
-  .home-trust {
-    line-height: 1.8;
+  .land-diff .is-missing td:first-child {
+    background: var(--color-warning-bg);
+  }
+  .land-diff .is-missing td:first-child span {
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .land-catch,
+  .land-test,
+  .land-how,
+  .land-catch dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .land-catch {
+    gap: 20px;
+  }
+  .land-catch dl {
+    grid-row: auto;
+  }
+  .land-key {
+    grid-row: 2;
+  }
+  .land-catch dl > div {
+    padding: 20px 0;
+  }
+  .cells {
+    grid-template-columns: repeat(19, minmax(0, 1fr));
+  }
+  .cells i {
+    aspect-ratio: 1;
+  }
+  .land > .land-close {
+    margin-top: 88px;
+    padding-top: 56px;
   }
 }
