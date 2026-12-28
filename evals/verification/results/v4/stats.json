@@ -1,0 +1,92 @@
+[
+ {
+  "run": 1,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 14.0,
+  "inputTokens": 3245,
+  "outputTokens": 7158
+ },
+ {
+  "run": 2,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 12.4,
+  "inputTokens": 3245,
+  "outputTokens": 6931
+ },
+ {
+  "run": 3,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 14.7,
+  "inputTokens": 3244,
+  "outputTokens": 8112
+ },
+ {
+  "run": 4,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 13.3,
+  "inputTokens": 3245,
+  "outputTokens": 7476
+ },
+ {
+  "run": 5,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 11.9,
+  "inputTokens": 3244,
+  "outputTokens": 6923
+ },
+ {
+  "run": 6,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 12.7,
+  "inputTokens": 3245,
+  "outputTokens": 6816
+ },
+ {
+  "run": 7,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 11.9,
+  "inputTokens": 3244,
+  "outputTokens": 6855
+ },
+ {
+  "run": 8,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 11.4,
+  "inputTokens": 3286,
+  "outputTokens": 6614
+ },
+ {
+  "run": 9,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 12.6,
+  "inputTokens": 3244,
+  "outputTokens": 7139
+ },
+ {
+  "run": 10,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 13.4,
+  "inputTokens": 3243,
+  "outputTokens": 7559
+ }
+]

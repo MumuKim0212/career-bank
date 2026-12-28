@@ -1,0 +1,92 @@
+[
+ {
+  "run": 1,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 7.9,
+  "inputTokens": 2384,
+  "outputTokens": 3367
+ },
+ {
+  "run": 2,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 7.1,
+  "inputTokens": 2413,
+  "outputTokens": 3120
+ },
+ {
+  "run": 3,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 6.7,
+  "inputTokens": 2412,
+  "outputTokens": 2943
+ },
+ {
+  "run": 4,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 7.4,
+  "inputTokens": 2352,
+  "outputTokens": 3205
+ },
+ {
+  "run": 5,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 6.9,
+  "inputTokens": 2433,
+  "outputTokens": 3161
+ },
+ {
+  "run": 6,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 7.1,
+  "inputTokens": 2331,
+  "outputTokens": 3245
+ },
+ {
+  "run": 7,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 6.5,
+  "inputTokens": 2462,
+  "outputTokens": 2926
+ },
+ {
+  "run": 8,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 7.3,
+  "inputTokens": 2330,
+  "outputTokens": 3199
+ },
+ {
+  "run": 9,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 7.3,
+  "inputTokens": 2380,
+  "outputTokens": 3208
+ },
+ {
+  "run": 10,
+  "model": "gemini-3.5-flash-lite",
+  "calls": 2,
+  "failedAttempts": 0,
+  "seconds": 6.8,
+  "inputTokens": 2362,
+  "outputTokens": 3060
+ }
+]
