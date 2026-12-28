@@ -1,8 +1,10 @@
 {
- "note": "가상의 사용자 1명(경험 10개, 스토리 1개)과 상위 개념 요구사항 사례 20개. picks는 LLM 대신 사람이 정한 '그럴듯한 추천 결과'다. expected는 보여야 할 (태그, 요구사항) 쌍, ok는 보여도 틀리지 않은 쌍, sibling은 헷갈리기 쉬운 같은 계열 기술이 그 요구에 붙은 쌍(Kafka 요구에 RabbitMQ, 캐시 요구에 MySQL 등). 나머지 표시는 noise(관련 없는 태그)로 센다. 셋 다 결과를 보기 전에 손으로 붙였다.",
+ "note": "가상의 사용자 1명(경험 10개, 스토리 1개)과 상위 개념 요구사항 사례 20개. picks는 LLM 대신 사람이 정한 '그럴듯한 추천 결과'다. expected는 보여야 할 (태그, 요구사항) 쌍, ok는 보여도 틀리지 않은 쌍, sibling은 헷갈리기 쉬운 같은 계열 기술이 그 요구에 붙은 쌍(Kafka 요구에 RabbitMQ, 캐시 요구에 MySQL 등). 나머지 표시는 noise(관련 없는 태그)로 센다. 셋 다 결과를 보기 전에 손으로 붙였다. actions·question은 LLM으로 추천을 직접 돌릴 때(run_llm.py)만 쓴다.",
+ "question": "지원 직무와 관련해 본인의 역량을 보여 주는 경험을 구체적으로 써 주세요.",
  "experiences": {
   "E1": {
    "title": "게임 서버 세션 관리",
+   "actions": "로그인 세션을 Redis에 두고 MySQL에는 계정 정보만 남겨 재접속 처리 시간을 줄였다",
    "tags": [
     "C++",
     "Redis",
@@ -13,6 +15,7 @@
   },
   "E2": {
    "title": "랭킹 서버 개편",
+   "actions": "랭킹 집계를 Redis sorted set으로 옮기고 MySQL에는 주기적으로만 기록했다",
    "tags": [
     "C++",
     "Redis",
@@ -21,6 +24,7 @@
   },
   "E3": {
    "title": "주문 이벤트 처리",
+   "actions": "주문 생성 이벤트를 Kafka로 발행하고 Spring Boot 컨슈머가 재고와 알림을 나눠 처리하게 했다",
    "tags": [
     "Kafka",
     "Spring Boot",
@@ -30,6 +34,7 @@
   },
   "E4": {
    "title": "알림 배치 서버",
+   "actions": "예약 알림을 RabbitMQ 큐에 넣고 Python 워커가 PostgreSQL에서 대상을 읽어 보내게 했다",
    "tags": [
     "RabbitMQ",
     "Python",
@@ -38,6 +43,7 @@
   },
   "E5": {
    "title": "DBot Text-to-SQL 에이전트",
+   "actions": "LangGraph로 질문 분석, SQL 생성, 검증 단계를 나누고 FastAPI로 질의 API를 열었다",
    "tags": [
     "Python",
     "LangGraph",
@@ -48,6 +54,7 @@
   },
   "E6": {
    "title": "RAG 실험 도구",
+   "actions": "pgvector로 문서 임베딩을 저장하고 검색 설정별 정답률을 자동으로 비교했다",
    "tags": [
     "Python",
     "PostgreSQL",
@@ -58,6 +65,7 @@
   },
   "E7": {
    "title": "배포 자동화",
+   "actions": "GitHub Actions로 테스트와 Docker 이미지 빌드를 묶고 AWS EC2의 Nginx 뒤로 배포했다",
    "tags": [
     "GitHub Actions",
     "Docker",
@@ -67,6 +75,7 @@
   },
   "E8": {
    "title": "쿠버네티스 실습",
+   "actions": "로컬 Kubernetes에 서비스를 올리고 Prometheus로 파드 재시작을 지켜봤다",
    "tags": [
     "Kubernetes",
     "Docker",
@@ -75,6 +84,7 @@
   },
   "E9": {
    "title": "실시간 채팅 서버",
+   "actions": "WebSocket 채팅 서버를 만들고 부하 테스트로 동시 접속 한계를 쟀다",
    "tags": [
     "C++",
     "WebSocket",
@@ -84,6 +94,7 @@
   },
   "E10": {
    "title": "메시지 브로커 교체",
+   "actions": "알림용 RabbitMQ를 Kafka로 옮기며 Go로 컨슈머를 다시 작성했다",
    "tags": [
     "RabbitMQ",
     "Kafka",
@@ -92,7 +103,11 @@
   }
  },
  "stories": {
-  "S1": "E3"
+  "S1": {
+   "experience": "E3",
+   "angle": "장애 대응",
+   "actions": "컨슈머 장애 때 메시지를 재처리 큐로 보내 주문 누락을 막았다"
+  }
  },
  "cases": [
   {
