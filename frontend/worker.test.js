@@ -3,6 +3,20 @@ import worker from "./worker.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
+test.each([
+  [{ PROXY_SECRET: "secret" }, "API_ORIGIN"],
+  [{ API_ORIGIN: "api.example.com", PROXY_SECRET: "secret" }, "API_ORIGIN"],
+  [{ API_ORIGIN: "https://api.example.com" }, "PROXY_SECRET"],
+  [{ API_ORIGIN: "https://api.example.com", PROXY_SECRET: "a\nb" }, "PROXY_SECRET"],
+])("names the wrong secret without showing a value: %o", async (env, name) => {
+  const response = await worker.fetch(new Request("https://app.example.workers.dev/api/me"), env);
+
+  const { detail } = await response.json();
+  expect(response.status).toBe(500);
+  expect(detail.startsWith(name)).toBe(true);
+  expect(detail).not.toContain("example.com");
+});
+
 test("forwards the request and overwrites the headers a visitor could forge", async () => {
   const backend = vi.fn(async () => new Response());
   vi.stubGlobal("fetch", backend);
