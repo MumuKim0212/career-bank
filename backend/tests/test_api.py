@@ -206,7 +206,7 @@ def test_unused_keywords(client, db):
         return client.get(f"/api/cover-letters/{row.id}/unused")
 
     requirements = {"requirements": ["Redis·MySQL 운영", "Kafka"]}  # Kafka: the user does not have it
-    assert unused(requirements).json() == [{"name": "Redis", "experiences": refs}]
+    assert unused(requirements).json() == [{"name": "Redis", "experiences": refs, "requirements": ["Redis·MySQL 운영"]}]
     assert unused({"picked": [], "selected": []}).json() == []  # saved before requirements were kept
     assert unused({"requirements": []}).json() == []  # no posting
     assert unused(None).json() == unused(requirements, content=None).json() == []
@@ -216,6 +216,37 @@ def test_unused_keywords(client, db):
     assert client.get(url).status_code == 401
     sign_in(client, db, "b@example.com")
     assert client.get(url).status_code == 404
+
+
+def test_unused_follows_the_recommendation_to_a_broader_requirement(client, db):
+    from app.models import CoverLetter, Story
+
+    uid = sign_in(client, db)
+    queue = make_experience(client, title="주문 이벤트 처리")
+    other = make_experience(client, title="정산 배치")
+    client.put(f"/api/experiences/{queue['id']}/tags", json={"add": "Kafka, MySQL"})
+    client.put(f"/api/experiences/{other['id']}/tags", json={"add": "RabbitMQ"})
+    story = Story(user_id=uid, experience_id=queue["id"], angle="장애 대응", actions="재처리")
+    db.add(story)
+    db.commit()
+    reqs = ["메시지 큐 경험", "MySQL 운영"]
+
+    def unused(picks, content="MySQL 인덱스를 추가했습니다."):
+        selection = {"requirements": reqs, **({"picks": picks} if picks is not None else {})}
+        row = CoverLetter(user_id=uid, question="q", char_limit=500, content=content, selection=selection)
+        db.add(row)
+        db.commit()
+        return [(u["name"], u["requirements"]) for u in client.get(f"/api/cover-letters/{row.id}/unused").json()]
+
+    # Before picks were kept: no tag is named "메시지 큐", and MySQL is in the answer.
+    assert unused(None) == []
+    # The pick says the Kafka experience supports "메시지 큐 경험": Kafka is listed, RabbitMQ (another experience) is not.
+    assert unused([{"id": f"E:{queue['id']}", "requirements": ["메시지 큐 경험"]}]) == [("Kafka", ["메시지 큐 경험"])]
+    assert unused([{"id": f"S:{story.id}", "requirements": ["메시지 큐 경험"]}]) == [("Kafka", ["메시지 큐 경험"])]
+    # A pick that supports nothing, a deleted experience, or a tag the answer already uses lists nothing.
+    assert unused([{"id": f"E:{queue['id']}", "requirements": []}]) == []
+    assert unused([{"id": "E:gone", "requirements": ["메시지 큐 경험"]}]) == []
+    assert unused([{"id": f"E:{queue['id']}", "requirements": ["메시지 큐 경험"]}], "Kafka와 MySQL을 썼습니다.") == []
 
 
 def test_delete_account_removes_the_user_and_their_langgraph_threads(client, db):

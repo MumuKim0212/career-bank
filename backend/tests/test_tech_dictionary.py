@@ -1,6 +1,6 @@
 import pytest
 
-from app.lib.tech_dictionary import TECH, normalize_tag, normalize_tags, unused_tags
+from app.lib.tech_dictionary import TECH, normalize_tag, normalize_tags, unused_tags, unused_with_reasons
 
 
 def test_dictionary_has_all_entries_of_the_ts_original():
@@ -46,3 +46,17 @@ def test_normalize_tags_dedupes_after_normalization():
 )
 def test_unused_tags(requirement, answer, tags, expected):
     assert unused_tags([requirement], answer, tags) == expected
+
+
+def test_unused_with_reasons_unions_names_and_picks():
+    reqs = ["Redis 운영", "메시지 큐 경험", "대용량 트래픽"]
+    tags = ["Redis", "Kafka", "Docker"]
+    picks = [
+        {"requirements": ["메시지 큐 경험"], "tags": ["Kafka", "Docker"]},
+        {"requirements": ["대용량 트래픽", "메시지 큐 경험"], "tags": ["Kafka", "Redis"]},
+    ]
+    assert unused_with_reasons(reqs, "도커로 배포했습니다.", tags, picks) == {
+        "Redis": ["Redis 운영", "대용량 트래픽", "메시지 큐 경험"],
+        "Kafka": ["메시지 큐 경험", "대용량 트래픽"],
+    }
+    assert unused_with_reasons(reqs, "", tags, []) == {"Redis": ["Redis 운영"]}

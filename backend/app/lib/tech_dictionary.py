@@ -109,3 +109,27 @@ def unused_tags(requirements: list[str], answer: str, tags: list[str]) -> list[s
     asked = _mentioned("\n".join(requirements), tags)
     used = _mentioned(answer, tags)
     return [t for t in dict.fromkeys(tags) if t in asked - used]
+
+
+class Pick(TypedDict):
+    requirements: list[str]  # what the recommendation said this experience supports
+    tags: list[str]  # that experience's own tags
+
+
+# Tag name -> the requirements that ask for it, for tags the answer leaves out.
+# By name: the posting names the tag. By pick: the recommendation matched an experience to a requirement
+# ("메시지 큐 경험" -> the experience tagged Kafka), so every tag of that experience the answer leaves out is listed.
+def unused_with_reasons(requirements: list[str], answer: str, tags: list[str], picks: list[Pick]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for t in unused_tags(requirements, answer, tags):
+        out[t] = [r for r in requirements if t in _mentioned(r, [t])]
+    for p in picks:
+        if not p["requirements"]:
+            continue
+        used = _mentioned(answer, p["tags"])
+        for t in dict.fromkeys(p["tags"]):
+            if t in used:
+                continue
+            reasons = out.setdefault(t, [])
+            reasons.extend(r for r in p["requirements"] if r not in reasons)
+    return out

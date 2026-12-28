@@ -186,6 +186,8 @@ def _save(s: State) -> State:
                 verification=s["verification"],
                 selection={
                     "picked": [p["id"] for p in s["picks"]],
+                    # Which requirements each pick supports: lets /unused follow "메시지 큐" to the Kafka tag.
+                    "picks": [{"id": p["id"], "requirements": p["requirements"]} for p in s["picks"]],
                     "selected": s["selected"],
                     "requirements": s["requirements"],
                 },

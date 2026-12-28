@@ -7,7 +7,7 @@ from sqlalchemy import and_, desc, func, select
 
 from app.auth import ConsentedUserId, Db, UserId
 from app.db import utcnow
-from app.lib.tech_dictionary import unused_tags
+from app.lib.tech_dictionary import Pick, unused_with_reasons
 from app.lib.verify import split_segments
 from app.llm import cover_letter as graph
 from app.llm.guide import GUIDES
@@ -55,6 +55,7 @@ class ExperienceRef(Api):
 class UnusedOut(Api):
     name: str
     experiences: list[ExperienceRef]
+    requirements: list[str] = Field(default_factory=list)  # the posting's requirements that ask for it
 
 
 class PendingOut(Api):
@@ -88,10 +89,13 @@ def get_cover_letter(id: str, user_id: UserId, db: Db) -> CoverLetterOut:
 
 
 # Keywords the posting asks for and the user has, but the answer leaves out. Skills the user lacks are not reported.
+# A tag counts as asked for when a requirement names it, or when the recommendation said the experience carrying it
+# supports a requirement (rows saved before picks were kept only have the first).
 @router.get("/{id}/unused")
 def list_unused(id: str, user_id: UserId, db: Db) -> list[UnusedOut]:
     cover = _owned(db, user_id, id)
-    requirements = (cover.selection or {}).get("requirements")  # missing in rows saved before it was kept
+    selection = cover.selection or {}
+    requirements = selection.get("requirements")  # missing in rows saved before it was kept
     if not requirements or not cover.content:
         return []
     rows = db.execute(
@@ -100,10 +104,26 @@ def list_unused(id: str, user_id: UserId, db: Db) -> list[UnusedOut]:
         .where(Experience.user_id == user_id)
         .order_by(ExperienceTag.kind.desc(), ExperienceTag.name, Experience.title)
     ).all()
+    picks = [_pick(db, user_id, p, rows) for p in selection.get("picks", [])]
+    found = unused_with_reasons(requirements, cover.content, [r.name for r in rows], [p for p in picks if p])
     return [
-        UnusedOut(name=name, experiences=[ExperienceRef(id=r.id, title=r.title) for r in rows if r.name == name])
-        for name in unused_tags(requirements, cover.content, [r.name for r in rows])
+        UnusedOut(
+            name=name,
+            experiences=[ExperienceRef(id=r.id, title=r.title) for r in rows if r.name == name],
+            requirements=reasons,
+        )
+        for name, reasons in found.items()
     ]
+
+
+# A story's tags are its experience's. A pick whose experience is gone has no tags.
+def _pick(db: Db, user_id: str, pick: dict[str, Any], rows: list) -> Pick | None:
+    kind, _, raw = pick["id"].partition(":")
+    exp_id = raw
+    if kind == "S":
+        exp_id = db.scalar(select(Story.experience_id).where(Story.id == raw, Story.user_id == user_id))
+    tags = [r.name for r in rows if r.id == exp_id]
+    return {"requirements": pick.get("requirements", []), "tags": tags} if tags else None
 
 
 # User decisions on ungrounded sentences. Deleting removes the sentence from the text; every choice is recorded.
