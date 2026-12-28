@@ -75,7 +75,7 @@ CRUD API와 DB 스키마는 이미 코드가 있어 여기에 다시 적지 않�
 |---|---|---|---|
 | 경험 분해 | `ingest-v6` | `backend/app/llm/prompts.py` | 경험 배열 |
 | 공고 분석 | `posting-analyze-v2` | `backend/app/llm/prompts.py` | 요구사항 배열 |
-| 경험 추천 | `cover-recommend-v5` | 위 파일 + `guide.py` | id·이유·요구사항 |
+| 경험 추천 | `cover-recommend-v6` | 위 파일 + `guide.py` | id·이유·요구사항·키워드 |
 | 추가 질문 | `cover-followup-v2` | `backend/app/llm/prompts.py` | 질문 배열 |
 | 답변 생성 | `cover-generate-v6` | 위 파일 + `guide.py` | 텍스트 |
 | 검증 | `verify-v3` | `backend/app/llm/prompts.py` | 문장별 주장 |

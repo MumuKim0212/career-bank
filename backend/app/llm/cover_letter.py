@@ -90,7 +90,8 @@ def load_candidates(user_id: str) -> list[Item]:
         )
         body = _line("문제·배경", masked("situation")) + _line("한 일", masked("actions")) + _line("결과", masked("results"))
         facts = _facts(masked("situation"), masked("actions"), masked("results"))
-        out.append({"id": f"E:{e.id}", "text": header + body + _line("키워드", keywords), "facts": facts})
+        names = "\n".join(t.name for t in tags if t.experience_id == e.id)
+        out.append({"id": f"E:{e.id}", "text": header + body + _line("키워드", keywords), "facts": facts, "tags": names})
         for s in stories:
             if s.experience_id != e.id:
                 continue
@@ -130,9 +131,16 @@ def _recommend(s: State) -> State:
         id = re.sub(r"[\[\]\s]", "", raw)
         return next((c["id"] for c in s["candidates"] if c["id"] == id or c["id"].endswith(f":{id}")), None)
 
-    # Keep only requirements that exist in the analyzed list.
+    # Keep only requirements that exist in the analyzed list, and keywords that are the candidate's own tags.
+    # A story has no keyword line: it gets none, and /unused falls back to its experience's tags.
+    tags = {c["id"]: set(filter(None, c.get("tags", "").split("\n"))) for c in s["candidates"]}  # missing in older threads
     picks = [
-        {"id": id, "reason": p.reason, "requirements": [r for r in p.requirements if r in s["requirements"]]}
+        {
+            "id": id,
+            "reason": p.reason,
+            "requirements": (reqs := [r for r in p.requirements if r in s["requirements"]]),
+            "keywords": [k for k in dict.fromkeys(k.strip() for k in p.keywords) if reqs and k in tags[id]],
+        }
         for p in out.picks
         if (id := resolve(p.id))
     ][:3]
@@ -187,7 +195,11 @@ def _save(s: State) -> State:
                 selection={
                     "picked": [p["id"] for p in s["picks"]],
                     # Which requirements each pick supports: lets /unused follow "메시지 큐" to the Kafka tag.
-                    "picks": [{"id": p["id"], "requirements": p["requirements"]} for p in s["picks"]],
+                    "picks": [
+                        {"id": p["id"], "requirements": p["requirements"]}
+                        | ({"keywords": p["keywords"]} if "keywords" in p and p["id"].startswith("E:") else {})
+                        for p in s["picks"]
+                    ],
                     "selected": s["selected"],
                     "requirements": s["requirements"],
                 },

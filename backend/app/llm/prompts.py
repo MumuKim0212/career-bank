@@ -13,7 +13,7 @@ from app.llm.guide import GENERATE_GUIDE, RECOMMEND_GUIDE
 
 INGEST_VERSION = "ingest-v6"
 ANALYZE_VERSION = "posting-analyze-v2"
-RECOMMEND_VERSION = "cover-recommend-v5"
+RECOMMEND_VERSION = "cover-recommend-v6"
 FOLLOW_UP_VERSION = "cover-followup-v2"
 GENERATE_VERSION = "cover-generate-v6"
 VERIFY_VERSION = "verify-v3"
@@ -77,6 +77,9 @@ class RecommendedPick(BaseModel):
     requirements: list[str] = Field(
         description="이 후보 내용이 실제로 뒷받침하는 공고 요구사항. 목록의 문장 그대로. 없으면 빈 배열"
     )
+    keywords: list[str] = Field(
+        description="이 후보의 키워드 줄에 있는 것 중 위 requirements를 직접 뒷받침하는 것. 표기 그대로. 없으면 빈 배열"
+    )
 
 
 class Recommended(BaseModel):
@@ -114,6 +117,7 @@ _RECOMMEND = f"""자기소개서 문항에 쓸 경험을 고릅니다.
 - 후보의 "맞는 문항"은 사용자가 직접 적은 적합 문항 유형입니다. 문항과 맞으면 그 후보를 우선합니다.
 - 공고 요구사항이 있으면, 문항에 맞는 후보 가운데 요구사항을 더 많이 뒷받침하는 후보를 먼저 고릅니다.
 - requirements에는 후보 내용으로 실제 뒷받침되는 요구사항만 넣습니다. 비슷해 보이기만 하는 것은 넣지 않습니다.
+- keywords에는 그 후보의 "키워드" 줄에 있는 것만 고릅니다. 같은 계열이어도 그 요구사항에 쓰이지 않은 기술은 넣지 않습니다(예: 요구사항이 Kafka인데 RabbitMQ). 키워드 줄이 없는 후보는 빈 배열입니다.
 
 {RECOMMEND_GUIDE}"""
 

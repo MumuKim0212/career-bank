@@ -137,10 +137,17 @@ CLAIM = {"text": "인덱스", "type": "기술", "source": "E", "quote": "인덱�
 
 def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     exp = cover_setup(db, user)
+    db.add(ExperienceTag(experience_id=exp.id, name="MySQL", kind="tech"))
+    db.commit()
     llm.queue("Analyzed", {"requirements": [" DB 튜닝 ", ""]})
     picks = [
-        {"id": f"[{exp.id}]", "reason": "인덱스로 개선함", "requirements": ["DB 튜닝", "없는 요구"]},
-        {"id": "E:unknown", "reason": "x", "requirements": []},
+        {
+            "id": f"[{exp.id}]",
+            "reason": "인덱스로 개선함",
+            "requirements": ["DB 튜닝", "없는 요구"],
+            "keywords": ["MySQL", "Kafka"],
+        },
+        {"id": "E:unknown", "reason": "x", "requirements": [], "keywords": []},
     ]
     llm.queue("Recommended", {"picks": picks})
     res = client.post("/api/cover-letters", json={"question": " 문제 해결 경험 ", "charLimit": 500, "posting": "DB 튜닝 우대"})
@@ -148,7 +155,13 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     pending = client.get(f"{url}/pending").json()
     assert pending["status"] == "choose"
     assert pending["choice"]["picks"] == [
-        {"id": f"E:{exp.id}", "reason": "인덱스로 개선함", "requirements": ["DB 튜닝"], "evidence": "인덱스를 추가했다"}
+        {
+            "id": f"E:{exp.id}",
+            "reason": "인덱스로 개선함",
+            "requirements": ["DB 튜닝"],
+            "keywords": ["MySQL"],  # Kafka is not this experience's tag
+            "evidence": "인덱스를 추가했다",
+        }
     ]
     assert [o["label"] for o in pending["choice"]["options"]] == ["주문 API 개선", "주문 API 개선 — 협업"]  # no draft story
     candidates = llm.calls[-1][1][1][1]
@@ -177,7 +190,7 @@ def test_cover_letter_from_question_to_verified_answer(client, db, user, llm):
     assert [v["grounded"] for v in cover["verification"]] == [True, False, True]
     assert cover["selection"] == {
         "picked": [f"E:{exp.id}"],
-        "picks": [{"id": f"E:{exp.id}", "requirements": ["DB 튜닝"]}],
+        "picks": [{"id": f"E:{exp.id}", "requirements": ["DB 튜닝"], "keywords": ["MySQL"]}],
         "selected": [f"E:{exp.id}"],
         "requirements": ["DB 튜닝"],
     }
@@ -270,7 +283,7 @@ def test_a_letter_started_without_experiences_can_use_ones_added_later(client, d
 
 def test_a_deleted_experience_is_not_offered(client, db, user, llm):
     exp = cover_setup(db, user)
-    llm.queue("Recommended", {"picks": [{"id": f"E:{exp.id}", "reason": "x", "requirements": []}]})
+    llm.queue("Recommended", {"picks": [{"id": f"E:{exp.id}", "reason": "x", "requirements": [], "keywords": []}]})
     url = f"/api/cover-letters/{client.post('/api/cover-letters', json={'question': 'q', 'charLimit': 500}).json()['id']}"
     client.delete(f"/api/experiences/{exp.id}")
     choice = client.get(f"{url}/pending").json()["choice"]

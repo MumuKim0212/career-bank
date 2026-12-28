@@ -117,12 +117,15 @@ def list_unused(id: str, user_id: UserId, db: Db) -> list[UnusedOut]:
 
 
 # A story's tags are its experience's. A pick whose experience is gone has no tags.
+# An experience pick saved with keywords (cover-recommend-v6) narrows them to the ones the model tied to a requirement.
 def _pick(db: Db, user_id: str, pick: dict[str, Any], rows: list) -> Pick | None:
     kind, _, raw = pick["id"].partition(":")
     exp_id = raw
     if kind == "S":
         exp_id = db.scalar(select(Story.experience_id).where(Story.id == raw, Story.user_id == user_id))
     tags = [r.name for r in rows if r.id == exp_id]
+    if "keywords" in pick:
+        tags = [t for t in tags if t in pick["keywords"]]
     return {"requirements": pick.get("requirements", []), "tags": tags} if tags else None
 
 

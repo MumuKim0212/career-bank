@@ -224,7 +224,7 @@ def test_unused_follows_the_recommendation_to_a_broader_requirement(client, db):
     uid = sign_in(client, db)
     queue = make_experience(client, title="주문 이벤트 처리")
     other = make_experience(client, title="정산 배치")
-    client.put(f"/api/experiences/{queue['id']}/tags", json={"add": "Kafka, MySQL"})
+    client.put(f"/api/experiences/{queue['id']}/tags", json={"add": "Kafka, MySQL, Docker"})
     client.put(f"/api/experiences/{other['id']}/tags", json={"add": "RabbitMQ"})
     story = Story(user_id=uid, experience_id=queue["id"], angle="장애 대응", actions="재처리")
     db.add(story)
@@ -240,13 +240,19 @@ def test_unused_follows_the_recommendation_to_a_broader_requirement(client, db):
 
     # Before picks were kept: no tag is named "메시지 큐", and MySQL is in the answer.
     assert unused(None) == []
-    # The pick says the Kafka experience supports "메시지 큐 경험": Kafka is listed, RabbitMQ (another experience) is not.
-    assert unused([{"id": f"E:{queue['id']}", "requirements": ["메시지 큐 경험"]}]) == [("Kafka", ["메시지 큐 경험"])]
-    assert unused([{"id": f"S:{story.id}", "requirements": ["메시지 큐 경험"]}]) == [("Kafka", ["메시지 큐 경험"])]
+    # The pick says the Kafka experience supports "메시지 큐 경험": its unused tags are listed (Docker too, since a pick
+    # without keywords cannot say which tag), RabbitMQ (another experience) is not.
+    both = [("Docker", ["메시지 큐 경험"]), ("Kafka", ["메시지 큐 경험"])]
+    assert sorted(unused([{"id": f"E:{queue['id']}", "requirements": ["메시지 큐 경험"]}])) == both
+    assert sorted(unused([{"id": f"S:{story.id}", "requirements": ["메시지 큐 경험"]}])) == both
     # A pick that supports nothing, a deleted experience, or a tag the answer already uses lists nothing.
     assert unused([{"id": f"E:{queue['id']}", "requirements": []}]) == []
     assert unused([{"id": "E:gone", "requirements": ["메시지 큐 경험"]}]) == []
-    assert unused([{"id": f"E:{queue['id']}", "requirements": ["메시지 큐 경험"]}], "Kafka와 MySQL을 썼습니다.") == []
+    assert unused([{"id": f"E:{queue['id']}", "requirements": ["메시지 큐 경험"]}], "Kafka, MySQL, Docker를 썼습니다.") == []
+    # cover-recommend-v6 keeps the keywords the model tied to the requirement: only those are listed.
+    narrowed = {"id": f"E:{queue['id']}", "requirements": ["메시지 큐 경험"], "keywords": ["Kafka"]}
+    assert unused([narrowed], "Spring으로 만들었습니다.") == [("MySQL", ["MySQL 운영"]), ("Kafka", ["메시지 큐 경험"])]
+    assert unused([{**narrowed, "keywords": []}]) == []
 
 
 def test_delete_account_removes_the_user_and_their_langgraph_threads(client, db):
