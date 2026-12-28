@@ -1,0 +1,884 @@
+{
+ "note": "가상의 사용자 1명(경험 10개, 스토리 1개)과 상위 개념 요구사항 사례 20개. picks는 LLM 대신 사람이 정한 '그럴듯한 추천 결과'다. expected는 보여야 할 (태그, 요구사항) 쌍, ok는 보여도 틀리지 않은 쌍, sibling은 헷갈리기 쉬운 같은 계열 기술이 그 요구에 붙은 쌍(Kafka 요구에 RabbitMQ, 캐시 요구에 MySQL 등). 나머지 표시는 noise(관련 없는 태그)로 센다. 셋 다 결과를 보기 전에 손으로 붙였다.",
+ "experiences": {
+  "E1": {
+   "title": "게임 서버 세션 관리",
+   "tags": [
+    "C++",
+    "Redis",
+    "MySQL",
+    "Linux",
+    "성능 개선"
+   ]
+  },
+  "E2": {
+   "title": "랭킹 서버 개편",
+   "tags": [
+    "C++",
+    "Redis",
+    "MySQL"
+   ]
+  },
+  "E3": {
+   "title": "주문 이벤트 처리",
+   "tags": [
+    "Kafka",
+    "Spring Boot",
+    "Docker",
+    "MySQL"
+   ]
+  },
+  "E4": {
+   "title": "알림 배치 서버",
+   "tags": [
+    "RabbitMQ",
+    "Python",
+    "PostgreSQL"
+   ]
+  },
+  "E5": {
+   "title": "DBot Text-to-SQL 에이전트",
+   "tags": [
+    "Python",
+    "LangGraph",
+    "LangChain",
+    "MySQL",
+    "FastAPI"
+   ]
+  },
+  "E6": {
+   "title": "RAG 실험 도구",
+   "tags": [
+    "Python",
+    "PostgreSQL",
+    "pgvector",
+    "Docker",
+    "평가 자동화"
+   ]
+  },
+  "E7": {
+   "title": "배포 자동화",
+   "tags": [
+    "GitHub Actions",
+    "Docker",
+    "AWS",
+    "Nginx"
+   ]
+  },
+  "E8": {
+   "title": "쿠버네티스 실습",
+   "tags": [
+    "Kubernetes",
+    "Docker",
+    "Prometheus"
+   ]
+  },
+  "E9": {
+   "title": "실시간 채팅 서버",
+   "tags": [
+    "C++",
+    "WebSocket",
+    "Redis",
+    "부하 테스트"
+   ]
+  },
+  "E10": {
+   "title": "메시지 브로커 교체",
+   "tags": [
+    "RabbitMQ",
+    "Kafka",
+    "Go"
+   ]
+  }
+ },
+ "stories": {
+  "S1": "E3"
+ },
+ "cases": [
+  {
+   "id": "U01",
+   "requirements": [
+    "메시지 큐 기반 비동기 처리 경험",
+    "RDBMS 설계 및 운영"
+   ],
+   "answer": "주문 이벤트 처리에서 MySQL 인덱스를 다시 설계해 조회를 줄였습니다.",
+   "picks": [
+    {
+     "id": "E3",
+     "requirements": [
+      "메시지 큐 기반 비동기 처리 경험",
+      "RDBMS 설계 및 운영"
+     ]
+    },
+    {
+     "id": "E4",
+     "requirements": [
+      "메시지 큐 기반 비동기 처리 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Kafka",
+     "메시지 큐 기반 비동기 처리 경험"
+    ],
+    [
+     "RabbitMQ",
+     "메시지 큐 기반 비동기 처리 경험"
+    ],
+    [
+     "PostgreSQL",
+     "RDBMS 설계 및 운영"
+    ]
+   ],
+   "ok": [],
+   "sibling": []
+  },
+  {
+   "id": "U02",
+   "requirements": [
+    "Kafka 기반 이벤트 스트리밍 경험",
+    "Go 또는 Java 개발 경험"
+   ],
+   "answer": "메시지 브로커를 교체하며 Go로 컨슈머를 다시 작성했습니다.",
+   "picks": [
+    {
+     "id": "E10",
+     "requirements": [
+      "Kafka 기반 이벤트 스트리밍 경험",
+      "Go 또는 Java 개발 경험"
+     ]
+    },
+    {
+     "id": "E3",
+     "requirements": [
+      "Kafka 기반 이벤트 스트리밍 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Kafka",
+     "Kafka 기반 이벤트 스트리밍 경험"
+    ]
+   ],
+   "ok": [],
+   "sibling": [
+    [
+     "RabbitMQ",
+     "Kafka 기반 이벤트 스트리밍 경험"
+    ]
+   ]
+  },
+  {
+   "id": "U03",
+   "requirements": [
+    "캐시 설계 경험",
+    "대용량 트래픽 처리"
+   ],
+   "answer": "랭킹 서버에서 C++로 집계 로직을 다시 짜 응답을 줄였습니다.",
+   "picks": [
+    {
+     "id": "E2",
+     "requirements": [
+      "캐시 설계 경험",
+      "대용량 트래픽 처리"
+     ]
+    },
+    {
+     "id": "E9",
+     "requirements": [
+      "대용량 트래픽 처리"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Redis",
+     "캐시 설계 경험"
+    ],
+    [
+     "부하 테스트",
+     "대용량 트래픽 처리"
+    ]
+   ],
+   "ok": [
+    [
+     "Redis",
+     "대용량 트래픽 처리"
+    ]
+   ],
+   "sibling": [
+    [
+     "MySQL",
+     "캐시 설계 경험"
+    ]
+   ]
+  },
+  {
+   "id": "U04",
+   "requirements": [
+    "LLM 애플리케이션 개발 경험",
+    "Python 백엔드 개발"
+   ],
+   "answer": "DBot에서 FastAPI로 질의 API를 만들었습니다.",
+   "picks": [
+    {
+     "id": "E5",
+     "requirements": [
+      "LLM 애플리케이션 개발 경험",
+      "Python 백엔드 개발"
+     ]
+    },
+    {
+     "id": "E6",
+     "requirements": [
+      "LLM 애플리케이션 개발 경험",
+      "Python 백엔드 개발"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "LangGraph",
+     "LLM 애플리케이션 개발 경험"
+    ],
+    [
+     "LangChain",
+     "LLM 애플리케이션 개발 경험"
+    ],
+    [
+     "Python",
+     "Python 백엔드 개발"
+    ]
+   ],
+   "ok": [
+    [
+     "pgvector",
+     "LLM 애플리케이션 개발 경험"
+    ],
+    [
+     "평가 자동화",
+     "LLM 애플리케이션 개발 경험"
+    ],
+    [
+     "Python",
+     "LLM 애플리케이션 개발 경험"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U05",
+   "requirements": [
+    "벡터 DB를 활용한 검색 시스템 구축",
+    "PostgreSQL 운영"
+   ],
+   "answer": "RAG 실험 도구에서 평가 자동화를 붙여 검색 품질을 쟀습니다.",
+   "picks": [
+    {
+     "id": "E6",
+     "requirements": [
+      "벡터 DB를 활용한 검색 시스템 구축",
+      "PostgreSQL 운영"
+     ]
+    },
+    {
+     "id": "E4",
+     "requirements": [
+      "PostgreSQL 운영"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "pgvector",
+     "벡터 DB를 활용한 검색 시스템 구축"
+    ],
+    [
+     "PostgreSQL",
+     "PostgreSQL 운영"
+    ]
+   ],
+   "ok": [
+    [
+     "PostgreSQL",
+     "벡터 DB를 활용한 검색 시스템 구축"
+    ],
+    [
+     "pgvector",
+     "PostgreSQL 운영"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U06",
+   "requirements": [
+    "컨테이너 오케스트레이션(쿠버네티스) 운영 경험",
+    "모니터링 체계 구축"
+   ],
+   "answer": "쿠버네티스 실습에서 파드 재시작 원인을 찾았습니다.",
+   "picks": [
+    {
+     "id": "E8",
+     "requirements": [
+      "컨테이너 오케스트레이션(쿠버네티스) 운영 경험",
+      "모니터링 체계 구축"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Prometheus",
+     "모니터링 체계 구축"
+    ]
+   ],
+   "ok": [
+    [
+     "Docker",
+     "컨테이너 오케스트레이션(쿠버네티스) 운영 경험"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U07",
+   "requirements": [
+    "CI/CD 파이프라인 구축 경험",
+    "클라우드 인프라 운영"
+   ],
+   "answer": "배포 자동화를 맡아 배포 시간을 줄였습니다.",
+   "picks": [
+    {
+     "id": "E7",
+     "requirements": [
+      "CI/CD 파이프라인 구축 경험",
+      "클라우드 인프라 운영"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "GitHub Actions",
+     "CI/CD 파이프라인 구축 경험"
+    ],
+    [
+     "AWS",
+     "클라우드 인프라 운영"
+    ]
+   ],
+   "ok": [
+    [
+     "Docker",
+     "CI/CD 파이프라인 구축 경험"
+    ],
+    [
+     "Nginx",
+     "클라우드 인프라 운영"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U08",
+   "requirements": [
+    "실시간 통신 서버 개발 경험",
+    "C++ 개발 경험"
+   ],
+   "answer": "실시간 채팅 서버를 C++로 만들고 부하 테스트로 동시 접속을 확인했습니다.",
+   "picks": [
+    {
+     "id": "E9",
+     "requirements": [
+      "실시간 통신 서버 개발 경험",
+      "C++ 개발 경험"
+     ]
+    },
+    {
+     "id": "E1",
+     "requirements": [
+      "실시간 통신 서버 개발 경험",
+      "C++ 개발 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "WebSocket",
+     "실시간 통신 서버 개발 경험"
+    ]
+   ],
+   "ok": [],
+   "sibling": []
+  },
+  {
+   "id": "U09",
+   "requirements": [
+    "RDBMS 쿼리 튜닝 경험"
+   ],
+   "answer": "세션 관리 서버에서 Redis로 캐시를 붙였습니다.",
+   "picks": [
+    {
+     "id": "E1",
+     "requirements": [
+      "RDBMS 쿼리 튜닝 경험"
+     ]
+    },
+    {
+     "id": "E2",
+     "requirements": [
+      "RDBMS 쿼리 튜닝 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "MySQL",
+     "RDBMS 쿼리 튜닝 경험"
+    ],
+    [
+     "PostgreSQL",
+     "RDBMS 쿼리 튜닝 경험"
+    ]
+   ],
+   "ok": [
+    [
+     "성능 개선",
+     "RDBMS 쿼리 튜닝 경험"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U10",
+   "requirements": [
+    "비동기 메시징 시스템 설계",
+    "장애 대응 경험"
+   ],
+   "answer": "주문 이벤트 처리 중 장애가 났을 때 재처리 흐름을 만들었습니다.",
+   "picks": [
+    {
+     "id": "S1",
+     "requirements": [
+      "비동기 메시징 시스템 설계",
+      "장애 대응 경험"
+     ]
+    },
+    {
+     "id": "E10",
+     "requirements": [
+      "비동기 메시징 시스템 설계"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Kafka",
+     "비동기 메시징 시스템 설계"
+    ],
+    [
+     "RabbitMQ",
+     "비동기 메시징 시스템 설계"
+    ]
+   ],
+   "ok": [
+    [
+     "Kafka",
+     "장애 대응 경험"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U11",
+   "requirements": [
+    "RabbitMQ 운영 경험",
+    "배치 처리 경험"
+   ],
+   "answer": "알림 배치 서버를 Python으로 만들었습니다.",
+   "picks": [
+    {
+     "id": "E4",
+     "requirements": [
+      "RabbitMQ 운영 경험",
+      "배치 처리 경험"
+     ]
+    },
+    {
+     "id": "E10",
+     "requirements": [
+      "RabbitMQ 운영 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "RabbitMQ",
+     "RabbitMQ 운영 경험"
+    ]
+   ],
+   "ok": [
+    [
+     "RabbitMQ",
+     "배치 처리 경험"
+    ],
+    [
+     "PostgreSQL",
+     "배치 처리 경험"
+    ]
+   ],
+   "sibling": [
+    [
+     "Kafka",
+     "RabbitMQ 운영 경험"
+    ]
+   ]
+  },
+  {
+   "id": "U12",
+   "requirements": [
+    "Spring 기반 백엔드 개발",
+    "RDB 사용 경험"
+   ],
+   "answer": "주문 이벤트 처리에서 Kafka 컨슈머를 만들었습니다.",
+   "picks": [
+    {
+     "id": "E3",
+     "requirements": [
+      "Spring 기반 백엔드 개발",
+      "RDB 사용 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Spring Boot",
+     "Spring 기반 백엔드 개발"
+    ],
+    [
+     "MySQL",
+     "RDB 사용 경험"
+    ],
+    [
+     "PostgreSQL",
+     "RDB 사용 경험"
+    ]
+   ],
+   "ok": [
+    [
+     "MySQL",
+     "Spring 기반 백엔드 개발"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U13",
+   "requirements": [
+    "검색 엔진 구축 경험(Elasticsearch 등)",
+    "Python 개발"
+   ],
+   "answer": "RAG 실험 도구로 검색 품질을 비교했습니다.",
+   "picks": [
+    {
+     "id": "E6",
+     "requirements": [
+      "Python 개발"
+     ]
+    },
+    {
+     "id": "E5",
+     "requirements": [
+      "Python 개발"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Python",
+     "Python 개발"
+    ]
+   ],
+   "ok": [
+    [
+     "FastAPI",
+     "Python 개발"
+    ],
+    [
+     "LangGraph",
+     "Python 개발"
+    ],
+    [
+     "LangChain",
+     "Python 개발"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U14",
+   "requirements": [
+    "AWS 환경 운영 경험",
+    "웹 서버 설정(Nginx)"
+   ],
+   "answer": "배포 자동화에서 GitHub Actions로 배포를 묶었습니다.",
+   "picks": [
+    {
+     "id": "E7",
+     "requirements": [
+      "AWS 환경 운영 경험",
+      "웹 서버 설정(Nginx)"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "AWS",
+     "AWS 환경 운영 경험"
+    ],
+    [
+     "Nginx",
+     "웹 서버 설정(Nginx)"
+    ]
+   ],
+   "ok": [
+    [
+     "Docker",
+     "AWS 환경 운영 경험"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U15",
+   "requirements": [
+    "NoSQL/인메모리 저장소 활용 경험",
+    "게임 서버 개발 경험"
+   ],
+   "answer": "랭킹 서버 개편을 맡아 집계 구조를 바꿨습니다.",
+   "picks": [
+    {
+     "id": "E2",
+     "requirements": [
+      "NoSQL/인메모리 저장소 활용 경험",
+      "게임 서버 개발 경험"
+     ]
+    },
+    {
+     "id": "E1",
+     "requirements": [
+      "NoSQL/인메모리 저장소 활용 경험",
+      "게임 서버 개발 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Redis",
+     "NoSQL/인메모리 저장소 활용 경험"
+    ]
+   ],
+   "ok": [
+    [
+     "C++",
+     "게임 서버 개발 경험"
+    ],
+    [
+     "Redis",
+     "게임 서버 개발 경험"
+    ],
+    [
+     "MySQL",
+     "게임 서버 개발 경험"
+    ],
+    [
+     "Linux",
+     "게임 서버 개발 경험"
+    ],
+    [
+     "성능 개선",
+     "게임 서버 개발 경험"
+    ]
+   ],
+   "sibling": [
+    [
+     "MySQL",
+     "NoSQL/인메모리 저장소 활용 경험"
+    ]
+   ]
+  },
+  {
+   "id": "U16",
+   "requirements": [
+    "에이전트 워크플로 설계(LangGraph 등)",
+    "SQL 활용"
+   ],
+   "answer": "DBot에서 LangChain으로 MySQL 스키마를 읽게 했습니다.",
+   "picks": [
+    {
+     "id": "E5",
+     "requirements": [
+      "에이전트 워크플로 설계(LangGraph 등)",
+      "SQL 활용"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "LangGraph",
+     "에이전트 워크플로 설계(LangGraph 등)"
+    ]
+   ],
+   "ok": [],
+   "sibling": []
+  },
+  {
+   "id": "U17",
+   "requirements": [
+    "메시지 큐 경험"
+   ],
+   "answer": "메시지 브로커 교체에서 Kafka로 옮겼습니다.",
+   "picks": [
+    {
+     "id": "E10",
+     "requirements": [
+      "메시지 큐 경험"
+     ]
+    },
+    {
+     "id": "E3",
+     "requirements": [
+      "메시지 큐 경험"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "RabbitMQ",
+     "메시지 큐 경험"
+    ]
+   ],
+   "ok": [],
+   "sibling": []
+  },
+  {
+   "id": "U18",
+   "requirements": [
+    "관계형 DB 성능 개선 경험",
+    "리눅스 서버 운영"
+   ],
+   "answer": "게임 서버 세션 관리에서 MySQL 커넥션 풀을 고쳤습니다.",
+   "picks": [
+    {
+     "id": "E1",
+     "requirements": [
+      "관계형 DB 성능 개선 경험",
+      "리눅스 서버 운영"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Linux",
+     "리눅스 서버 운영"
+    ],
+    [
+     "PostgreSQL",
+     "관계형 DB 성능 개선 경험"
+    ]
+   ],
+   "ok": [
+    [
+     "성능 개선",
+     "관계형 DB 성능 개선 경험"
+    ]
+   ],
+   "sibling": [
+    [
+     "Redis",
+     "관계형 DB 성능 개선 경험"
+    ]
+   ]
+  },
+  {
+   "id": "U19",
+   "requirements": [
+    "부하 테스트 및 성능 측정 경험",
+    "WebSocket 서버 개발"
+   ],
+   "answer": "실시간 채팅 서버를 WebSocket으로 만들었습니다.",
+   "picks": [
+    {
+     "id": "E9",
+     "requirements": [
+      "부하 테스트 및 성능 측정 경험",
+      "WebSocket 서버 개발"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "부하 테스트",
+     "부하 테스트 및 성능 측정 경험"
+    ]
+   ],
+   "ok": [
+    [
+     "C++",
+     "WebSocket 서버 개발"
+    ],
+    [
+     "Redis",
+     "WebSocket 서버 개발"
+    ]
+   ],
+   "sibling": []
+  },
+  {
+   "id": "U20",
+   "requirements": [
+    "데이터 파이프라인 구축 경험",
+    "컨테이너 기반 배포"
+   ],
+   "answer": "RAG 실험 도구에서 평가 데이터를 모았습니다.",
+   "picks": [
+    {
+     "id": "E6",
+     "requirements": [
+      "데이터 파이프라인 구축 경험",
+      "컨테이너 기반 배포"
+     ]
+    },
+    {
+     "id": "E3",
+     "requirements": [
+      "데이터 파이프라인 구축 경험",
+      "컨테이너 기반 배포"
+     ]
+    }
+   ],
+   "expected": [
+    [
+     "Docker",
+     "컨테이너 기반 배포"
+    ]
+   ],
+   "ok": [
+    [
+     "Kafka",
+     "데이터 파이프라인 구축 경험"
+    ],
+    [
+     "평가 자동화",
+     "데이터 파이프라인 구축 경험"
+    ],
+    [
+     "Python",
+     "데이터 파이프라인 구축 경험"
+    ]
+   ],
+   "sibling": []
+  }
+ ]
+}
