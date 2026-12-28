@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CharLimitUnit } from "./count";
 
-export const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+// Empty in production: the Worker (worker.js) forwards /api and /auth on the page's own address.
+export const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "");
 
 export class ApiError extends Error {
   constructor(
@@ -12,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-// The session is an httpOnly cookie on the API's domain, so every request sends credentials.
+// The session is an httpOnly cookie; locally the API is on another port, so every request sends credentials.
 export async function api<T = void>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(API + path, {
     method,

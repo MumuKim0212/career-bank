@@ -18,11 +18,13 @@ class VisitIn(Api):
     path: Annotated[str, Field(max_length=200, pattern=r"^/[a-z0-9/-]*$")]
 
 
-# Cloudflare sets CF-Connecting-IP itself, and the port is open to its tunnel only, so a visitor cannot forge it.
+# The frontend Worker overwrites X-Client-IP, and the firewall lets /api through only with the Worker's secret.
+# Cloudflare sets CF-Connecting-IP itself, and the port is open to its tunnel only.
 @router.post("", status_code=204)
 def add_visit(body: VisitIn, user_id: UserId, db: Db, request: Request) -> None:
     if not db.scalar(select(User.terms_accepted_at).where(User.id == user_id)):
         return
-    ip = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
+    headers = request.headers
+    ip = headers.get("x-client-ip") or headers.get("cf-connecting-ip") or (request.client.host if request.client else "")
     db.add(Visit(user_id=user_id, path=UUID.sub(":id", body.path), ip=ip))
     db.commit()

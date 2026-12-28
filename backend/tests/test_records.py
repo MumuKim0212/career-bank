@@ -33,6 +33,14 @@ def test_visit_keeps_the_path_without_ids_and_the_visitors_ip(client, db):
     assert rows == [(uid, "/experiences/:id/stories/new", "203.0.113.7"), (uid, "/", "testclient")]
 
 
+def test_visit_takes_the_ip_the_frontend_worker_passes_on(client, db):
+    sign_in(client, db)
+    client.post("/api/me/terms")
+    headers = {"X-Client-IP": "203.0.113.7", "CF-Connecting-IP": "2a06:98c0:3600::103"}
+    assert client.post("/api/visits", json={"path": "/"}, headers=headers).status_code == 204
+    assert db.scalars(select(Visit.ip)).all() == ["203.0.113.7"]
+
+
 def test_no_visit_is_kept_before_the_terms_are_accepted(client, db):
     assert client.post("/api/visits", json={"path": "/"}).status_code == 401
     sign_in(client, db)
